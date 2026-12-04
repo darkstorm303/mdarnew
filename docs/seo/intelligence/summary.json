@@ -1,0 +1,39 @@
+{
+  "source": "docs/seo/MDAR_ALENJAZ_MASTER_KEYWORD_BANK.md",
+  "statedDistinct": 49865,
+  "rawOccurrences": 49984,
+  "distinctExact": 49865,
+  "clusters": 24,
+  "classified": 24710,
+  "mapped": 889,
+  "unmapped": 48976,
+  "classifiedAny": 24958,
+  "classificationSuggested": 19544,
+  "classificationSourceDerived": 5414,
+  "unclassified": 24907,
+  "futureCandidates": 29562,
+  "sectionOccurrences": {
+    "1. الكلمات التجارية العامة والبحث الطبيعي": 245,
+    "2. خريطة الخدمات الموجودة في الموقع [ملفات الموقع]": 224,
+    "3. المعلمون والمعلمات والمدربون والإدارة المدرسية [مرشحات]": 1556,
+    "4. طلاب المدارس وأولياء الأمور [مرشحات]": 1997,
+    "5. الجامعات السعودية والخليج والاستهداف الجغرافي": 691,
+    "6. الموضوعات والمفاهيم والتقنيات حسب التخصص [مرشحات توسعة]": 3600,
+    "7. الأدوات والقوالب والمشاريع والأسئلة الطويلة": 464,
+    "8. الملحق الموسع المستخرج من الخطط الدراسية الخليجية": 11971,
+    "8.2 مرشحات إضافية مستخرجة آلياً من ملفات الكليات الـ69 [الخطط]": 27640,
+    "8.3 عناوين البرامج والتخصصات المستخرجة من عناوين الملفات [الخطط]": 1596
+  },
+  "unrecognizedTableHeaders": [
+    {
+      "header": "| القسم | عدد العبارات النصية المختلفة التي أضافها القسم لأول مرة |",
+      "count": 1
+    },
+    {
+      "header": "| المجموعة | الصفحة المستهدفة | Schema عند الملاءمة | طريقة الربط |",
+      "count": 1
+    }
+  ],
+  "humanReview": 49865,
+  "method": "Only columns explicitly labelled search intent / keyword phrases in Markdown tables; other formats and headings are excluded; count is not directly comparable to source methodology."
+}

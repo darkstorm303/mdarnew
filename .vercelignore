@@ -3,3 +3,16 @@ research_sources
 الصور الجديده
 tests
 docs
+
+content-media/private
+private-content
+browser-reports
+phase-01-review.patch
+phase-01-final-review.patch
+phase-01-complete.patch
+
+# Owner-provided private strategy documents
+docs/seo
+
+# All archived patches remain outside deployment uploads
+phase-01*.patch

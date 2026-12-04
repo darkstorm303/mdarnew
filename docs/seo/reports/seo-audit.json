@@ -1,0 +1,92 @@
+{
+  "pages": 106,
+  "errors": [],
+  "warnings": [],
+  "priority": [
+    {
+      "url": "/services/academic-translation-summaries/",
+      "inbound": 3,
+      "depth": 2
+    },
+    {
+      "url": "/services/cloud-security-governance/",
+      "inbound": 3,
+      "depth": 2
+    },
+    {
+      "url": "/services/cv-ats-resume-design/",
+      "inbound": 3,
+      "depth": 2
+    },
+    {
+      "url": "/services/iot-esp32-arduino-projects/",
+      "inbound": 3,
+      "depth": 2
+    },
+    {
+      "url": "/services/presentation-poster-infographic/",
+      "inbound": 3,
+      "depth": 2
+    },
+    {
+      "url": "/services/python-programming-support/",
+      "inbound": 3,
+      "depth": 2
+    },
+    {
+      "url": "/services/soc-siem-soar-wazuh/",
+      "inbound": 3,
+      "depth": 2
+    },
+    {
+      "url": "/services/teacher-assessment-resources/",
+      "inbound": 3,
+      "depth": 2
+    },
+    {
+      "url": "/services/web-security-owasp-labs/",
+      "inbound": 3,
+      "depth": 2
+    },
+    {
+      "url": "/portfolio/android-app-security/",
+      "inbound": 4,
+      "depth": 1
+    },
+    {
+      "url": "/portfolio/digital-forensics-lab/",
+      "inbound": 6,
+      "depth": 1
+    },
+    {
+      "url": "/portfolio/multi-site-network/",
+      "inbound": 8,
+      "depth": 1
+    },
+    {
+      "url": "/portfolio/reverse-engineering-lab/",
+      "inbound": 4,
+      "depth": 2
+    },
+    {
+      "url": "/universities/bisha/",
+      "inbound": 2,
+      "depth": 2
+    },
+    {
+      "url": "/universities/najran/",
+      "inbound": 2,
+      "depth": 2
+    },
+    {
+      "url": "/universities/qassim/",
+      "inbound": 2,
+      "depth": 2
+    },
+    {
+      "url": "/universities/tabuk/",
+      "inbound": 2,
+      "depth": 2
+    }
+  ]
+}

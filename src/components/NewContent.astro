@@ -1,0 +1,19 @@
+---
+import type {CollectionEntry} from 'astro:content';
+import {articleUrl,projectUrl,type ContentRegistry} from '../utils/content';
+interface Props{entry:CollectionEntry<'articles'>|CollectionEntry<'projects'>;kind:'article'|'project';Content:any;registry:ContentRegistry}
+const {entry,kind,Content,registry}=Astro.props;
+const d=entry.data;
+const a=kind==='article'?entry as CollectionEntry<'articles'>:undefined;
+const p=kind==='project'?entry as CollectionEntry<'projects'>:undefined;
+---
+<section class="page-hero"><div class="shell"><div class="crumbs" role="navigation" aria-label="مسار التصفح"><a href="/">الرئيسية</a><span>←</span><a href={a?'/guides/':'/portfolio/'}>{a?'الأدلة':'الأعمال'}</a><span>←</span><span>{d.title}</span></div><div class="eyebrow">{d.category}</div><h1>{d.title}</h1><p>{d.description}</p></div></section>
+<section class="section"><div class="shell"><article class="article-content">
+{a?.data.image&&<img src={a.data.image.src} alt={a.data.image.alt} width={registry.images.get(a.data.image.src)?.width} height={registry.images.get(a.data.image.src)?.height}/>}
+{a?.data.author&&!a.data.authorIds.length&&<p>المؤلف: {a.data.author}</p>}{a&&(['authorIds','editorIds','reviewerIds'] as const).map((field,i)=>a.data[field].length>0&&<p>{['المؤلفون','المحررون','المراجعون'][i]}: {a.data[field].map((id,j)=><>{j>0&&'، '}<a href={`/authors/${registry.authorById.get(id)!.data.slug}/`}>{registry.authorById.get(id)!.data.nameAr}</a></>)}</p>)}{a?.data.reviewedAt&&<p>تاريخ المراجعة: <time datetime={a.data.reviewedAt}>{a.data.reviewedAt}</time></p>}{a?.data.publishedAt&&<p>تاريخ النشر: <time datetime={a.data.publishedAt}>{a.data.publishedAt}</time></p>}{a?.data.updatedAt&&<p>آخر تحديث: <time datetime={a.data.updatedAt}>{a.data.updatedAt}</time></p>}
+<Content/>
+{p&&<>{p.data.problem&&<><h2>المشكلة</h2><p>{p.data.problem}</p></>}{p.data.methodology&&<><h2>منهجية العمل</h2><p>{p.data.methodology}</p></>}{[['المتطلبات',p.data.requirements],['التقنيات',p.data.technologies],['الأدوات',p.data.tools],['مراحل التنفيذ',p.data.stages],['نتائج الاختبارات',p.data.testResults],['الدروس المستفادة',p.data.lessons]].map(([label,items])=>Array.isArray(items)&&items.length>0&&<><h2>{label}</h2><ul>{items.map(i=><li>{i}</li>)}</ul></>)}{p.data.images.length>0&&<div class="gallery">{p.data.images.map(im=><button type="button" class="gallery-item" data-full={im.src} aria-label={`تكبير صورة ${im.alt}`}><img src={im.src} alt={im.alt} width={registry.images.get(im.src)?.width} height={registry.images.get(im.src)?.height} loading="lazy"/></button>)}</div>}</>}
+{a&&a.data.sources.length>0&&<><h2>المصادر والمراجع</h2><ul>{a.data.sources.map(s=><li><a href={s.url}>{s.title}</a></li>)}</ul></>}
+{a&&a.data.faqs.length>0&&<><h2>الأسئلة الشائعة</h2><div class="faq-list">{a.data.faqs.map(f=><details class="faq"><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div></>}
+{(d.relatedServices.length+d.relatedArticles.length+d.relatedProjects.length)>0&&<><h2>محتوى مرتبط</h2><ul>{d.relatedServices.map(s=><li><a href={`/services/${s}/`}>{registry.titles.get(`/services/${s}/`)}</a></li>)}{d.relatedArticles.map(s=><li><a href={articleUrl(s)}>{registry.titles.get(articleUrl(s))}</a></li>)}{d.relatedProjects.map(s=><li><a href={projectUrl(s)}>{registry.titles.get(projectUrl(s))}</a></li>)}</ul></>}
+</article></div></section>

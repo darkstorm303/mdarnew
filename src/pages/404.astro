@@ -1,7 +1,8 @@
 ---
-import {getCollection} from 'astro:content';
+import {content} from '../utils/content';
+import {site} from '../config/site';
 import Layout from '../layouts/Layout.astro';
 import Content from '../components/Content.astro';
-const page=(await getCollection('pages')).find(p=>p.data.url==='/404.html')!.data;
+const registry=await content();const page={...registry.pages.find(p=>p.data.url==='/404.html')!.data,schema:{kind:'webpage' as const,founder:registry.authorById.get(site.founderId)?.data}};
 ---
 <Layout page={page}><Content html={page.html}/></Layout>

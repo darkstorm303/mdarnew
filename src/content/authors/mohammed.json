@@ -1,0 +1,32 @@
+{
+  "uid": "author-mohammed",
+  "slug": "mohammed",
+  "nameAr": "محمد",
+  "nameEn": "Mohammed",
+  "roleAr": "المؤسس والكاتب التقني",
+  "roleEn": "Founder & Technical Author",
+  "founder": true,
+  "specialty": "الأمن السيبراني",
+  "yearsOfExperience": 2,
+  "biography": "محمد، مؤسس مدار الإنجاز ومتخصص في الأمن السيبراني، يمتلك خبرة عملية لمدة سنتين بحسب بياناته المهنية. يهتم بالمجالات الأمنية والتقنية، بما فيها الشبكات وأنظمة التشغيل والبرمجة والمختبرات الأمنية، ويسعى إلى تقديم محتوى عربي يربط المعرفة النظرية بالتطبيق العملي.",
+  "writingTopics": [
+    "Cybersecurity",
+    "Network Security",
+    "Digital Forensics",
+    "Linux",
+    "Windows Server",
+    "Active Directory",
+    "Networking",
+    "Programming",
+    "Web Security",
+    "Virtualization",
+    "Cloud Computing",
+    "Security Labs",
+    "Artificial Intelligence",
+    "Incident Response"
+  ],
+  "status": "published",
+  "seo": {
+    "description": "تعرف على محمد، مؤسس مدار الإنجاز والكاتب التقني المتخصص في الأمن السيبراني ومجالات اهتمامه المهنية."
+  }
+}

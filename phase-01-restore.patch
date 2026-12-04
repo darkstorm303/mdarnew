@@ -1,0 +1,2554 @@
+diff --git a/.gitignore b/.gitignore
+index 1f26a1d..e7e4679 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -4,3 +4,9 @@ dist/
+ .local-backup/
+ .env*
+ test-results/
++
++# Private editorial assets: never commit or publish directly
++/content-media/private/
++/private-content/
++/phase-01*.patch
++/browser-reports/
+diff --git a/.vercelignore b/.vercelignore
+index af2f7c2..97cc675 100644
+--- a/.vercelignore
++++ b/.vercelignore
+@@ -3,3 +3,10 @@ research_sources
+ الصور الجديده
+ tests
+ docs
++
++content-media/private
++private-content
++browser-reports
++phase-01-review.patch
++phase-01-final-review.patch
++phase-01-complete.patch
+diff --git a/AGENTS.md b/AGENTS.md
+index af2abc2..b94f995 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -12,3 +12,6 @@
+ - لا تنشر .local-backup أو research_sources أو docs أو مصدر الموقع. dist وحده هو مخرج النشر.
+ - نفذ check وbuild وtest وتحقق من المتصفح عند تغييرات الواجهة.
+ - لا رفع أو نشر إنتاجي دون إذن المستخدم. لا أوامر Git مدمرة، واحفظ تعديلات المستخدم.
++- للمرحلة 01 اقرأ docs/CONTENT_ARCHITECTURE.md وdocs/RESUME_STATE.md. أبق المحتوى القديم مصدراً وحيداً، ولا تنشر رأياً دون موافقة أو بيانات تجريبية. شغّل test:content عند تعديل المجموعات وأعد فحص المتصفح في بيئة مدعومة.
++- لا تضع أصول المسودات أو الملفات الخاصة في public أو Git. استخدم content-media المحلي وفق الدليل؛ فحص public مبني على القائمة والبصمات، وأي تغيير لها يتطلب مراجعة واعتماداً.
++- تحديث 01.2: `content-media/private` و`private-content` خاصة ومستثناة، و`content-media/published` متتبع وعام. لا تنسخ إليها إلا صوراً مصرحاً بها عبر أمر الاعتماد وبعد مراجعة بشرية، ولا تضع أي بيانات حساسة في المحتوى المتتبع. لا تعتبر draft/noindex حماية من Git.
+diff --git a/README.md b/README.md
+index d4b68b8..8b2e9fc 100644
+--- a/README.md
++++ b/README.md
+@@ -35,3 +35,9 @@ Vercel: Framework Astro، Build `npm run build`، Output `dist`، Install `npm c
+ المصدر القديم محفوظ ونسخته الكاملة في `.local-backup/original.zip`؛ لا تنشره أو research_sources. `scripts/migrate.mjs` للترحيل الأولي فقط وإعادة تشغيله تستبدل المحتوى المحرر في المجموعة.
+ 
+ راجع تقارير docs وAGENTS.md لقواعد العمل والنتائج والقيود.
++
++## إدارة المحتوى الجديدة
++لإضافة مسودة مقال أو مشروع أو رأي عميل استخدم `npm run content:new -- --type article` (أو `project` أو `testimonial`). راجع `docs/CONTENT_MANAGEMENT_GUIDE.md` و`docs/CONTENT_TEMPLATES.md` قبل النشر و`docs/CONTENT_ARCHITECTURE.md` للمعمارية والقيود. اختبار الإضافة والتعارضات: `npm run test:content`. تتطلب حزمة Astro المثبتة Node 22.23.4 على الأقل؛ يوصى بـ Node 24.
++
++مسودات المحتوى الجديدة في `private-content` والصور الخاصة في `content-media/private` مستثناة من Git. بعد مراجعة حقيقية تُعتمد الصور بأمر `npm run content:media:approve` والمحتوى بـ `npm run content:approve` كما في دليل الإدارة. صور `content-media/published` قابلة للتتبع والبناء البعيد، فلا تضع فيها بيانات خاصة. راجع الدليل لخطوات PowerShell وBash والاختبارات.
++تأكيد جاهزية بناء نسخة محلية من الملفات القابلة للتتبع: `npm run test:remote`؛ تشغيله يتطلب إمكانية `npm ci` ويستخدم عينات مؤقتة دون نشر.
+diff --git a/astro.config.mjs b/astro.config.mjs
+index 00401bc..39aea67 100644
+--- a/astro.config.mjs
++++ b/astro.config.mjs
+@@ -1,5 +1,34 @@
+ import {defineConfig} from 'astro/config';
+ import sitemap from '@astrojs/sitemap';
+ import tailwindcss from '@tailwindcss/vite';
++import {readFileSync,readdirSync,lstatSync,copyFileSync} from 'node:fs';
++import {fileURLToPath} from 'node:url';
++import path from 'node:path';
++import {load} from 'cheerio';
++import {createHash} from 'node:crypto';
+ import {site} from './src/config/site.ts';
+-export default defineConfig({site:site.url,output:'static',trailingSlash:'always',integrations:[sitemap({filter:url=>!url.endsWith('/404/')&&!url.endsWith('/404.html')})],vite:{plugins:[tailwindcss()]},devToolbar:{enabled:false}});
++import legacyFiles from './src/config/legacy-public-files.json' with {type:'json'};
++let outputDir;
++const guard={name:'content-safety',hooks:{
++ 'astro:config:done':({config})=>{outputDir=path.resolve(fileURLToPath(config.outDir))},
++ 'astro:build:start':()=>{
++  const allowed=legacyFiles,root=path.resolve('public');
++  function walk(dir){for(const name of readdirSync(dir)){const p=path.join(dir,name),rel=path.relative(root,p).split(path.sep).join('/'),stat=lstatSync(p);if(stat.isSymbolicLink())throw new Error(`Symlink in public: ${rel}`);if(stat.isDirectory())walk(p);else if(!stat.isFile()||!Object.hasOwn(allowed,rel))throw new Error(`Unapproved public file: ${rel}; use content-media instead`);else if(createHash('sha256').update(readFileSync(p)).digest('hex')!==allowed[rel])throw new Error(`Modified legacy public file: ${rel}`)}}
++  if(lstatSync(root).isSymbolicLink())throw new Error('Symlink public root');
++  walk(root);
++ }
++}};
++// @astrojs/sitemap invokes filter during astro:build:done, after HTML generation.
++function indexable(url){
++ if(url.endsWith('/404/')||url.endsWith('/404.html'))return false;
++ if(!outputDir)throw new Error('Sitemap output directory not configured');
++ const pathname=decodeURIComponent(new URL(url).pathname);
++ const file=path.resolve(outputDir,'.'+pathname,pathname.endsWith('/')?'index.html':'');
++ if(!file.startsWith(outputDir+path.sep))throw new Error(`Invalid sitemap path: ${url}`);
++ let html;try{html=readFileSync(file,'utf8')}catch{throw new Error(`Sitemap page missing: ${url} (${file})`)}
++ const $=load(html),canonical=$('link[rel="canonical"]').attr('href'),robots=$('meta[name="robots"]').attr('content');
++ if(!canonical||!robots)throw new Error(`Sitemap metadata missing: ${url}`);
++ return !robots.split(',').map(x=>x.trim()).includes('noindex') && canonical===url;
++}
++const sitemapAlias={name:'sitemap-alias',hooks:{'astro:build:done':({dir})=>{const root=fileURLToPath(dir);copyFileSync(path.join(root,'sitemap-index.xml'),path.join(root,'sitemap.xml'))}}};
++export default defineConfig({site:site.url,output:'static',trailingSlash:'always',integrations:[guard,sitemap({filter:indexable,...(process.env.SITEMAP_ENTRY_LIMIT?{entryLimit:Number(process.env.SITEMAP_ENTRY_LIMIT)}:{})}),sitemapAlias],vite:{plugins:[tailwindcss()]},devToolbar:{enabled:false}});
+diff --git a/docs/CHANGELOG.md b/docs/CHANGELOG.md
+index fa606bc..378b75d 100644
+--- a/docs/CHANGELOG.md
++++ b/docs/CHANGELOG.md
+@@ -33,3 +33,18 @@
+ - إعداد Vercel للنشر الثابت مع cache وsecurity headers؛ لا نشر أو رفع GitHub.
+ 
+ الملفات القديمة التي عُدلت: README.md وvercel.json. المجلدات الجديدة الرئيسية: src وpublic وscripts وtests وdocs، إضافة إلى إعدادات Astro وTypeScript وnpm وAGENTS.md. node_modules وdist و.astro ملفات اعتماديات وبناء مستثناة من Git.
++
++## المرحلة 01 — معمارية المحتوى
++- إضافة مجموعات مقالات ومشاريع وآراء ومخططات تحقق وروابط توافق مع المحتوى القديم، وتوليد المسارات والفهارس ورفض المسودات والتعارضات.
++- إضافة أداة إنشاء مسودات محلية واختبارات محتوى مؤقتة ومرجع إدارة؛ بقيت المجالات الأخرى عقوداً مستقبلية دون صفحات.
++- لم يُنشر أو يُدمج العمل؛ تفاصيل الاختبارات والحدود في TEST_REPORT.md.
++
++## المرحلة 01.1 — تقوية المعمارية
++- سجل مفهرس يُعاد استخدامه في البناء ويُحدث في التطوير، مع التحقق من القوالب والمسودات والعلاقات والعناوين العربية.
++- أصول جديدة محلية مستثناة من Git، تُبنى صورها المعتمدة فقط بعد فحص النوع والأبعاد والمسارات، مع حماية الأصول العامة القديمة.
++- توسيع الاختبارات إلى جميع HTML وsitemap متعددة الأجزاء، واختبار canonical المختلف والتعارضات والخصوصية؛ اختبار Playwright قابل للتهيئة لكنه لم يعمل في البيئة الحالية.
++- لا نشر، ولا دمج، ولا تنفيذ للمرحلة الثانية.
++
++## المرحلة 01.2 — إغلاق دورة الاعتماد
++- فصل مسودات ووسائط private المستثناة عن ملفات published القابلة للتتبع، وأوامر اعتماد صريحة مع تنقية metadata والتحقق من بناء المحتوى.
++- اختبار بناء معزول من ملفات قابلة للتتبع، وإعادة تغطية Playwright وaxe واللقطات وإعدادات المتصفح والمنفذ، دون نشر أو دمج أو بدء المرحلة التالية.
+diff --git a/docs/PROGRESS.md b/docs/PROGRESS.md
+index 368df2b..95a71bf 100644
+--- a/docs/PROGRESS.md
++++ b/docs/PROGRESS.md
+@@ -10,3 +10,21 @@
+ - تجهيز Vercel والوثائق: مكتمل محلياً. لم يُنشر المشروع ولم تُرفع تغييرات إلى GitHub.
+ - التحقق المتبقي خارج البيئة: سلوك تحويلات ورؤوس Vercel Preview وبيانات الأداء والزحف الفعلية بعد النشر المصرح به.
+ - مراجعة التسليم: بصمات الأصل سليمة، وترخيص الخط والأيقونة الجديدة في dist، وفحص المتصفح يثبت تحميل صورة hero واحدة لكل مظهر. جميع ملفات التوثيق المطلوبة موجودة والمعاينة المحلية جاهزة.
++
++## المرحلة 01 — نقطة متابعة التنفيذ
++- اكتملت مراجعة المجموعات القديمة والمسارات؛ الوثائق الاستراتيجية الثلاث المطلوبة غير موجودة، ولم يُفترض محتواها.
++- اتُّخذ قرار إبقاء صفحات HTML وبطاقاتها القديمة كما هي، وإضافة مجموعات منفصلة للمحتوى الجديد وتوليد المسارات عند البناء. لم تُرحّل النتائج أو آراء العملاء القديمة إلى بيانات مفترضة.
++- جارٍ استكمال التحقق والأدوات والاختبارات قبل اعتماد المرحلة.
++- اكتملت المجموعات الثلاث وأداة المسودات والوثائق والاختبارات الثابتة؛ 104 صفحات قبل وبعد، دون محتوى تجريبي متبقٍ.
++- بقي اختبار المتصفح الفعلي ومراجعة المظهرين والتجاوب معلقاً بسبب مكتبات متصفح مفقودة؛ لا يعتبر اختباراً ناجحاً. التفاصيل وخطوة الاستئناف في RESUME_STATE.md وTEST_REPORT.md.
++
++## المرحلة 01.1 — العمل جارٍ
++- بدأت مراجعة الخصوصية والأداء: نقل الأصول الجديدة لمسار خاص غير عام مع نشر المعتمد فقط، وتجميع سجل المحتوى مرة لمسارات البناء وتمريره للعرض. جارٍ التحقق من الصحة والاختبارات قبل التسليم.
++- 01.1: أضيف فهرس سجل يمرر للمكونات، وأصول محلية خاصة لا تنشر إلا عند اعتماد سجلها، والتحقق المتقدم والصور الحقيقية وحراسة public، واختبارات عامة وشاملة، ودعم sitemap متعددة الأجزاء. نجح قياس 1000 سجل مؤقت، وتحقق HTTP للتطوير، وبناء outDir بديل؛ التفاصيل في TEST_REPORT.md.
++- ما زال المتصفح معلقاً: تنزيل Playwright الرسمي فشل ECONNRESET؛ لم تدّعَ نتيجة بصرية. يلزم تنفيذ اختبار المتصفح قبل اعتماد المرحلة بالكامل.
++- التحقق النهائي للأوامر الأربعة نجح بعد إصلاح التحقق من جميع مكونات المسار الرمزي؛ المتصفح لا يزال معلقاً، ولم يتم النشر أو الدمج.
++
++## المرحلة 01.2 — التنفيذ جارٍ
++- يجري فصل وسائط ومسودات private عن النسخ المعتمدة، وإضافة أدوات موافقة صريحة وبناء تحقق معزول. لا رفع أو نشر.
++- 01.2: أضيف مسار local private للمسودات وصور private/published وأوامر اعتماد، واختبار نسخة Git-eligible محلي دون مجلدات خاصة نجح مع مقال ومشروع ورأي وصورة معتمدة. التحقق من عدم وجود الصورة الضرورية نجح. لم تُختبر واجهة المتصفح أو Windows في البيئة الحالية.
++- 01.2: نجحت الأوامر الأربعة النهائية و`test:remote`، وأعيد بناء نظيف بعد إزالة العينات؛ طابقت مقارنة المحتوى القديم صفحات الأساس الـ104. أُضيف حظر صور Markdown المباشرة في المحتوى الجديد المنشور لتطبيق مسار الأصول المعتمدة. ما زال اختبار المتصفح وWindows الفعليان متبقيين.
+diff --git a/docs/TEST_REPORT.md b/docs/TEST_REPORT.md
+index 72f741b..c69cb95 100644
+--- a/docs/TEST_REPORT.md
++++ b/docs/TEST_REPORT.md
+@@ -45,3 +45,29 @@ Windows، Node.js 24.13.0، Astro 7.4.14، TypeScript 6.0.3، Playwright مع Mi
+ فُحص 95 رابطاً خارجياً بعد إعادة الطلب خارج عزل الشبكة: 58 استجابة ناجحة، وستة 404 عولجت بروابط رسمية متاحة. 31 رابطاً بقيت غير محسومة (403 أو أخطاء اتصال)، وليست مصنفة تلقائياً معطلة. التفاصيل في external-link-results.json وrepaired-source-links.json. رابط ملف الأميرة نورة تحول إلى صفحة الأدلة الرسمية مع تنبيه مرئي، ورابط عمادة المعرفة غير المتاح إلى بوابة الجامعة مع توضيح حدود المرجع. لا تحديث مصطنع لتاريخ تحقق محتويات الأدلة القديمة.
+ 
+ عشرة روابط PDF قديمة لها تحويلات Vercel دائمة مباشرة إلى المصادر الرسمية أو صفحة الدليل المناسبة. اختبار تطبيق تلك التحويلات وsecurity/cache headers يحتاج Vercel Preview؛ Astro preview لا ينفذ vercel.json. لم يُنشر الموقع، ولم تُختبر Search Console أو بيانات الزحف الفعلية أو أهلية نتائج Google الغنية. educreate تعذر فتحه. لا يمكن لفحص axe وحده إثبات امتثال WCAG الكامل؛ المراجعة اليدوية المساعدة تبقى مفيدة.
++
++## المرحلة 01 — نتائج هذه الجلسة (Linux)
++- Node 22.23.5 مثبت مؤقتاً من npm خارج المستودع؛ Node النظام 22.22.3 لا يكفي لـ Astro 7.4.14. `npm ci` نجح مع تحذير إصدار النظام؛ تحقق واستخدم Node مدعوماً.
++- `npm run check`: صفر أخطاء وتحذيرات تشخيصية وتلميحات؛ ظهرت تحذيرات loader لأن المجموعات الثلاث فارغة عمداً.
++- `npm run build`: نجح؛ 104 صفحات بعد التنظيف، كما قبل التطوير، منها 404.
++- `npm test`: 104 صفحات، 3985 رابطاً و547 موضع صورة، صفر أخطاء؛ فحص metadata وcanonical وJSON-LD وsitemap للقديم.
++- مقارنة بناء commit الأساس وبناء العمل: نصوص `main`، وروابطه، ومصادر الصور ونصوصها البديلة متطابقة في 104 صفحات. لا تثبت المقارنة صلاحية المواقع الخارجية.
++- `npm run test:content`: نجح بعد إنشاء مقال ومشروع ورأي ومسودات مؤقتة: الصفحات والفهارس والرأي بالخدمة والرئيسية، استبعاد المسودات، noindex وsitemap وcanonical وJSON-LD، رفض مسار وUID مكرر وصورة مفقودة ورأي منشور دون موافقة. أزيلت جميع العينات وأعيد البناء النظيف. اختُبر أمر إنشاء مسودة مقال تفاعلياً وحُذفت المسودة.
++- فحص المتصفح **لم ينجح ولم يُحتسب نجاحاً**: لا يوجد Edge، ومحاولة Chromium headless توقفت بسبب غياب libnspr4 وlibnss3 وlibnssutil3. لم يُختبر بصرياً أو تفاعلياً الوضعان وواتساب والتجاوب في هذه الجلسة؛ اختبار HTML القديم يتحقق من روابط واتساب والصور فقط. نتائج المتصفح التاريخية أعلاه تخص جلسات سابقة وليست دليلاً لهذه التعديلات.
++- لم يُعد فحص الروابط الخارجية أو النشر؛ البيئة تقيد الاتصالات الخارجية. الصفحة والملفات العامة القديمة لم تُحذف، ولا توجد بيانات اختبار منشورة في البناء الأخير.
++
++## المرحلة 01.1 — اختبارات هذه الجلسة
++- Node 22.23.5 مؤقتاً عبر `/tmp/nodebin`، Linux، Astro 7.4.14. تحذيرات glob للمجموعات الفارغة متوقعة. الأوامر النهائية `npm run check`, `npm run build`, `npm test`, `npm run test:content` مدرجة في التقرير النهائي بعد تشغيلها.
++- اختبار المحتوى يبني عينات فريدة ويتحقق من نجاح فهرسة المقال والمشروع والرأي وعناوين الروابط العربية، عرض أبعاد صورة 31×17، عدم نشر صورة المسودة، منع اشتراك أصل مسودة ومنشور، canonical مختلف وnoindex وsitemap؛ ويفشل عمداً عند تعارض قديم وجديد، UID، تاريخ غير صحيح، نص إرشادي، جسم فارغ، علاقة لمسودة، صورة غير صالحة، traversal، symlink، ملف جديد في public أو رأي بلا موافقة. كل اختبار فشل يتحقق من رسالة الخطأ المقصودة. ملفات الاختبار تُنشأ حصرياً وتُحذف فقط إذا بقيت بصماتها كما أنشأها الاختبار؛ ثم يعاد البناء ويفحص عدم بقاء رمز العينة في HTML/XML.
++- اختبار الموقع يشمل كل HTML الناتج، وقائمة sitemap ومكوناتها المتعددة، والعناوين والأوصاف والروابط والصور والنص البديل وJSON-LD وcanonical وnoindex والمسارات القديمة. بناء إضافي مع `SITEMAP_ENTRY_LIMIT=25` و`--outDir` مؤقت نجح وفحص 104 صفحات و5 أجزاء sitemap دون أخطاء.
++- قياس محلي مرة واحدة `PERF_COUNT=1000 npm run test:performance`: بناء أساس 3243ms، ثم 1000 مقال اصطناعي 7051ms، ثم بناء نظيف 3725ms؛ ليست أرقام إنتاجية أو معياراً مضموناً. أزيلت العينات. قياس 300: 3235ms أساس و4492ms مع العينات و3293ms نظيف.
++- مقارنة 104 صفحات HTML مع بناء commit الأساس: تطابق نص main وروابطه ومصادر الصور وsrcset وalt، صفر اختلافات. هذا لا يثبت سلامة روابط الإنترنت الخارجية. HTTP dev: ظهرت إضافة مقال وتغير عنوانه في الفهرس وصفحته بعد تعديل الملف ودون إعادة تشغيل؛ أزيل.
++- المتصفح **غير ناجح/غير منفذ فعلياً**: `npx playwright install chromium` حاول تنزيل Chrome for Testing من `cdn.playwright.dev` وفشل `ECONNRESET` قبل TLS؛ `npm run test:browser` فشل لأن executable في cache غير موجود. `RUN_BROWSER=1 npm run test:content` فشل للسبب نفسه ونظف العينات وأعاد البناء. المحاولة السابقة على Chromium آخر أظهرت غياب `libnspr4.so` و`libnss3.so` و`libnssutil3.so`. لم تُختبر تفاعلات المتصفح أو المظهر أو التخطيط بصرياً في هذه البيئة؛ ينبغي تشغيل الاختبار على جهاز مدعوم بالخطوات في دليل الإدارة. لا تستخدم أرقام المتصفح السابقة لإثبات نجاح تغييرات هذه الجلسة.
++- التحقق النهائي بعد إصلاح مسارات symlink: `npm run check` نجح بـ 0 أخطاء وتحذيرات تشخيصية وتلميحات، `npm run build` نجح بـ104 صفحات، `npm test` نجح بـ3985 رابطاً و547 موضع صورة، و`npm run test:content` نجح وأعاد بناءً نظيفاً وفحص إزالة العينات. تحذيرات glob بشأن المجموعات الفارغة فقط.
++
++## المرحلة 01.2 — تحقق الإغلاق (Linux فقط)
++- `npm run check`: صفر أخطاء وتحذيرات تشخيصية وتلميحات؛ تحذيرات glob للمجموعات الفارغة متوقعة. `npm run build`: 104 صفحات. `npm test`: 104 صفحات و3985 رابطاً و547 موضع صورة، دون أخطاء في العناوين والأوصاف والروابط والبدائل وcanonical وJSON-LD وsitemap. `npm run test:content`: نجح بما فيه رفض صور Markdown المباشرة والأصول الخاصة والمسودات، وأزال ملفات الاختبار.
++- `npm run test:remote`: نجح في نسخة مؤقتة من الملفات غير المستثناة من Git، دون مجلدات المسودات/الصور الخاصة؛ `npm ci` والبناء واختبار HTML لمقال ومشروع ورأي وصورة معتمدة نجحت. تأكد من غياب العلامة الخاصة، ومن رفض أصل مفقود وملف ملوث بـ EXIF وملف غير صالح وtraversal وsymlink، ورفض الاعتماد بلا تأكيد أو فوق ملف موجود. تحققت الأبعاد 31×17 إلى 17×31 بعد تطبيق orientation 6، واختفى EXIF. أزيلت الملفات المؤقتة، وأعيد البناء النظيف.
++- `content:new` اختُبر تفاعلياً في Linux، وكتب مسودة داخل `private-content` وحُذفت. `git check-ignore` أثبت استثناء المسودات والوسائط الخاصة والباتشات القديمة من قائمة الملفات؛ الصور المعتمدة قابلة للتتبع. لا دليل هنا على تشغيل Vercel الفعلي أو إجراء نشر.
++- مقارنة الـ104 صفحات مع بناء الأساس: تطابق نص main وروابطه ومصادر الصور وsrcset وalt. لم تُعاد محاولة تنزيل متصفح المرحلة السابقة، ولم يُنفذ اختبار المتصفح في 01.2؛ أُعيد تجهيز axe بقواعد WCAG ولقطات وتقارير وconsole وno-JS والفلاتر والمقاسات 360 و390 و430 و768 و1024 و1440 و1920، مع اختبار العينات إن عُيّنت. لذلك الوضعان والتجاوب وإمكانية الوصول لم تُثبت تفاعلياً في هذه المرحلة.
++- لا بيئة Windows متاحة: الأدوات تستخدم `process.execPath` لاستدعاء Node/CLI وتتجنب تشغيل `npm.cmd` مباشرة، واختبار symlink يفشل صراحة عند غياب الامتيازات؛ هذه مراجعة توافق وليست اختبار Windows. خطوات PowerShell وBash في دليل المحتوى.
+diff --git a/package-lock.json b/package-lock.json
+index 4de43e6..b2cd029 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -12,7 +12,9 @@
+         "@fontsource-variable/noto-sans-arabic": "^5.3.0",
+         "@tailwindcss/vite": "^4.3.5",
+         "astro": "^7.4.14",
+-        "tailwindcss": "^4.3.5"
++        "sharp": "^0.34.5",
++        "tailwindcss": "^4.3.5",
++        "yaml": "^2.9.1"
+       },
+       "devDependencies": {
+         "@astrojs/check": "^0.9.12",
+@@ -23,7 +25,7 @@
+         "typescript": "^6.0.3"
+       },
+       "engines": {
+-        "node": ">=22.12.0"
++        "node": ">=22.23.4"
+       }
+     },
+     "node_modules/@astrojs/astro2tsx": {
+@@ -748,7 +750,6 @@
+       "integrity": "sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==",
+       "devOptional": true,
+       "license": "MIT",
+-      "peer": true,
+       "dependencies": {
+         "@emnapi/wasi-threads": "1.2.3",
+         "tslib": "^2.4.0"
+@@ -760,7 +761,6 @@
+       "integrity": "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==",
+       "devOptional": true,
+       "license": "MIT",
+-      "peer": true,
+       "dependencies": {
+         "tslib": "^2.4.0"
+       }
+@@ -811,15 +811,14 @@
+     "node_modules/@img/colour": {
+       "version": "1.1.0",
+       "license": "MIT",
+-      "optional": true,
+       "engines": {
+         "node": ">=18"
+       }
+     },
+     "node_modules/@img/sharp-darwin-arm64": {
+-      "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.35.6.tgz",
+-      "integrity": "sha512-KYADSb7k/uEBsH4qROTt7d3Kyw/6EhJ7U3cfAnS3lNLahelMWpLkCNkkYQEcC0fvo2B5v4zbRS+iNvcARKS57A==",
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.34.5.tgz",
++      "integrity": "sha512-imtQ3WMJXbMY4fxb/Ndp6HBTNVtWCUI0WdobyheGf5+ad6xX8VIDO8u2xE4qc/fr08CKG/7dDseFtn6M6g/r3w==",
+       "cpu": [
+         "arm64"
+       ],
+@@ -829,19 +828,19 @@
+         "darwin"
+       ],
+       "engines": {
+-        "node": ">=20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+       },
+       "optionalDependencies": {
+-        "@img/sharp-libvips-darwin-arm64": "1.3.5"
++        "@img/sharp-libvips-darwin-arm64": "1.2.4"
+       }
+     },
+     "node_modules/@img/sharp-darwin-x64": {
+-      "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-darwin-x64/-/sharp-darwin-x64-0.35.6.tgz",
+-      "integrity": "sha512-JmPryNzWaIMVgJp0wtGH9Cnzg2y9iZBCh0ZpydpjX81GrrJ6TV5fdZ2iqY/41dzXZNi7zUfNCrOEO/gyxb9WzA==",
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-darwin-x64/-/sharp-darwin-x64-0.34.5.tgz",
++      "integrity": "sha512-YNEFAF/4KQ/PeW0N+r+aVVsoIY0/qxxikF2SWdp+NRkmMB7y9LBZAVqQ4yhGCm/H3H270OSykqmQMKLBhBJDEw==",
+       "cpu": [
+         "x64"
+       ],
+@@ -851,13 +850,13 @@
+         "darwin"
+       ],
+       "engines": {
+-        "node": ">=20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+       },
+       "optionalDependencies": {
+-        "@img/sharp-libvips-darwin-x64": "1.3.5"
++        "@img/sharp-libvips-darwin-x64": "1.2.4"
+       }
+     },
+     "node_modules/@img/sharp-freebsd-wasm32": {
+@@ -879,10 +878,26 @@
+         "url": "https://opencollective.com/libvips"
+       }
+     },
++    "node_modules/@img/sharp-freebsd-wasm32/node_modules/@img/sharp-wasm32": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-wasm32/-/sharp-wasm32-0.35.6.tgz",
++      "integrity": "sha512-rHnklXQRJbyqcbSXK6mKSep9M9XM70xtiYQfwmlgzlWDgXutzvDXRL8Si2lYleuypW1VENqZoupsiKJEaS0kjg==",
++      "license": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
++      "optional": true,
++      "dependencies": {
++        "@emnapi/runtime": "^1.11.3"
++      },
++      "engines": {
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
+     "node_modules/@img/sharp-libvips-darwin-arm64": {
+-      "version": "1.3.5",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.3.5.tgz",
+-      "integrity": "sha512-MJiGpG6czDeMzK6UdnrrCLYJEouGtLtsqiZZK8MOk0i+GPuKQ+lcpt7Hdi28h5Q0PLGpgTSm1AdWtAxSn6CD+A==",
++      "version": "1.2.4",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.2.4.tgz",
++      "integrity": "sha512-zqjjo7RatFfFoP0MkQ51jfuFZBnVE2pRiaydKJ1G/rHZvnsrHAOcQALIi9sA5co5xenQdTugCvtb1cuf78Vf4g==",
+       "cpu": [
+         "arm64"
+       ],
+@@ -896,9 +911,9 @@
+       }
+     },
+     "node_modules/@img/sharp-libvips-darwin-x64": {
+-      "version": "1.3.5",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-darwin-x64/-/sharp-libvips-darwin-x64-1.3.5.tgz",
+-      "integrity": "sha512-jFJxbGYWkY2heVwjNBMGq0C3p/iXO185mnTXXHmMsSU++/gUJRKRaeyEkNXAMq4/G5S+0wgI9cgJi6uPI+N1xw==",
++      "version": "1.2.4",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-darwin-x64/-/sharp-libvips-darwin-x64-1.2.4.tgz",
++      "integrity": "sha512-1IOd5xfVhlGwX+zXv2N93k0yMONvUlANylbJw1eTah8K/Jtpi15KC+WSiaX/nBmbm2HxRM1gZ0nSdjSsrZbGKg==",
+       "cpu": [
+         "x64"
+       ],
+@@ -912,9 +927,9 @@
+       }
+     },
+     "node_modules/@img/sharp-libvips-linux-arm": {
+-      "version": "1.3.5",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm/-/sharp-libvips-linux-arm-1.3.5.tgz",
+-      "integrity": "sha512-rxz62CIW3nu8nVQtjNzLsxU3I590vF3KyD5WIlGAxkFRAF8SRgCxuwJDxMUDFoRXDohHFuBO9l3KNOBY4FfPzQ==",
++      "version": "1.2.4",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm/-/sharp-libvips-linux-arm-1.2.4.tgz",
++      "integrity": "sha512-bFI7xcKFELdiNCVov8e44Ia4u2byA+l3XtsAj+Q8tfCwO6BQ8iDojYdvoPMqsKDkuoOo+X6HZA0s0q11ANMQ8A==",
+       "cpu": [
+         "arm"
+       ],
+@@ -928,9 +943,9 @@
+       }
+     },
+     "node_modules/@img/sharp-libvips-linux-arm64": {
+-      "version": "1.3.5",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.3.5.tgz",
+-      "integrity": "sha512-uobFASVW42cKPBb+Vzk/ISzq9POzJ2BurZFvZqamTctzBxcAHc8mOBg3m+kxywHoDaOFziZeTg6uCcMv3s3vkA==",
++      "version": "1.2.4",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.2.4.tgz",
++      "integrity": "sha512-excjX8DfsIcJ10x1Kzr4RcWe1edC9PquDRRPx3YVCvQv+U5p7Yin2s32ftzikXojb1PIFc/9Mt28/y+iRklkrw==",
+       "cpu": [
+         "arm64"
+       ],
+@@ -944,9 +959,9 @@
+       }
+     },
+     "node_modules/@img/sharp-libvips-linux-ppc64": {
+-      "version": "1.3.5",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-ppc64/-/sharp-libvips-linux-ppc64-1.3.5.tgz",
+-      "integrity": "sha512-GGNQrxW1GlzSrAYU1s0e6Uf8w24xefGnqxdeC5nebMq/3vG5zhn1nejvUOEmCP97K2W8OnE3jkz+mJiYZonR9g==",
++      "version": "1.2.4",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-ppc64/-/sharp-libvips-linux-ppc64-1.2.4.tgz",
++      "integrity": "sha512-FMuvGijLDYG6lW+b/UvyilUWu5Ayu+3r2d1S8notiGCIyYU/76eig1UfMmkZ7vwgOrzKzlQbFSuQfgm7GYUPpA==",
+       "cpu": [
+         "ppc64"
+       ],
+@@ -960,9 +975,9 @@
+       }
+     },
+     "node_modules/@img/sharp-libvips-linux-riscv64": {
+-      "version": "1.3.5",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-riscv64/-/sharp-libvips-linux-riscv64-1.3.5.tgz",
+-      "integrity": "sha512-GPkVkpYZ0SUIntq4rVW5rdw9MDYCMHnRk4rk7jUb9kyBHaK4hZIyzaco5c4scbcOrihrx00ju2moYIVwaQb76g==",
++      "version": "1.2.4",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-riscv64/-/sharp-libvips-linux-riscv64-1.2.4.tgz",
++      "integrity": "sha512-oVDbcR4zUC0ce82teubSm+x6ETixtKZBh/qbREIOcI3cULzDyb18Sr/Wcyx7NRQeQzOiHTNbZFF1UwPS2scyGA==",
+       "cpu": [
+         "riscv64"
+       ],
+@@ -976,9 +991,9 @@
+       }
+     },
+     "node_modules/@img/sharp-libvips-linux-s390x": {
+-      "version": "1.3.5",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-s390x/-/sharp-libvips-linux-s390x-1.3.5.tgz",
+-      "integrity": "sha512-euEyiYAiYzQsQaMiD2ozdHIhv6z7zpQAQ/+DF4U+rK+WX5O/HOtoUG4gzE9RDG3SnH14fjmb0doIETOmSXIXnQ==",
++      "version": "1.2.4",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-s390x/-/sharp-libvips-linux-s390x-1.2.4.tgz",
++      "integrity": "sha512-qmp9VrzgPgMoGZyPvrQHqk02uyjA0/QrTO26Tqk6l4ZV0MPWIW6LTkqOIov+J1yEu7MbFQaDpwdwJKhbJvuRxQ==",
+       "cpu": [
+         "s390x"
+       ],
+@@ -992,9 +1007,9 @@
+       }
+     },
+     "node_modules/@img/sharp-libvips-linux-x64": {
+-      "version": "1.3.5",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.5.tgz",
+-      "integrity": "sha512-3VGDsRGFGVidz6AIeLWYxNlo6yZizVkEr0O3dgex6rsNHtCm6jgIj6bseSfOamn8Nq/Hcw6JZ9TxTT5ASjy+Sg==",
++      "version": "1.2.4",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.2.4.tgz",
++      "integrity": "sha512-tJxiiLsmHc9Ax1bz3oaOYBURTXGIRDODBqhveVHonrHJ9/+k89qbLl0bcJns+e4t4rvaNBxaEZsFtSfAdquPrw==",
+       "cpu": [
+         "x64"
+       ],
+@@ -1008,9 +1023,9 @@
+       }
+     },
+     "node_modules/@img/sharp-libvips-linuxmusl-arm64": {
+-      "version": "1.3.5",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-arm64/-/sharp-libvips-linuxmusl-arm64-1.3.5.tgz",
+-      "integrity": "sha512-9HL8D3phclHet2O7tYDc2iCvXWwK53K2Aq8vAhyRP0sGlaaPkNrjPSIHB0Zv70OV/k2XEOfM/R/TOQZf5YqTuA==",
++      "version": "1.2.4",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-arm64/-/sharp-libvips-linuxmusl-arm64-1.2.4.tgz",
++      "integrity": "sha512-FVQHuwx1IIuNow9QAbYUzJ+En8KcVm9Lk5+uGUQJHaZmMECZmOlix9HnH7n1TRkXMS0pGxIJokIVB9SuqZGGXw==",
+       "cpu": [
+         "arm64"
+       ],
+@@ -1024,9 +1039,9 @@
+       }
+     },
+     "node_modules/@img/sharp-libvips-linuxmusl-x64": {
+-      "version": "1.3.5",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-x64/-/sharp-libvips-linuxmusl-x64-1.3.5.tgz",
+-      "integrity": "sha512-jqKulDPZucLJvnGhItA8h48eIiV8NbN5pPhYfv2KOYAA7JhuKSLIyrkhXcSoOpeTGpp6M9ALEPWR3WSD1lWTFg==",
++      "version": "1.2.4",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-x64/-/sharp-libvips-linuxmusl-x64-1.2.4.tgz",
++      "integrity": "sha512-+LpyBk7L44ZIXwz/VYfglaX/okxezESc6UxDSoyo2Ks6Jxc4Y7sGjpgU9s4PMgqgjj1gZCylTieNamqA1MF7Dg==",
+       "cpu": [
+         "x64"
+       ],
+@@ -1040,9 +1055,9 @@
+       }
+     },
+     "node_modules/@img/sharp-linux-arm": {
+-      "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-linux-arm/-/sharp-linux-arm-0.35.6.tgz",
+-      "integrity": "sha512-Bt+upJ9wz8U77LRFAX+Js8m4YV77rSJzQaproiujWp+iuGixrb5K7fiB45r4z6Ggr2bNKtwOTAAYz/QwfLtGjw==",
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linux-arm/-/sharp-linux-arm-0.34.5.tgz",
++      "integrity": "sha512-9dLqsvwtg1uuXBGZKsxem9595+ujv0sJ6Vi8wcTANSFpwV/GONat5eCkzQo/1O6zRIkh0m/8+5BjrRr7jDUSZw==",
+       "cpu": [
+         "arm"
+       ],
+@@ -1052,19 +1067,19 @@
+         "linux"
+       ],
+       "engines": {
+-        "node": ">=20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+       },
+       "optionalDependencies": {
+-        "@img/sharp-libvips-linux-arm": "1.3.5"
++        "@img/sharp-libvips-linux-arm": "1.2.4"
+       }
+     },
+     "node_modules/@img/sharp-linux-arm64": {
+-      "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.35.6.tgz",
+-      "integrity": "sha512-XcdFuf3VFqBnbe6GzK2HJVrm4qxZFjvVt7MUO3+kIY2vVVt92/6RgnFlyYPr2jIMMYh2L0u3y6Cu51W+vlDeXg==",
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.34.5.tgz",
++      "integrity": "sha512-bKQzaJRY/bkPOXyKx5EVup7qkaojECG6NLYswgktOZjaXecSAeCWiZwwiFf3/Y+O1HrauiE3FVsGxFg8c24rZg==",
+       "cpu": [
+         "arm64"
+       ],
+@@ -1074,19 +1089,19 @@
+         "linux"
+       ],
+       "engines": {
+-        "node": ">=20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+       },
+       "optionalDependencies": {
+-        "@img/sharp-libvips-linux-arm64": "1.3.5"
++        "@img/sharp-libvips-linux-arm64": "1.2.4"
+       }
+     },
+     "node_modules/@img/sharp-linux-ppc64": {
+-      "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-linux-ppc64/-/sharp-linux-ppc64-0.35.6.tgz",
+-      "integrity": "sha512-kjOL3DyNNtMZp/yMMNjak5F0LrAB0tdkI23mq5vLBqKBbT/z4+Xm3BIt588j/1OIuj2/zT37B6HuuL65KLDUJQ==",
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linux-ppc64/-/sharp-linux-ppc64-0.34.5.tgz",
++      "integrity": "sha512-7zznwNaqW6YtsfrGGDA6BRkISKAAE1Jo0QdpNYXNMHu2+0dTrPflTLNkpc8l7MUP5M16ZJcUvysVWWrMefZquA==",
+       "cpu": [
+         "ppc64"
+       ],
+@@ -1096,19 +1111,19 @@
+         "linux"
+       ],
+       "engines": {
+-        "node": ">=20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+       },
+       "optionalDependencies": {
+-        "@img/sharp-libvips-linux-ppc64": "1.3.5"
++        "@img/sharp-libvips-linux-ppc64": "1.2.4"
+       }
+     },
+     "node_modules/@img/sharp-linux-riscv64": {
+-      "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-linux-riscv64/-/sharp-linux-riscv64-0.35.6.tgz",
+-      "integrity": "sha512-Py3xmzx9Kdfon125Y8mhUxty+8HT002EZvXpO/5ChlBUssL7/wTsdioqe90ssgcKUacBIY6XPWDCNy3ga3vO7g==",
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linux-riscv64/-/sharp-linux-riscv64-0.34.5.tgz",
++      "integrity": "sha512-51gJuLPTKa7piYPaVs8GmByo7/U7/7TZOq+cnXJIHZKavIRHAP77e3N2HEl3dgiqdD/w0yUfiJnII77PuDDFdw==",
+       "cpu": [
+         "riscv64"
+       ],
+@@ -1118,19 +1133,19 @@
+         "linux"
+       ],
+       "engines": {
+-        "node": ">=20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+       },
+       "optionalDependencies": {
+-        "@img/sharp-libvips-linux-riscv64": "1.3.5"
++        "@img/sharp-libvips-linux-riscv64": "1.2.4"
+       }
+     },
+     "node_modules/@img/sharp-linux-s390x": {
+-      "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-linux-s390x/-/sharp-linux-s390x-0.35.6.tgz",
+-      "integrity": "sha512-zaUowlVkx7BNhLh4FwTiR3rPK24BzgdS31V2FBdYZPVPqCjevlWj+UyoEvAjUEsaVAIBBWvJ3ykExLgMAIz/rQ==",
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linux-s390x/-/sharp-linux-s390x-0.34.5.tgz",
++      "integrity": "sha512-nQtCk0PdKfho3eC5MrbQoigJ2gd1CgddUMkabUj+rBevs8tZ2cULOx46E7oyX+04WGfABgIwmMC0VqieTiR4jg==",
+       "cpu": [
+         "s390x"
+       ],
+@@ -1140,19 +1155,19 @@
+         "linux"
+       ],
+       "engines": {
+-        "node": ">=20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+       },
+       "optionalDependencies": {
+-        "@img/sharp-libvips-linux-s390x": "1.3.5"
++        "@img/sharp-libvips-linux-s390x": "1.2.4"
+       }
+     },
+     "node_modules/@img/sharp-linux-x64": {
+-      "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.35.6.tgz",
+-      "integrity": "sha512-z3/TzV7HWy04uyYKJwZPoUIbiKeFhDZCfDbnSs8QidcXNT+EIWm5TqveYCRqcpN3prdZsG4rp58ImdPZXmeKQQ==",
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.34.5.tgz",
++      "integrity": "sha512-MEzd8HPKxVxVenwAa+JRPwEC7QFjoPWuS5NZnBt6B3pu7EG2Ge0id1oLHZpPJdn3OQK+BQDiw9zStiHBTJQQQQ==",
+       "cpu": [
+         "x64"
+       ],
+@@ -1162,19 +1177,19 @@
+         "linux"
+       ],
+       "engines": {
+-        "node": ">=20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+       },
+       "optionalDependencies": {
+-        "@img/sharp-libvips-linux-x64": "1.3.5"
++        "@img/sharp-libvips-linux-x64": "1.2.4"
+       }
+     },
+     "node_modules/@img/sharp-linuxmusl-arm64": {
+-      "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-linuxmusl-arm64/-/sharp-linuxmusl-arm64-0.35.6.tgz",
+-      "integrity": "sha512-1Zm1Fls7MArY5PYUDb9NXjm12oKCmhMoT0gd2u+gIzzXURtEe00Z7iBOYmgHmeSOk2vnQt1mQ73wvnRoWLT5Ag==",
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linuxmusl-arm64/-/sharp-linuxmusl-arm64-0.34.5.tgz",
++      "integrity": "sha512-fprJR6GtRsMt6Kyfq44IsChVZeGN97gTD331weR1ex1c1rypDEABN6Tm2xa1wE6lYb5DdEnk03NZPqA7Id21yg==",
+       "cpu": [
+         "arm64"
+       ],
+@@ -1184,19 +1199,19 @@
+         "linux"
+       ],
+       "engines": {
+-        "node": ">=20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+       },
+       "optionalDependencies": {
+-        "@img/sharp-libvips-linuxmusl-arm64": "1.3.5"
++        "@img/sharp-libvips-linuxmusl-arm64": "1.2.4"
+       }
+     },
+     "node_modules/@img/sharp-linuxmusl-x64": {
+-      "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-linuxmusl-x64/-/sharp-linuxmusl-x64-0.35.6.tgz",
+-      "integrity": "sha512-PW4giS1EckJ9xRssMaqByoapbipIlHqeisneFxzyMfe6DzWm7l0n7P/6pYXisNKVG0YCLpGi2O7SHlap0qn7Fg==",
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linuxmusl-x64/-/sharp-linuxmusl-x64-0.34.5.tgz",
++      "integrity": "sha512-Jg8wNT1MUzIvhBFxViqrEhWDGzqymo3sV7z7ZsaWbZNDLXRJZoRGrjulp60YYtV4wfY8VIKcWidjojlLcWrd8Q==",
+       "cpu": [
+         "x64"
+       ],
+@@ -1206,26 +1221,29 @@
+         "linux"
+       ],
+       "engines": {
+-        "node": ">=20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+       },
+       "optionalDependencies": {
+-        "@img/sharp-libvips-linuxmusl-x64": "1.3.5"
++        "@img/sharp-libvips-linuxmusl-x64": "1.2.4"
+       }
+     },
+     "node_modules/@img/sharp-wasm32": {
+-      "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-wasm32/-/sharp-wasm32-0.35.6.tgz",
+-      "integrity": "sha512-rHnklXQRJbyqcbSXK6mKSep9M9XM70xtiYQfwmlgzlWDgXutzvDXRL8Si2lYleuypW1VENqZoupsiKJEaS0kjg==",
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-wasm32/-/sharp-wasm32-0.34.5.tgz",
++      "integrity": "sha512-OdWTEiVkY2PHwqkbBI8frFxQQFekHaSSkUIJkwzclWZe64O1X4UlUjqqqLaPbUpMOQk6FBu/HtlGXNblIs0huw==",
++      "cpu": [
++        "wasm32"
++      ],
+       "license": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
+       "optional": true,
+       "dependencies": {
+-        "@emnapi/runtime": "^1.11.3"
++        "@emnapi/runtime": "^1.7.0"
+       },
+       "engines": {
+-        "node": ">=20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+@@ -1250,10 +1268,26 @@
+         "url": "https://opencollective.com/libvips"
+       }
+     },
+-    "node_modules/@img/sharp-win32-arm64": {
++    "node_modules/@img/sharp-webcontainers-wasm32/node_modules/@img/sharp-wasm32": {
+       "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-win32-arm64/-/sharp-win32-arm64-0.35.6.tgz",
+-      "integrity": "sha512-KpzGhqW+gri4DQI2qWNSWFluXyX6Ads+9I+zAvfTzBJGPV77M8fx7pNSrt/U9LiYpgQwLFxINl0QpKckYD5h3A==",
++      "resolved": "https://registry.npmjs.org/@img/sharp-wasm32/-/sharp-wasm32-0.35.6.tgz",
++      "integrity": "sha512-rHnklXQRJbyqcbSXK6mKSep9M9XM70xtiYQfwmlgzlWDgXutzvDXRL8Si2lYleuypW1VENqZoupsiKJEaS0kjg==",
++      "license": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
++      "optional": true,
++      "dependencies": {
++        "@emnapi/runtime": "^1.11.3"
++      },
++      "engines": {
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
++    "node_modules/@img/sharp-win32-arm64": {
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-win32-arm64/-/sharp-win32-arm64-0.34.5.tgz",
++      "integrity": "sha512-WQ3AgWCWYSb2yt+IG8mnC6Jdk9Whs7O0gxphblsLvdhSpSTtmu69ZG1Gkb6NuvxsNACwiPV6cNSZNzt0KPsw7g==",
+       "cpu": [
+         "arm64"
+       ],
+@@ -1263,16 +1297,16 @@
+         "win32"
+       ],
+       "engines": {
+-        "node": ">=20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+       }
+     },
+     "node_modules/@img/sharp-win32-ia32": {
+-      "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-win32-ia32/-/sharp-win32-ia32-0.35.6.tgz",
+-      "integrity": "sha512-c/6yly6sQDY0C4f95WJ798K6pkzVETMrxCoWeaZAS7G/GKdQAgJXZZ410KhTle0xsmVYn1APJgiuSERRIgX4FQ==",
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-win32-ia32/-/sharp-win32-ia32-0.34.5.tgz",
++      "integrity": "sha512-FV9m/7NmeCmSHDD5j4+4pNI8Cp3aW+JvLoXcTUo0IqyjSfAZJ8dIUmijx1qaJsIiU+Hosw6xM5KijAWRJCSgNg==",
+       "cpu": [
+         "ia32"
+       ],
+@@ -1282,7 +1316,26 @@
+         "win32"
+       ],
+       "engines": {
+-        "node": "^20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
++    "node_modules/@img/sharp-win32-x64": {
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.34.5.tgz",
++      "integrity": "sha512-+29YMsqY2/9eFEiW93eqWnuLcWcufowXewwSNIT6UwZdUUCrM3oFjMWH/Z6/TMmb4hlFenmfAVbpWeup2jryCw==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "Apache-2.0 AND LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+@@ -1986,7 +2039,7 @@
+       "version": "1.11.3",
+       "inBundle": true,
+       "license": "MIT",
+-      "peer": true,
++      "optional": true,
+       "dependencies": {
+         "@emnapi/wasi-threads": "1.2.3",
+         "tslib": "^2.4.0"
+@@ -1996,7 +2049,7 @@
+       "version": "1.11.3",
+       "inBundle": true,
+       "license": "MIT",
+-      "peer": true,
++      "optional": true,
+       "dependencies": {
+         "tslib": "^2.4.0"
+       }
+@@ -2005,6 +2058,7 @@
+       "version": "1.2.3",
+       "inBundle": true,
+       "license": "MIT",
++      "optional": true,
+       "dependencies": {
+         "tslib": "^2.4.0"
+       }
+@@ -2013,6 +2067,7 @@
+       "version": "1.2.2",
+       "inBundle": true,
+       "license": "MIT",
++      "optional": true,
+       "dependencies": {
+         "@tybys/wasm-util": "^0.10.3"
+       },
+@@ -2032,6 +2087,7 @@
+       "version": "0.10.3",
+       "inBundle": true,
+       "license": "MIT",
++      "optional": true,
+       "dependencies": {
+         "tslib": "^2.4.0"
+       }
+@@ -2039,7 +2095,8 @@
+     "node_modules/@tailwindcss/oxide-wasm32-wasi/node_modules/tslib": {
+       "version": "2.8.1",
+       "inBundle": true,
+-      "license": "0BSD"
++      "license": "0BSD",
++      "optional": true
+     },
+     "node_modules/@tailwindcss/oxide-win32-arm64-msvc": {
+       "version": "4.3.5",
+@@ -2287,7 +2344,6 @@
+       "integrity": "sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==",
+       "dev": true,
+       "license": "MIT",
+-      "peer": true,
+       "dependencies": {
+         "fast-deep-equal": "^3.1.3",
+         "fast-uri": "^3.0.1",
+@@ -2478,56 +2534,543 @@
+         }
+       }
+     },
+-    "node_modules/atomically": {
+-      "version": "2.1.1",
+-      "resolved": "https://registry.npmjs.org/atomically/-/atomically-2.1.1.tgz",
+-      "integrity": "sha512-P4w9o2dqARji6P7MHprklbfiArZAWvo07yW7qs3pdljb3BWr12FIB7W+p0zJiuiVsUpRO0iZn1kFFcpPegg0tQ==",
+-      "dev": true,
+-      "license": "MIT",
+-      "dependencies": {
+-        "stubborn-fs": "^2.0.0",
+-        "when-exit": "^2.1.4"
+-      }
+-    },
+-    "node_modules/axe-core": {
+-      "version": "4.14.1",
+-      "resolved": "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz",
+-      "integrity": "sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==",
+-      "dev": true,
+-      "license": "MPL-2.0",
++    "node_modules/astro/node_modules/@img/sharp-darwin-arm64": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.35.6.tgz",
++      "integrity": "sha512-KYADSb7k/uEBsH4qROTt7d3Kyw/6EhJ7U3cfAnS3lNLahelMWpLkCNkkYQEcC0fvo2B5v4zbRS+iNvcARKS57A==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "Apache-2.0",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
+       "engines": {
+-        "node": ">=4"
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      },
++      "optionalDependencies": {
++        "@img/sharp-libvips-darwin-arm64": "1.3.5"
+       }
+     },
+-    "node_modules/axobject-query": {
+-      "version": "4.1.0",
++    "node_modules/astro/node_modules/@img/sharp-darwin-x64": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-darwin-x64/-/sharp-darwin-x64-0.35.6.tgz",
++      "integrity": "sha512-JmPryNzWaIMVgJp0wtGH9Cnzg2y9iZBCh0ZpydpjX81GrrJ6TV5fdZ2iqY/41dzXZNi7zUfNCrOEO/gyxb9WzA==",
++      "cpu": [
++        "x64"
++      ],
+       "license": "Apache-2.0",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
+       "engines": {
+-        "node": ">= 0.4"
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      },
++      "optionalDependencies": {
++        "@img/sharp-libvips-darwin-x64": "1.3.5"
+       }
+     },
+-    "node_modules/bail": {
+-      "version": "2.0.2",
+-      "license": "MIT",
++    "node_modules/astro/node_modules/@img/sharp-libvips-darwin-arm64": {
++      "version": "1.3.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.3.5.tgz",
++      "integrity": "sha512-MJiGpG6czDeMzK6UdnrrCLYJEouGtLtsqiZZK8MOk0i+GPuKQ+lcpt7Hdi28h5Q0PLGpgTSm1AdWtAxSn6CD+A==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
+       "funding": {
+-        "type": "github",
+-        "url": "https://github.com/sponsors/wooorm"
++        "url": "https://opencollective.com/libvips"
+       }
+     },
+-    "node_modules/boolbase": {
+-      "version": "1.0.0",
+-      "license": "ISC"
+-    },
+-    "node_modules/ccount": {
+-      "version": "2.0.1",
+-      "license": "MIT",
++    "node_modules/astro/node_modules/@img/sharp-libvips-darwin-x64": {
++      "version": "1.3.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-darwin-x64/-/sharp-libvips-darwin-x64-1.3.5.tgz",
++      "integrity": "sha512-jFJxbGYWkY2heVwjNBMGq0C3p/iXO185mnTXXHmMsSU++/gUJRKRaeyEkNXAMq4/G5S+0wgI9cgJi6uPI+N1xw==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
+       "funding": {
+-        "type": "github",
+-        "url": "https://github.com/sponsors/wooorm"
++        "url": "https://opencollective.com/libvips"
+       }
+     },
+-    "node_modules/character-entities-html4": {
+-      "version": "2.1.0",
++    "node_modules/astro/node_modules/@img/sharp-libvips-linux-arm": {
++      "version": "1.3.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm/-/sharp-libvips-linux-arm-1.3.5.tgz",
++      "integrity": "sha512-rxz62CIW3nu8nVQtjNzLsxU3I590vF3KyD5WIlGAxkFRAF8SRgCxuwJDxMUDFoRXDohHFuBO9l3KNOBY4FfPzQ==",
++      "cpu": [
++        "arm"
++      ],
++      "license": "LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-libvips-linux-arm64": {
++      "version": "1.3.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.3.5.tgz",
++      "integrity": "sha512-uobFASVW42cKPBb+Vzk/ISzq9POzJ2BurZFvZqamTctzBxcAHc8mOBg3m+kxywHoDaOFziZeTg6uCcMv3s3vkA==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-libvips-linux-ppc64": {
++      "version": "1.3.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-ppc64/-/sharp-libvips-linux-ppc64-1.3.5.tgz",
++      "integrity": "sha512-GGNQrxW1GlzSrAYU1s0e6Uf8w24xefGnqxdeC5nebMq/3vG5zhn1nejvUOEmCP97K2W8OnE3jkz+mJiYZonR9g==",
++      "cpu": [
++        "ppc64"
++      ],
++      "license": "LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-libvips-linux-riscv64": {
++      "version": "1.3.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-riscv64/-/sharp-libvips-linux-riscv64-1.3.5.tgz",
++      "integrity": "sha512-GPkVkpYZ0SUIntq4rVW5rdw9MDYCMHnRk4rk7jUb9kyBHaK4hZIyzaco5c4scbcOrihrx00ju2moYIVwaQb76g==",
++      "cpu": [
++        "riscv64"
++      ],
++      "license": "LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-libvips-linux-s390x": {
++      "version": "1.3.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-s390x/-/sharp-libvips-linux-s390x-1.3.5.tgz",
++      "integrity": "sha512-euEyiYAiYzQsQaMiD2ozdHIhv6z7zpQAQ/+DF4U+rK+WX5O/HOtoUG4gzE9RDG3SnH14fjmb0doIETOmSXIXnQ==",
++      "cpu": [
++        "s390x"
++      ],
++      "license": "LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-libvips-linux-x64": {
++      "version": "1.3.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.5.tgz",
++      "integrity": "sha512-3VGDsRGFGVidz6AIeLWYxNlo6yZizVkEr0O3dgex6rsNHtCm6jgIj6bseSfOamn8Nq/Hcw6JZ9TxTT5ASjy+Sg==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-libvips-linuxmusl-arm64": {
++      "version": "1.3.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-arm64/-/sharp-libvips-linuxmusl-arm64-1.3.5.tgz",
++      "integrity": "sha512-9HL8D3phclHet2O7tYDc2iCvXWwK53K2Aq8vAhyRP0sGlaaPkNrjPSIHB0Zv70OV/k2XEOfM/R/TOQZf5YqTuA==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-libvips-linuxmusl-x64": {
++      "version": "1.3.5",
++      "resolved": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-x64/-/sharp-libvips-linuxmusl-x64-1.3.5.tgz",
++      "integrity": "sha512-jqKulDPZucLJvnGhItA8h48eIiV8NbN5pPhYfv2KOYAA7JhuKSLIyrkhXcSoOpeTGpp6M9ALEPWR3WSD1lWTFg==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-linux-arm": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linux-arm/-/sharp-linux-arm-0.35.6.tgz",
++      "integrity": "sha512-Bt+upJ9wz8U77LRFAX+Js8m4YV77rSJzQaproiujWp+iuGixrb5K7fiB45r4z6Ggr2bNKtwOTAAYz/QwfLtGjw==",
++      "cpu": [
++        "arm"
++      ],
++      "license": "Apache-2.0",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      },
++      "optionalDependencies": {
++        "@img/sharp-libvips-linux-arm": "1.3.5"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-linux-arm64": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.35.6.tgz",
++      "integrity": "sha512-XcdFuf3VFqBnbe6GzK2HJVrm4qxZFjvVt7MUO3+kIY2vVVt92/6RgnFlyYPr2jIMMYh2L0u3y6Cu51W+vlDeXg==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "Apache-2.0",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      },
++      "optionalDependencies": {
++        "@img/sharp-libvips-linux-arm64": "1.3.5"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-linux-ppc64": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linux-ppc64/-/sharp-linux-ppc64-0.35.6.tgz",
++      "integrity": "sha512-kjOL3DyNNtMZp/yMMNjak5F0LrAB0tdkI23mq5vLBqKBbT/z4+Xm3BIt588j/1OIuj2/zT37B6HuuL65KLDUJQ==",
++      "cpu": [
++        "ppc64"
++      ],
++      "license": "Apache-2.0",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      },
++      "optionalDependencies": {
++        "@img/sharp-libvips-linux-ppc64": "1.3.5"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-linux-riscv64": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linux-riscv64/-/sharp-linux-riscv64-0.35.6.tgz",
++      "integrity": "sha512-Py3xmzx9Kdfon125Y8mhUxty+8HT002EZvXpO/5ChlBUssL7/wTsdioqe90ssgcKUacBIY6XPWDCNy3ga3vO7g==",
++      "cpu": [
++        "riscv64"
++      ],
++      "license": "Apache-2.0",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      },
++      "optionalDependencies": {
++        "@img/sharp-libvips-linux-riscv64": "1.3.5"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-linux-s390x": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linux-s390x/-/sharp-linux-s390x-0.35.6.tgz",
++      "integrity": "sha512-zaUowlVkx7BNhLh4FwTiR3rPK24BzgdS31V2FBdYZPVPqCjevlWj+UyoEvAjUEsaVAIBBWvJ3ykExLgMAIz/rQ==",
++      "cpu": [
++        "s390x"
++      ],
++      "license": "Apache-2.0",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      },
++      "optionalDependencies": {
++        "@img/sharp-libvips-linux-s390x": "1.3.5"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-linux-x64": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.35.6.tgz",
++      "integrity": "sha512-z3/TzV7HWy04uyYKJwZPoUIbiKeFhDZCfDbnSs8QidcXNT+EIWm5TqveYCRqcpN3prdZsG4rp58ImdPZXmeKQQ==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "Apache-2.0",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      },
++      "optionalDependencies": {
++        "@img/sharp-libvips-linux-x64": "1.3.5"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-linuxmusl-arm64": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linuxmusl-arm64/-/sharp-linuxmusl-arm64-0.35.6.tgz",
++      "integrity": "sha512-1Zm1Fls7MArY5PYUDb9NXjm12oKCmhMoT0gd2u+gIzzXURtEe00Z7iBOYmgHmeSOk2vnQt1mQ73wvnRoWLT5Ag==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "Apache-2.0",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      },
++      "optionalDependencies": {
++        "@img/sharp-libvips-linuxmusl-arm64": "1.3.5"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-linuxmusl-x64": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-linuxmusl-x64/-/sharp-linuxmusl-x64-0.35.6.tgz",
++      "integrity": "sha512-PW4giS1EckJ9xRssMaqByoapbipIlHqeisneFxzyMfe6DzWm7l0n7P/6pYXisNKVG0YCLpGi2O7SHlap0qn7Fg==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "Apache-2.0",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      },
++      "optionalDependencies": {
++        "@img/sharp-libvips-linuxmusl-x64": "1.3.5"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-win32-arm64": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-win32-arm64/-/sharp-win32-arm64-0.35.6.tgz",
++      "integrity": "sha512-KpzGhqW+gri4DQI2qWNSWFluXyX6Ads+9I+zAvfTzBJGPV77M8fx7pNSrt/U9LiYpgQwLFxINl0QpKckYD5h3A==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "Apache-2.0 AND LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-win32-ia32": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-win32-ia32/-/sharp-win32-ia32-0.35.6.tgz",
++      "integrity": "sha512-c/6yly6sQDY0C4f95WJ798K6pkzVETMrxCoWeaZAS7G/GKdQAgJXZZ410KhTle0xsmVYn1APJgiuSERRIgX4FQ==",
++      "cpu": [
++        "ia32"
++      ],
++      "license": "Apache-2.0 AND LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": "^20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
++    "node_modules/astro/node_modules/@img/sharp-win32-x64": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.6.tgz",
++      "integrity": "sha512-EUgDbmorr4LYwGXHxhioVad3HkCu3kFVuuDzIQqEKrk6XwOCxXEIgqQchMdZpzfb1rnWLa/jDlC2ZLU5hz6zNQ==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "Apache-2.0 AND LGPL-3.0-or-later",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      }
++    },
++    "node_modules/astro/node_modules/sharp": {
++      "version": "0.35.6",
++      "resolved": "https://registry.npmjs.org/sharp/-/sharp-0.35.6.tgz",
++      "integrity": "sha512-6MTx2/BiKtKIqmYG49Rovjaw9pSk/CM8w4Dy6gMCPFKw+ZpK/icwIJQnEGlkIzCR+HS4arUBzxNM6sE9CgNyeA==",
++      "license": "Apache-2.0",
++      "optional": true,
++      "dependencies": {
++        "@img/colour": "^1.1.0",
++        "detect-libc": "^2.1.2",
++        "semver": "^7.8.6"
++      },
++      "engines": {
++        "node": ">=20.9.0"
++      },
++      "funding": {
++        "url": "https://opencollective.com/libvips"
++      },
++      "optionalDependencies": {
++        "@img/sharp-darwin-arm64": "0.35.6",
++        "@img/sharp-darwin-x64": "0.35.6",
++        "@img/sharp-freebsd-wasm32": "0.35.6",
++        "@img/sharp-libvips-darwin-arm64": "1.3.5",
++        "@img/sharp-libvips-darwin-x64": "1.3.5",
++        "@img/sharp-libvips-linux-arm": "1.3.5",
++        "@img/sharp-libvips-linux-arm64": "1.3.5",
++        "@img/sharp-libvips-linux-ppc64": "1.3.5",
++        "@img/sharp-libvips-linux-riscv64": "1.3.5",
++        "@img/sharp-libvips-linux-s390x": "1.3.5",
++        "@img/sharp-libvips-linux-x64": "1.3.5",
++        "@img/sharp-libvips-linuxmusl-arm64": "1.3.5",
++        "@img/sharp-libvips-linuxmusl-x64": "1.3.5",
++        "@img/sharp-linux-arm": "0.35.6",
++        "@img/sharp-linux-arm64": "0.35.6",
++        "@img/sharp-linux-ppc64": "0.35.6",
++        "@img/sharp-linux-riscv64": "0.35.6",
++        "@img/sharp-linux-s390x": "0.35.6",
++        "@img/sharp-linux-x64": "0.35.6",
++        "@img/sharp-linuxmusl-arm64": "0.35.6",
++        "@img/sharp-linuxmusl-x64": "0.35.6",
++        "@img/sharp-webcontainers-wasm32": "0.35.6",
++        "@img/sharp-win32-arm64": "0.35.6",
++        "@img/sharp-win32-ia32": "0.35.6",
++        "@img/sharp-win32-x64": "0.35.6"
++      },
++      "peerDependenciesMeta": {
++        "@types/node": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/atomically": {
++      "version": "2.1.1",
++      "resolved": "https://registry.npmjs.org/atomically/-/atomically-2.1.1.tgz",
++      "integrity": "sha512-P4w9o2dqARji6P7MHprklbfiArZAWvo07yW7qs3pdljb3BWr12FIB7W+p0zJiuiVsUpRO0iZn1kFFcpPegg0tQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "stubborn-fs": "^2.0.0",
++        "when-exit": "^2.1.4"
++      }
++    },
++    "node_modules/axe-core": {
++      "version": "4.14.1",
++      "resolved": "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz",
++      "integrity": "sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==",
++      "dev": true,
++      "license": "MPL-2.0",
++      "engines": {
++        "node": ">=4"
++      }
++    },
++    "node_modules/axobject-query": {
++      "version": "4.1.0",
++      "license": "Apache-2.0",
++      "engines": {
++        "node": ">= 0.4"
++      }
++    },
++    "node_modules/bail": {
++      "version": "2.0.2",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
++    "node_modules/boolbase": {
++      "version": "1.0.0",
++      "license": "ISC"
++    },
++    "node_modules/ccount": {
++      "version": "2.0.1",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/wooorm"
++      }
++    },
++    "node_modules/character-entities-html4": {
++      "version": "2.1.0",
+       "license": "MIT",
+       "funding": {
+         "type": "github",
+@@ -2971,8 +3514,7 @@
+       "resolved": "https://registry.npmjs.org/devtools-protocol/-/devtools-protocol-0.0.1759784.tgz",
+       "integrity": "sha512-OGBipRPaBdcYm7zF7eBL8ieUO1ulWx9TLnFR7VJDLPXTWRLPD/o9fv6klOkzK7TFo+77oFJz2/hAT2a4mmZzdQ==",
+       "dev": true,
+-      "license": "BSD-3-Clause",
+-      "peer": true
++      "license": "BSD-3-Clause"
+     },
+     "node_modules/diff": {
+       "version": "9.0.0",
+@@ -4266,7 +4808,6 @@
+       "integrity": "sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==",
+       "dev": true,
+       "license": "Apache-2.0",
+-      "peer": true,
+       "bin": {
+         "playwright-core": "cli.js"
+       },
+@@ -4523,7 +5064,6 @@
+     },
+     "node_modules/semver": {
+       "version": "7.8.6",
+-      "devOptional": true,
+       "license": "ISC",
+       "bin": {
+         "semver": "bin/semver.js"
+@@ -4533,70 +5073,47 @@
+       }
+     },
+     "node_modules/sharp": {
+-      "version": "0.35.6",
++      "version": "0.34.5",
++      "resolved": "https://registry.npmjs.org/sharp/-/sharp-0.34.5.tgz",
++      "integrity": "sha512-Ou9I5Ft9WNcCbXrU9cMgPBcCK8LiwLqcbywW3t4oDV37n1pzpuNLsYiAV8eODnjbtQlSDwZ2cUEeQz4E54Hltg==",
++      "hasInstallScript": true,
+       "license": "Apache-2.0",
+-      "optional": true,
+       "dependencies": {
+-        "@img/colour": "^1.1.0",
++        "@img/colour": "^1.0.0",
+         "detect-libc": "^2.1.2",
+-        "semver": "^7.8.6"
++        "semver": "^7.7.3"
+       },
+       "engines": {
+-        "node": ">=20.9.0"
++        "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+       },
+       "funding": {
+         "url": "https://opencollective.com/libvips"
+       },
+       "optionalDependencies": {
+-        "@img/sharp-darwin-arm64": "0.35.6",
+-        "@img/sharp-darwin-x64": "0.35.6",
+-        "@img/sharp-freebsd-wasm32": "0.35.6",
+-        "@img/sharp-libvips-darwin-arm64": "1.3.5",
+-        "@img/sharp-libvips-darwin-x64": "1.3.5",
+-        "@img/sharp-libvips-linux-arm": "1.3.5",
+-        "@img/sharp-libvips-linux-arm64": "1.3.5",
+-        "@img/sharp-libvips-linux-ppc64": "1.3.5",
+-        "@img/sharp-libvips-linux-riscv64": "1.3.5",
+-        "@img/sharp-libvips-linux-s390x": "1.3.5",
+-        "@img/sharp-libvips-linux-x64": "1.3.5",
+-        "@img/sharp-libvips-linuxmusl-arm64": "1.3.5",
+-        "@img/sharp-libvips-linuxmusl-x64": "1.3.5",
+-        "@img/sharp-linux-arm": "0.35.6",
+-        "@img/sharp-linux-arm64": "0.35.6",
+-        "@img/sharp-linux-ppc64": "0.35.6",
+-        "@img/sharp-linux-riscv64": "0.35.6",
+-        "@img/sharp-linux-s390x": "0.35.6",
+-        "@img/sharp-linux-x64": "0.35.6",
+-        "@img/sharp-linuxmusl-arm64": "0.35.6",
+-        "@img/sharp-linuxmusl-x64": "0.35.6",
+-        "@img/sharp-webcontainers-wasm32": "0.35.6",
+-        "@img/sharp-win32-arm64": "0.35.6",
+-        "@img/sharp-win32-ia32": "0.35.6",
+-        "@img/sharp-win32-x64": "0.35.6"
+-      },
+-      "peerDependenciesMeta": {
+-        "@types/node": {
+-          "optional": true
+-        }
+-      }
+-    },
+-    "node_modules/sharp/node_modules/@img/sharp-win32-x64": {
+-      "version": "0.35.6",
+-      "resolved": "https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.6.tgz",
+-      "integrity": "sha512-EUgDbmorr4LYwGXHxhioVad3HkCu3kFVuuDzIQqEKrk6XwOCxXEIgqQchMdZpzfb1rnWLa/jDlC2ZLU5hz6zNQ==",
+-      "cpu": [
+-        "x64"
+-      ],
+-      "license": "Apache-2.0 AND LGPL-3.0-or-later",
+-      "optional": true,
+-      "os": [
+-        "win32"
+-      ],
+-      "engines": {
+-        "node": ">=20.9.0"
+-      },
+-      "funding": {
+-        "url": "https://opencollective.com/libvips"
++        "@img/sharp-darwin-arm64": "0.34.5",
++        "@img/sharp-darwin-x64": "0.34.5",
++        "@img/sharp-libvips-darwin-arm64": "1.2.4",
++        "@img/sharp-libvips-darwin-x64": "1.2.4",
++        "@img/sharp-libvips-linux-arm": "1.2.4",
++        "@img/sharp-libvips-linux-arm64": "1.2.4",
++        "@img/sharp-libvips-linux-ppc64": "1.2.4",
++        "@img/sharp-libvips-linux-riscv64": "1.2.4",
++        "@img/sharp-libvips-linux-s390x": "1.2.4",
++        "@img/sharp-libvips-linux-x64": "1.2.4",
++        "@img/sharp-libvips-linuxmusl-arm64": "1.2.4",
++        "@img/sharp-libvips-linuxmusl-x64": "1.2.4",
++        "@img/sharp-linux-arm": "0.34.5",
++        "@img/sharp-linux-arm64": "0.34.5",
++        "@img/sharp-linux-ppc64": "0.34.5",
++        "@img/sharp-linux-riscv64": "0.34.5",
++        "@img/sharp-linux-s390x": "0.34.5",
++        "@img/sharp-linux-x64": "0.34.5",
++        "@img/sharp-linuxmusl-arm64": "0.34.5",
++        "@img/sharp-linuxmusl-x64": "0.34.5",
++        "@img/sharp-wasm32": "0.34.5",
++        "@img/sharp-win32-arm64": "0.34.5",
++        "@img/sharp-win32-ia32": "0.34.5",
++        "@img/sharp-win32-x64": "0.34.5"
+       }
+     },
+     "node_modules/shiki": {
+@@ -4938,7 +5455,6 @@
+       "integrity": "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==",
+       "dev": true,
+       "license": "Apache-2.0",
+-      "peer": true,
+       "bin": {
+         "tsc": "bin/tsc",
+         "tsserver": "bin/tsserver"
+@@ -5198,7 +5714,6 @@
+       "resolved": "https://registry.npmjs.org/vite/-/vite-8.4.1.tgz",
+       "integrity": "sha512-2bl8n3+GkKBKQQR8CZC+t+3NvjWCBNh9S0Dbfu7hr7+Jjeg71jcZk7uKF6mo8GZXjIws+Nl6jhvAfHUO320VuQ==",
+       "license": "MIT",
+-      "peer": true,
+       "dependencies": {
+         "lightningcss": "^1.33.0",
+         "picomatch": "^4.0.7",
+@@ -5726,6 +6241,8 @@
+     },
+     "node_modules/yaml": {
+       "version": "2.9.1",
++      "resolved": "https://registry.npmjs.org/yaml/-/yaml-2.9.1.tgz",
++      "integrity": "sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==",
+       "license": "ISC",
+       "bin": {
+         "yaml": "bin.mjs"
+diff --git a/package.json b/package.json
+index 8d3ea74..69da379 100644
+--- a/package.json
++++ b/package.json
+@@ -1 +1,40 @@
+-{"name":"mdar-alenjaz","version":"2.0.0","private":true,"type":"module","engines":{"node":">=22.12.0"},"scripts":{"dev":"astro dev --host 127.0.0.1","build":"astro build","preview":"astro preview --host 127.0.0.1","check":"astro check","test":"node tests/site.mjs"},"dependencies":{"@astrojs/sitemap":"^3.7.7","@fontsource-variable/noto-sans-arabic":"^5.3.0","@tailwindcss/vite":"^4.3.5","astro":"^7.4.14","tailwindcss":"^4.3.5"},"devDependencies":{"@astrojs/check":"^0.9.12","@axe-core/playwright":"^4.14.1","@playwright/test":"^1.65.2","cheerio":"^1.2.0","lighthouse":"^13.7.0","typescript":"^6.0.3"}}
+\ No newline at end of file
++{
++  "name": "mdar-alenjaz",
++  "version": "2.0.0",
++  "private": true,
++  "type": "module",
++  "engines": {
++    "node": ">=22.23.4"
++  },
++  "scripts": {
++    "dev": "astro dev --host 127.0.0.1",
++    "build": "astro build",
++    "preview": "astro preview --host 127.0.0.1",
++    "check": "astro check",
++    "test": "node tests/site.mjs",
++    "content:new": "node scripts/content-new.mjs",
++    "test:content": "node tests/content.mjs",
++    "test:browser": "node tests/browser.mjs",
++    "test:performance": "node tests/performance.mjs",
++    "content:media:approve": "node scripts/media-approve.mjs",
++    "content:approve": "node scripts/content-approve.mjs",
++    "test:remote": "node tests/remote-build.mjs"
++  },
++  "dependencies": {
++    "@astrojs/sitemap": "^3.7.7",
++    "@fontsource-variable/noto-sans-arabic": "^5.3.0",
++    "@tailwindcss/vite": "^4.3.5",
++    "astro": "^7.4.14",
++    "sharp": "^0.34.5",
++    "tailwindcss": "^4.3.5",
++    "yaml": "^2.9.1"
++  },
++  "devDependencies": {
++    "@astrojs/check": "^0.9.12",
++    "@axe-core/playwright": "^4.14.1",
++    "@playwright/test": "^1.65.2",
++    "cheerio": "^1.2.0",
++    "lighthouse": "^13.7.0",
++    "typescript": "^6.0.3"
++  }
++}
+diff --git a/src/components/SEOHead.astro b/src/components/SEOHead.astro
+index 82c0309..103756c 100644
+--- a/src/components/SEOHead.astro
++++ b/src/components/SEOHead.astro
+@@ -4,8 +4,8 @@ import type {CollectionEntry} from 'astro:content';
+ import {getImage} from 'astro:assets';
+ import darkHero from '../assets/hero/Cinematic Academic Technology Still Life.webp';
+ import lightHero from '../assets/hero/Elegant Academic Workspace with Graduation Cap.webp';
+-interface Props{page:CollectionEntry<'pages'>['data']}
+-const {page}=Astro.props;const canonical=new URL(page.url,site.url).href;
++interface Props{page:CollectionEntry<'pages'>['data'] & {seo?:{canonical?:string;noindex?:boolean}}}
++const {page}=Astro.props;const canonical=page.seo?.canonical||new URL(page.url,site.url).href;
+ const heroDark=page.url==='/'?(await getImage({src:darkHero,width:1672,format:'webp',quality:90})).src:'';
+ const heroLight=page.url==='/'?(await getImage({src:lightHero,width:1671,format:'webp',quality:90})).src:'';
+ const org=site.url+'/#organization';const type=page.url==='/about/'?'AboutPage':page.url==='/contact/'?'ContactPage':page.url.split('/').filter(Boolean).length===1?'CollectionPage':'WebPage';
+@@ -16,7 +16,7 @@ if(page.url.startsWith('/portfolio/')&&page.url!='/portfolio/')graph.push({'@typ
+ if(page.faqs.length)graph.push({'@type':'FAQPage',mainEntity:page.faqs.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))});
+ if(page.breadcrumbs.length)graph.push({'@type':'BreadcrumbList',itemListElement:[...page.breadcrumbs,{name:page.heading,url:page.url}].map((b,i)=>({'@type':'ListItem',position:i+1,name:b.name,item:new URL(b.url,site.url).href}))});
+ ---
+-<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{page.title}</title><meta name="description" content={page.description}/><link rel="canonical" href={canonical}/><meta name="robots" content={page.url==='/404.html'?'noindex,follow':'index,follow,max-image-preview:large'}/><link rel="icon" href="/brand/favicon.webp" type="image/webp"/>
++<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{page.title}</title><meta name="description" content={page.description}/><link rel="canonical" href={canonical}/><meta name="robots" content={page.url==='/404.html'||page.seo?.noindex?'noindex,follow':'index,follow,max-image-preview:large'}/><link rel="icon" href="/brand/favicon.webp" type="image/webp"/>
+ <meta property="og:title" content={page.title}/><meta property="og:description" content={page.description}/><meta property="og:url" content={canonical}/><meta property="og:type" content={page.url.startsWith('/guides/')?'article':'website'}/><meta property="og:locale" content="ar_SA"/><meta property="og:site_name" content={site.name}/><meta property="og:image" content={site.url+'/brand/mdar-logo-dark.webp'}/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={page.title}/><meta name="twitter:description" content={page.description}/><meta name="twitter:image" content={site.url+'/brand/mdar-logo-dark.webp'}/>
+ <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')}/>
+ {page.url==='/'&&<script is:inline define:vars={{heroDark,heroLight}}>let chosen;try{chosen=localStorage.getItem('madar-theme')}catch{}const dark=chosen==='dark'||(chosen!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);const preload=document.createElement('link');preload.rel='preload';preload.as='image';preload.href=dark?heroDark:heroLight;preload.fetchPriority='high';document.head.append(preload);</script>}
+diff --git a/src/content.config.ts b/src/content.config.ts
+index 784cabb..4d85e47 100644
+--- a/src/content.config.ts
++++ b/src/content.config.ts
+@@ -1,5 +1,16 @@
+ import {defineCollection} from 'astro:content';
+ import {z} from 'astro/zod';
+-import {file} from 'astro/loaders';
+-const pages=defineCollection({loader:file('src/content/pages.json'),schema:z.object({url:z.string(),title:z.string(),description:z.string(),heading:z.string(),html:z.string(),faqs:z.array(z.object({question:z.string(),answer:z.string()})),breadcrumbs:z.array(z.object({name:z.string(),url:z.string()}))})});
+-export const collections={pages};
++import {file,glob} from 'astro/loaders';
++
++const text=z.string().trim().min(1);
++const slug=z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
++const date=z.iso.date();
++const image=z.object({src:z.string().regex(/^\/(?!\/)[^?#]+$/),alt:text});
++const faq=z.object({question:text,answer:text});
++const seo=z.object({title:text.optional(),description:text.optional(),canonical:z.url().refine(v=>v.startsWith('https://')).optional(),noindex:z.boolean().default(false)}).default({noindex:false});
++const common={uid:slug,slug,title:text,description:text,category:text,status:z.enum(['draft','published']).default('draft'),featured:z.boolean().default(false),seo,relatedServices:z.array(slug).default([]),relatedArticles:z.array(slug).default([]),relatedProjects:z.array(slug).default([])};
++const pages=defineCollection({loader:file('src/content/pages.json'),schema:z.object({url:z.string(),title:z.string(),description:z.string(),heading:z.string(),html:z.string(),faqs:z.array(faq),breadcrumbs:z.array(z.object({name:z.string(),url:z.string()}))})});
++const articles=defineCollection({loader:glob({base:'./src/content/articles',pattern:'**/*.md',generateId:({entry})=>entry}),schema:z.object({...common,topics:z.array(text).default([]),tags:z.array(text).default([]),audiences:z.array(text).default([]),image:image.optional(),author:text.optional(),publishedAt:date.optional(),updatedAt:date.optional(),sources:z.array(z.object({title:text,url:z.url().refine(v=>/^https?:\/\//.test(v))})).default([]),faqs:z.array(faq).default([]),relatedSubjects:z.array(slug).default([])}).refine(v=>!v.updatedAt||!v.publishedAt||v.updatedAt>=v.publishedAt,{message:'updatedAt must not precede publishedAt'})});
++const projects=defineCollection({loader:glob({base:'./src/content/projects',pattern:'**/*.md',generateId:({entry})=>entry}),schema:z.object({...common,filterCategory:z.enum(['network','cyber','forensics','mobile','iot','teacher','research','software','reverse']).optional(),technologies:z.array(text).default([]),tools:z.array(text).default([]),problem:text.optional(),requirements:z.array(text).default([]),methodology:text.optional(),stages:z.array(text).default([]),images:z.array(image).default([]),testResults:z.array(text).default([]),lessons:z.array(text).default([])})});
++const testimonials=defineCollection({loader:glob({base:'./src/content/testimonials',pattern:'**/*.json',generateId:({entry})=>entry}),schema:z.object({uid:slug,client:text,quote:text,serviceType:text,relatedServices:z.array(slug).default([]),relatedProject:slug.optional(),image:image.optional(),date:date.optional(),consent:z.boolean(),status:z.enum(['draft','published']).default('draft'),featured:z.boolean().default(false),showOnHome:z.boolean().default(false)}).refine(v=>v.status!=='published'||v.consent,{message:'Published testimonials require consent'})});
++export const collections={pages,articles,projects,testimonials};
+diff --git a/src/layouts/Layout.astro b/src/layouts/Layout.astro
+index 0e74712..c153442 100644
+--- a/src/layouts/Layout.astro
++++ b/src/layouts/Layout.astro
+@@ -10,7 +10,7 @@ import darkLogo from '../../public/brand/mdar-logo-dark.webp';
+ import lightLogo from '../../public/brand/mdar-logo-light.webp';
+ const darkLogoUrl=(await getImage({src:darkLogo,width:144,format:'webp',quality:90})).src;
+ const lightLogoUrl=(await getImage({src:lightLogo,width:144,format:'webp',quality:90})).src;
+-interface Props{page:CollectionEntry<'pages'>['data']}
++interface Props{page:CollectionEntry<'pages'>['data'] & {seo?:{canonical?:string;noindex?:boolean}}}
+ const {page}=Astro.props;
+ ---
+ <!doctype html><html lang="ar-SA" dir="rtl"><head><SEOHead page={page}/><script is:inline>try{const t=localStorage.getItem('madar-theme');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}</script></head><body>
+diff --git a/src/pages/[...path].astro b/src/pages/[...path].astro
+index 5fafa80..e8e9531 100644
+--- a/src/pages/[...path].astro
++++ b/src/pages/[...path].astro
+@@ -1,8 +1,23 @@
+ ---
+-import {getCollection} from 'astro:content';
++import {render} from 'astro:content';
+ import Layout from '../layouts/Layout.astro';
+ import Content from '../components/Content.astro';
+-export async function getStaticPaths(){return (await getCollection('pages')).filter(p=>p.data.url!=='/404.html').map(p=>({params:{path:p.data.url==='/'?undefined:p.data.url.slice(1,-1)},props:{page:p.data}}))}
+-const {page}=Astro.props;
++import NewContent from '../components/NewContent.astro';
++import ContentListings from '../components/ContentListings.astro';
++import {content,articleUrl,projectUrl} from '../utils/content';
++export async function getStaticPaths(){
++ const data=await content();
++ return [
++  ...data.pages.filter(p=>p.data.url!=='/404.html').map(p=>({params:{path:p.data.url==='/'?undefined:p.data.url.slice(1,-1)},props:{page:p.data,kind:'legacy' as const,registry:data}})),
++  ...data.articles.map(entry=>({params:{path:articleUrl(entry.data.slug).slice(1,-1)},props:{entry,kind:'article' as const,registry:data}})),
++  ...data.projects.map(entry=>({params:{path:projectUrl(entry.data.slug).slice(1,-1)},props:{entry,kind:'project' as const,registry:data}}))
++ ];
++}
++const props=Astro.props;
++const isLegacy=props.kind==='legacy';
++const entry=isLegacy?undefined:props.entry;
++const url=entry?(props.kind==='article'?articleUrl(entry.data.slug):projectUrl(entry.data.slug)):props.page!.url;
++const page=entry?{url,title:entry.data.seo.title||entry.data.title,description:entry.data.seo.description||entry.data.description,heading:entry.data.title,html:'',faqs:'faqs' in entry.data?entry.data.faqs:[],breadcrumbs:[{name:'الرئيسية',url:'/'},{name:props.kind==='article'?'الأدلة':'الأعمال',url:props.kind==='article'?'/guides/':'/portfolio/'}],seo:entry.data.seo}:props.page!;
++const rendered=entry?await render(entry):undefined;
+ ---
+-<Layout page={page}><Content html={page.html}/></Layout>
++<Layout page={page}>{isLegacy?<><Content html={page.html}/><ContentListings url={url} registry={props.registry}/></>:entry&&rendered&&<NewContent entry={entry} kind={props.kind} Content={rendered.Content} registry={props.registry}/>}</Layout>
+diff --git a/tests/browser.mjs b/tests/browser.mjs
+index 9f59516..db2e04b 100644
+--- a/tests/browser.mjs
++++ b/tests/browser.mjs
+@@ -1,23 +1,39 @@
+ import {chromium} from '@playwright/test';
++import assert from 'node:assert/strict';
+ import AxeBuilder from '@axe-core/playwright';
+ import fs from 'node:fs';
+-const browser=await chromium.launch({channel:'msedge',headless:true});
+-fs.mkdirSync('docs/screenshots',{recursive:true});const results=[];const errors=[];
+-const routes=['/','/services/','/services/network-engineering/','/guides/research-proposal-checklist/','/universities/king-saud/','/portfolio/multi-site-network/','/contact/','/privacy/','/terms/'];
+-for(const theme of ['light','dark']){
+- const context=await browser.newContext({colorScheme:theme});const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+- for(const width of [360,390,430,768,1024,1440,1920]){
+-  await page.setViewportSize({width,height:900});
+-  for(const route of routes){await page.goto('http://127.0.0.1:4321'+route);await page.evaluate(()=>document.fonts.ready);const state=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,broken:[...document.images].filter(i=>i.getAttribute('src')&&i.complete&&!i.naturalWidth).map(i=>i.src),theme:document.documentElement.dataset.theme}));results.push({theme,width,route,...state});if(state.overflow||state.broken.length)errors.push(JSON.stringify(results.at(-1)));
+-   if([390,1440].includes(width)&&routes.indexOf(route)<3){await page.evaluate(async()=>{document.documentElement.style.scrollBehavior='auto';for(let y=0;y<document.body.scrollHeight;y+=700){scrollTo(0,y);await new Promise(r=>setTimeout(r,60))}await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>i.decode().catch(()=>{})));scrollTo(0,0)});await page.waitForFunction(()=>scrollY===0);await page.screenshot({path:`docs/screenshots/${route==='/'?'home':route.split('/').filter(Boolean).join('-')}-${theme}-${width}.png`,fullPage:true});}
++import path from 'node:path';
++const base=process.env.BROWSER_BASE_URL||'http://127.0.0.1:4321';
++const channel=process.env.BROWSER_CHANNEL||'chromium';
++const executablePath=process.env.BROWSER_EXECUTABLE_PATH;
++const fixtures={article:process.env.BROWSER_ARTICLE_PATH,project:process.env.BROWSER_PROJECT_PATH,reviewText:process.env.BROWSER_REVIEW_TEXT};
++const hasFixtures=Boolean(fixtures.article&&fixtures.project&&fixtures.reviewText);
++if(process.env.BROWSER_REQUIRE_FIXTURES==='1'&&!hasFixtures)throw new Error('Set BROWSER_ARTICLE_PATH, BROWSER_PROJECT_PATH and BROWSER_REVIEW_TEXT');
++const browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{channel})});
++const routes=['/','/services/','/services/network-engineering/','/guides/','/portfolio/','/portfolio/customer-feedback/','/universities/','/guides/research-proposal-checklist/','/universities/king-saud/','/portfolio/multi-site-network/','/contact/','/privacy/','/terms/',...(hasFixtures?[fixtures.article,fixtures.project]:[])];
++const errors=[];const results=[];let cases=0;const reportDir=path.join(process.env.BROWSER_REPORT_DIR||'browser-reports',new Date().toISOString().replace(/[:.]/g,'-'));fs.mkdirSync(reportDir,{recursive:true});
++try{
++ for(const theme of ['light','dark'])for(const width of [360,390,430,768,1024,1440,1920]){
++  const context=await browser.newContext({viewport:{width,height:900},colorScheme:theme});const page=await context.newPage();
++  page.on('pageerror',e=>errors.push(`JS: ${e.message}`));page.on('console',m=>{if(m.type()==='error')errors.push(`console: ${m.text()}`)});
++  for(const route of routes){
++   const res=await page.goto(new URL(route,base).href,{waitUntil:'networkidle'});assert.equal(res?.status(),200,route);assert.equal(await page.locator('h1').count(),1,route);assert.equal(await page.locator('html').getAttribute('data-theme'),theme,route);
++   assert.equal(await page.locator('.whatsapp-float').getAttribute('href'),'https://wa.me/966533409865');
++   await page.evaluate(async()=>{for(const i of document.images){i.loading='eager'}await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})))});
++   const state=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,broken:[...document.images].filter(i=>i.currentSrc&&!i.naturalWidth).map(i=>i.currentSrc)}));
++   results.push({route,theme,width,...state});if([390,1440].includes(width)&&['/','/services/','/services/network-engineering/',fixtures.article,fixtures.project].includes(route)){await page.screenshot({path:path.join(reportDir,`${theme}-${width}-${route.split('/').filter(Boolean).join('-')||'home'}.png`),fullPage:true})}
++   if(width===390){const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();if(axe.violations.length)errors.push(`axe ${route}: ${JSON.stringify(axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)})))}`)}
++   assert.equal(state.overflow,false,`${route} overflow ${width} ${theme}`);assert.deepEqual(state.broken,[],`${route} images`);cases++;
+   }
++  await page.goto(new URL('/',base).href);await page.locator('#theme-toggle').click();await page.reload();assert.notEqual(await page.locator('html').getAttribute('data-theme'),theme,'theme persistence');
++  if(width===390){await page.locator('#menu-toggle').click();assert.ok(await page.locator('#mobile-menu').isVisible());await page.keyboard.press('Escape');assert.ok(!(await page.locator('#mobile-menu').isVisible()))}
++  await page.goto(new URL('/portfolio/',base).href);await page.locator('[data-filter="network"]').click();assert.ok(await page.locator('[data-cat="network"]:visible').count()>0);assert.equal(await page.locator('[data-cat="cyber"]:visible').count(),0);
++  await page.goto(new URL('/universities/',base).href);await page.locator('#uni-search').fill('الملك سعود');assert.ok(await page.locator('.uni-card:visible').count()>0);await page.locator('#uni-search').fill('');await page.locator('[data-uni-filter="أهلية"]').click();assert.equal(await page.locator('.uni-card:visible').count(),15);
++  await page.goto(new URL(hasFixtures?fixtures.project:'/portfolio/multi-site-network/',base).href);const first=page.locator('.gallery-item').first();assert.ok(await first.count());await first.click();assert.ok(await page.locator('#image-dialog').isVisible());await page.keyboard.press('Escape');assert.equal(await first.evaluate(e=>document.activeElement===e),true);
++  if(hasFixtures){await page.goto(new URL('/portfolio/customer-feedback/',base).href);assert.ok((await page.locator('body').innerText()).includes(fixtures.reviewText));await page.goto(new URL('/services/network-engineering/',base).href);assert.ok((await page.locator('body').innerText()).includes(fixtures.reviewText))}
++  await context.close();
+  }
+- await page.setViewportSize({width:390,height:900});await page.goto('http://127.0.0.1:4321/');await page.locator('#menu-toggle').click();if(!await page.locator('#mobile-menu').isVisible())errors.push('menu failed');await page.keyboard.press('Escape');if(await page.locator('#mobile-menu').isVisible())errors.push('escape failed');await page.locator('#theme-toggle').click();await page.reload();if(await page.locator('html').getAttribute('data-theme')==theme)errors.push('theme persistence failed');
+- await page.locator('#theme-toggle').click();
+- for(const route of routes){await page.goto('http://127.0.0.1:4321'+route);const a=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();if(a.violations.length)errors.push({theme,route,axe:a.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))})}
+- await page.goto('http://127.0.0.1:4321/universities/');await page.locator('#uni-search').fill('الملك سعود');if(await page.locator('.uni-card:visible').count()<1)errors.push('university search failed');await page.locator('#uni-search').fill('');await page.locator('[data-uni-filter="أهلية"]').click();if(await page.locator('.uni-card:visible').count()!==15)errors.push('university filter failed');
+- await page.goto('http://127.0.0.1:4321/portfolio/multi-site-network/');const first=page.locator('.gallery-item').first();await first.click();if(!await page.locator('#image-dialog').isVisible())errors.push('gallery failed');await page.keyboard.press('Escape');if(!await first.evaluate(e=>document.activeElement===e))errors.push('gallery focus restore failed');
+- await context.close();
+-}
+-const nojs=await browser.newContext({javaScriptEnabled:false});const page=await nojs.newPage();await page.goto('http://127.0.0.1:4321/services/');if(await page.locator('h1').count()!==1||await page.locator('.service-card').count()<10)errors.push('no JS content failed');await nojs.close();await browser.close();
+-fs.writeFileSync('docs/browser-test-results.json',JSON.stringify({cases:results.length,results,errors},null,2));console.log(JSON.stringify({cases:results.length,errors},null,2));if(errors.length)process.exitCode=1;
++ const nojs=await browser.newContext({javaScriptEnabled:false});try{const page=await nojs.newPage();await page.goto(new URL('/services/',base).href);assert.equal(await page.locator('h1').count(),1);assert.ok(await page.locator('.service-card').count()>=10);if(hasFixtures){for(const route of [fixtures.article,fixtures.project,'/portfolio/customer-feedback/']){await page.goto(new URL(route,base).href);assert.equal(await page.locator('h1').count(),1)}}}finally{await nojs.close()}
++ assert.deepEqual(errors,[]);console.log(JSON.stringify({cases,fixturesTested:hasFixtures,errors},null,2));
++ if(!hasFixtures)console.log('Fixture pages and new testimonials were not tested; set BROWSER_* fixture variables or run RUN_BROWSER=1 npm run test:content.');
++}catch(e){errors.push(String(e));throw e}finally{fs.writeFileSync(path.join(reportDir,'results.json'),JSON.stringify({base,cases,fixturesTested:hasFixtures,results,errors},null,2));await browser.close()}
+diff --git a/tests/site.mjs b/tests/site.mjs
+index a991866..ed38f91 100644
+--- a/tests/site.mjs
++++ b/tests/site.mjs
+@@ -1,22 +1,34 @@
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import {load} from 'cheerio';
+-const pages=JSON.parse(fs.readFileSync('src/content/pages.json','utf8'));
+-const errors=[];const titles=new Set(),descriptions=new Set();let linkCount=0,imageCount=0;
+-const resolve=p=>path.join('dist',decodeURIComponent(p),p.endsWith('/')?'index.html':'');
+-for(const page of pages){
+- const file=resolve(page.url);if(!fs.existsSync(file)){errors.push('missing page '+page.url);continue}
+- const $=load(fs.readFileSync(file,'utf8'));const title=$('title').text(),desc=$('meta[name=description]').attr('content');
+- if(!title||titles.has(title))errors.push('duplicate/missing title '+page.url);titles.add(title);
+- if(!desc||descriptions.has(desc))errors.push('duplicate/missing description '+page.url);descriptions.add(desc);
+- if($('h1').length!==1)errors.push('H1 count '+page.url+' '+$('h1').length);
+- if($('link[rel=canonical]').attr('href')!=='https://mdaralenjaz.vercel.app'+page.url)errors.push('canonical '+page.url);
+- if(page.url!=='/404.html'&&$('meta[name=robots]').attr('content')?.includes('noindex'))errors.push('noindex '+page.url);
+- $('script[type="application/ld+json"]').each((_,el)=>{try{const data=JSON.parse($(el).html());if(!data['@graph'])errors.push('schema graph '+page.url)}catch{errors.push('invalid schema '+page.url)}});
+- $('a[href]').each((_,el)=>{linkCount++;const href=$(el).attr('href');if(href.startsWith('/')){const [p,hash]=href.split('#');const dest=resolve(p||page.url);if(!fs.existsSync(dest))errors.push('broken link '+page.url+' -> '+href);else if(hash&&p!==page.url){const d=load(fs.readFileSync(dest,'utf8'));if(!d('[id]').toArray().some(e=>d(e).attr('id')===hash))errors.push('broken fragment '+href)}}if(href.startsWith('#')&&!$('[id]').toArray().some(e=>$(e).attr('id')===href.slice(1)))errors.push('broken fragment '+page.url+href);if(href.includes('wa.me/')&&!href.includes('wa.me/966533409865'))errors.push('WhatsApp '+href)});
+- $('img').each((_,el)=>{const im=$(el),src=im.attr('src');if(!src)return;imageCount++;if(im.attr('alt')===undefined)errors.push('missing alt '+page.url);if(src.startsWith('/')&&!fs.existsSync(resolve(src)))errors.push('missing image '+src);if(!im.attr('width')||!im.attr('height'))errors.push('missing dimensions '+page.url+' '+src)});
++const dist=path.resolve(process.env.SITE_DIST||'dist');
++const site='https://mdaralenjaz.vercel.app';
++const errors=[];const titles=new Set(),descriptions=new Set(),routes=new Set();let linkCount=0,imageCount=0;
++function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(d=>d.isDirectory()?walk(path.join(dir,d.name)):[path.join(dir,d.name)])}
++const files=walk(dist),htmlFiles=files.filter(f=>f.endsWith('.html')&&!path.basename(f).startsWith('googleda'));
++const html=new Map();
++for(const f of htmlFiles){const rel=path.relative(dist,f).split(path.sep).join('/');const url=rel==='index.html'?'/':rel.endsWith('/index.html')?'/'+rel.slice(0,-10):'/'+rel;if(routes.has(url))errors.push('duplicate route '+url);routes.add(url);html.set(url,load(fs.readFileSync(f,'utf8')))}
++const sitemapFiles=files.filter(f=>/sitemap-\d+\.xml$/.test(f));if(!sitemapFiles.length)errors.push('missing sitemap chunks');
++const index=load(fs.readFileSync(path.join(dist,'sitemap.xml'),'utf8'),{xmlMode:true});const indexedChunks=new Set(index('sitemap > loc').toArray().map(e=>index(e).text()));for(const f of sitemapFiles)if(!indexedChunks.has(site+'/'+path.basename(f)))errors.push('sitemap index missing chunk '+f);if(indexedChunks.size!==sitemapFiles.length)errors.push('sitemap index chunk mismatch');
++const sitemap=new Set();for(const file of sitemapFiles){const $=load(fs.readFileSync(file,'utf8'),{xmlMode:true});$('url > loc').each((_,e)=>{const loc=$(e).text();if(sitemap.has(loc))errors.push('duplicate sitemap '+loc);sitemap.add(loc)})}
++const resolve=p=>{const decoded=decodeURIComponent(p);const dest=path.resolve(dist,'.'+decoded,decoded.endsWith('/')?'index.html':'');return dest.startsWith(dist+path.sep)?dest:''};
++for(const [url,$] of html){
++ const title=$('title').text().trim(),desc=$('meta[name=description]').attr('content')?.trim();
++ if(!title||titles.has(title))errors.push('duplicate/missing title '+url);titles.add(title);
++ if(!desc||descriptions.has(desc))errors.push('duplicate/missing description '+url);descriptions.add(desc);
++ if($('h1').length!==1)errors.push('H1 count '+url);
++ const canonical=$('link[rel=canonical]').attr('href');try{if(new URL(canonical).protocol!=='https:')throw 0}catch{errors.push('invalid canonical '+url)}
++ const noindex=$('meta[name=robots]').attr('content')?.split(',').some(v=>v.trim()==='noindex');
++ const shouldIndex=!noindex&&canonical===site+url;
++ if(shouldIndex&&!sitemap.has(site+url))errors.push('sitemap missing '+url);
++ if(!shouldIndex&&sitemap.has(site+url))errors.push('sitemap must exclude '+url);
++ const schemas=$('script[type="application/ld+json"]');if(!schemas.length)errors.push('missing JSON-LD '+url);
++ schemas.each((_,el)=>{try{const data=JSON.parse($(el).html());if(!data['@graph'])errors.push('schema graph '+url)}catch{errors.push('invalid schema '+url)}});
++ $('a[href]').each((_,el)=>{linkCount++;const href=$(el).attr('href');if(!href)return;let parsed;try{parsed=new URL(href,site+url)}catch{errors.push('invalid link '+url+' '+href);return}if(parsed.origin===site){const dest=resolve(parsed.pathname);if(!dest||!fs.existsSync(dest))errors.push('broken link '+url+' -> '+href);else if(parsed.hash){const target=html.get(parsed.pathname);if(target&&!target('[id]').toArray().some(e=>target(e).attr('id')===decodeURIComponent(parsed.hash.slice(1))))errors.push('broken fragment '+url+' -> '+href)}}if(href.includes('wa.me/')&&!href.includes('wa.me/966533409865'))errors.push('WhatsApp '+href)});
++ $('img').each((_,el)=>{const im=$(el),src=im.attr('src');if(!src)return;imageCount++;if(im.attr('alt')===undefined)errors.push('missing alt '+url);if(src.startsWith('/')&&!fs.existsSync(resolve(src)))errors.push('missing image '+url+' -> '+src);if(!im.attr('width')||!im.attr('height'))errors.push('missing dimensions '+url+' '+src)});
+ }
+-const sitemap=fs.readFileSync('dist/sitemap-0.xml','utf8');for(const p of pages.filter(p=>p.url!=='/404.html'))if(!sitemap.includes('https://mdaralenjaz.vercel.app'+p.url+'<'))errors.push('sitemap missing '+p.url);
+-for(const prohibited of ['research_sources','.local-backup','assets/images/manifest.json'])if(fs.existsSync('dist/'+prohibited))errors.push('private file published '+prohibited);
+-for(const f of ['robots.txt','sitemap.xml','BingSiteAuth.xml','googleda5388543b2d16d1.html'])if(!fs.existsSync('dist/'+f))errors.push('missing '+f);
+-const result={pages:pages.length,links:linkCount,images:imageCount,errors:[...new Set(errors)]};fs.writeFileSync('docs/static-test-results.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));if(errors.length)process.exitCode=1;
++for(const loc of sitemap){if(!loc.startsWith(site+'/')||!html.has(loc.slice(site.length)))errors.push('unexpected sitemap URL '+loc)}
++const pages=JSON.parse(fs.readFileSync('src/content/pages.json','utf8'));for(const p of pages)if(!html.has(p.url))errors.push('missing legacy page '+p.url);
++for(const prohibited of ['research_sources','.local-backup','assets/images/manifest.json','docs','content-media-private'])if(fs.existsSync(path.join(dist,prohibited)))errors.push('private file published '+prohibited);
++for(const f of ['robots.txt','sitemap.xml','BingSiteAuth.xml','googleda5388543b2d16d1.html'])if(!fs.existsSync(path.join(dist,f)))errors.push('missing '+f);
++const result={pages:html.size,links:linkCount,images:imageCount,sitemaps:sitemapFiles.length,errors:[...new Set(errors)]};console.log(JSON.stringify(result,null,2));if(errors.length)process.exitCode=1;
+diff --git a/content-media/published/.gitkeep b/content-media/published/.gitkeep
+new file mode 100644
+index 0000000..e69de29
+diff --git a/docs/CONTENT_ARCHITECTURE.md b/docs/CONTENT_ARCHITECTURE.md
+new file mode 100644
+index 0000000..b23c7a2
+--- /dev/null
++++ b/docs/CONTENT_ARCHITECTURE.md
+@@ -0,0 +1,23 @@
++# معمارية المحتوى — المرحلتان 01 و01.1
++
++## مصادر الحقيقة
++Astro 7 SSG وTypeScript؛ لا خادم أو قاعدة بيانات. يبقى `pages.json` و`cards.json` مصدر المحتوى القديم الوحيد، بما فيه HTML الموثوق والجداول والروابط و104 صفحات تشمل 404. لا تشغل `scripts/migrate.mjs` دون مراجعة. المجموعات الجديدة: `articles` و`projects` في Markdown، و`testimonials` في JSON، مع مخططات Zod في `src/content.config.ts`. اسم ملف loader مستقل عن slug لمنع إسقاط أحد التكرارات بصمت.
++
++`content()` ينشئ سجلاً مفهرساً بـ Set وMap ويتحقق من جميع المعرفات والمسارات، ثم يحل علاقات المحتوى المنشور بعناوينه العربية من الصفحات القديمة أو الجديدة. المسودات تحتفظ بحقوقها في slug حتى لا تتعارض مع منشور. يتحقق من سلامة التواريخ عند وجودها، ونصوص الأداة الإرشادية، وجسم Markdown غير الفارغ، وموافقة الرأي؛ لا يفرض عدد كلمات أو تاريخاً أو مؤلفاً. لا تُحل `relatedSubjects` بعد. لا يُسمح بنشر العلاقة إلى مسودة أو صفحة مفقودة.
++
++يُنشأ السجل مرة في `getStaticPaths` لمسارات الصفحات ويُمرر إلى مكونات القوائم والصفحة، لا في كل مكوّن لكل صفحة. استدعاء مستقل لمسارات endpoint الصور، بحد أقصى مرة إضافية لكل دورة بناء؛ لا cache عالمي طويل العمر. في التطوير يعتمد تحديث بيانات المسارات على إعادة حساب Astro عند تغيّر المحتوى. اختبار HTTP أظهر إضافة مقال وتغيير عنوانه في الفهرس وصفحته دون إعادة تشغيل. للحصول على بيانات محدثة بعد فشل schema في dev قد يلزم إصلاح الملف أو إعادة تشغيل الخادم، ونتائج الإنتاج لا تعتمد على cache dev.
++
++العناوين `/guides/<slug>/` و`/portfolio/<slug>/` مع فهارس تلقائية؛ رأي مصرح به في صفحة الآراء والخدمات المرتبطة، وفي الرئيسية عند `showOnHome`. لا صفحة لكل رأي. ترتيب المقالات حسب التاريخ المتوفر والمشاريع المميزة أولاً. العرض يستخدم الـ Layout والهوية وRTL والمظهرين؛ المحرك الحالي ينتج metadata وFAQ وbreadcrumbs وArticle/CreativeWork دون إعادة هندسة Schema. التواريخ والمصادر والمؤلف متاحة للمرحلة الثانية لكن لا تُثري JSON-LD جميعها بعد.
++
++## دورة اعتماد الوسائط والمسودات — 01.2
++المسودات الحساسة في `private-content/{articles,projects,testimonials}` مستثناة من Git وVercel ولا تقرؤها مجموعات Astro. `content:new` ينشئ فيها مسودة. بعد مراجعة صريحة وتحديد `status: published`، يعمل `content:approve` على نسخة في مجموعة الموقع؛ يفحص بناءً كاملاً في مجلد مؤقت منفصل، ويحذف النسخة المرشحة عند الفشل إن لم تتغير. الرأي يتطلب `consent: true`. المصدر الخاص يبقى مكانه. ملف مسودة يُوضع يدوياً في `src/content` قد يُرفع إلى Git حتى لو لم ينتج صفحة؛ لذلك لا يوضع فيه محتوى خاص. هذا المسار ليس خزنة مشفرة.
++
++صور المسودات في `content-media/private/` مستثناة من Git وVercel وليست مدخلاً للبناء. أداة `content:media:approve` تتطلب `--confirm`، وتتحقق من النوع والامتداد والأبعاد والروابط الرمزية والمسار، وتعيد ترميز الصورة بعد تطبيق اتجاه EXIF مع حذف metadata. لا تستبدل ملفاً، ولا تحذف الأصل الخاص. النسخة في `content-media/published/` قابلة للتتبع ولبناء GitHub/Vercel، ولها رابط ثابت `/content-media/published/<path>`. البناء يقبل الصور المعتمدة أو ملفات `public/assets/images` القديمة فقط، ويصدر فقط ما يستخدمه محتوى منشور. يُرفض إدراج الصور مباشرة في جسم Markdown المنشور، وتستخدم حقول الصور المنظمة. إن افتقد الأصل المعتمد يفشل البناء. JPEG وPNG وWebP وAVIF الثابتة مدعومة؛ الصور المتحركة مرفوضة عند الاعتماد.
++
++حارس `public` يفحص قائمة وبصمات أصوله القديمة ويرفض الإضافات والتعديل وsymlink. لا يرفع أي أصل جديد إلى `public`. أدوات التحقق تقلل الخطأ ولا تثبت موافقة حقيقية أو تمنع محرراً من رفع ملف حساس يدوياً إلى مجلد متتبع؛ مراجعة العميل والبيانات والملفات قبل أي commit أو نشر إلزامية. لا ترفع محتوى خاصاً أو وثائق استراتيجية إلى GitHub العام. أي صورة معتمدة في Git العام تصبح عامة حتى لو لم تُستخدم في dist؛ حذفها لاحقاً لا يمحو تاريخ Git أو المخابئ. يمكن وضع صور معتمدة مشتركة بين مسودة ومنشور لأنها ليست خاصة.
++
++## Sitemap
++يقوم `@astrojs/sitemap` باستدعاء filter في `astro:build:done` بعد إنشاء HTML. يستخدم outDir المعتمد من Astro وليس مجلداً ثابتاً؛ فشل وجود HTML أو canonical/robots يوقف البناء بدلاً من الاستبعاد بصمت. noindex وcanonical المختلف يُستبعدان. بعد إضافة sitemap، ينسخ hook آخر الفهرس الناتج إلى المسار القديم `/sitemap.xml`، بما يشمل جميع الأجزاء، وrobots يبقى دون تغيير. `SITEMAP_ENTRY_LIMIT` متغير اختباري لتجربة تعدد الأجزاء. canonical يجب مراجعته تحريرياً.
++
++## التوسع
++`src/utils/content-types.ts` يحجز أسماء الخدمات والجامعات والكليات والبرامج والمقررات والبلدان والمؤلفين والموارد والأدوات والقوالب والمعجم والتصنيفات وصفحات الثقة دون مجموعات أو صفحات عامة. الوثائق الثلاث `MDAR_ALENJAZ_MASTER_KEYWORD_BANK.md` و`MASTER_CONTENT_STRATEGY.md` و`MASTER_TRUST_AND_RECOMMENDATION_STRATEGY.md` غير موجودة؛ لم تُختلق أو تُرفع.
+diff --git a/docs/CONTENT_MANAGEMENT_GUIDE.md b/docs/CONTENT_MANAGEMENT_GUIDE.md
+new file mode 100644
+index 0000000..55384a1
+--- /dev/null
++++ b/docs/CONTENT_MANAGEMENT_GUIDE.md
+@@ -0,0 +1,63 @@
++# إدارة المحتوى والخصوصية
++
++استخدم Node 22.23.4 أو أحدث (الأفضل Node 24) ثم `npm ci`. أنشئ مسودة محلية:
++
++```sh
++npm run content:new -- --type article
++npm run content:new -- --type project
++npm run content:new -- --type testimonial
++```
++تُحفظ في `private-content/articles` أو `projects` أو `testimonials`، وهي مستثناة من Git وVercel والبناء. لا تستبدل الأداة ملفاً موجوداً. املأ البيانات الحقيقية حسب `CONTENT_TEMPLATES.md`، واترك التواريخ والمؤلف والنتائج غير المعروفة فارغة. **لا تحفظ بيانات حساسة أو مسودات خاصة في `src/content` أو `public` أو GitHub العام**؛ `draft` و`noindex` ليسا حماية للملفات المتتبعة. الملفات الخاصة هنا غير مشفرة، ولحمايتها من مستخدمين آخرين استخدم صلاحيات الجهاز المناسبة.
++
++## اعتماد صورة
++ضع الصورة الخاصة تحت `content-media/private/` مثلاً `projects/sample.jpg`. بعد موافقة العميل ومراجعة الصورة ومحتواها، نفذ:
++
++```sh
++npm run content:media:approve -- --source projects/sample.jpg --output projects/sample.jpg --confirm
++```
++تنشئ الأداة نسخة منزوعة metadata بالاتجاه الصحيح في `content-media/published/projects/sample.jpg` دون استبدال موجود أو حذف الأصل. استخدم `/content-media/published/projects/sample.jpg` مع نص بديل دقيق. تُقبل JPEG وPNG وWebP وAVIF غير المتحركة بأسماء لاتينية وأرقام وشرطات ونقاط، ولا تُقبل symlinks أو `..`. يتحقق البناء من الملف ويستخدم أبعاده. الروابط القديمة المسموح بها في `public/assets/images` مستمرة. لا تضع صوراً جديدة في public. لإلزام سياسة الاعتماد لا تُدرج صور Markdown أو HTML داخل جسم مقال أو مشروع منشور؛ استخدم حقول `image` أو `images` فقط.
++
++**المجلد المعتمد قابل للرفع إلى Git العام:** لا تعتمد صورة أو اسماً أو ملفاً خاصاً قبل الإذن الحقيقي ومراجعة الصورة بأكملها؛ إزالة EXIF لا تزيل بيانات مرئية أو تضمن الموافقة. ملفات `private-content` و`content-media/private` مستثناة من Git وVercel؛ المجلد `content-media/published` ليس مستثنى، كي يعمل البناء البعيد. أي ملف معتمد متتبع قد يُشاهد حتى قبل ظهوره في الموقع.
++
++## اعتماد محتوى
++بعد المراجعة استبدل كل تعليمات القالب بمعلومات موثقة واضبط `status: published`، وفي رأي العميل `consent: true` بعد الحصول على الموافقة الفعلية. ثم:
++
++```sh
++npm run content:approve -- --type article --id my-article --confirm
++npm run content:approve -- --type project --id my-project --confirm
++npm run content:approve -- --type testimonial --id my-review --confirm
++```
++اسم ID هو اسم ملف المسودة دون الامتداد. يبني الأمر في مجلد مؤقت للتأكد من المخطط والعلاقات والأصول قبل الإبقاء على النسخة في `src/content`. لا يستبدل الملفات هناك، ويبقى الأصل في المسودات الخاصة. راجع فرق Git مجدداً قبل حفظ أو رفع النسخة التحريرية. يمكن تعديل السجل المعتمد مباشرة بعد المراجعة، لكن لا تنقل إليه بيانات سرية. إعادة الاعتماد تتطلب إدارة التعديلات يدوياً بعد مراجعة الملف القائم؛ لا حذف تلقائي.
++
++## اختبارات Bash
++```sh
++npm run check
++npm run build
++npm test
++npm run test:content
++npm run test:remote
++npx playwright install chromium
++RUN_BROWSER=1 npm run test:content
++# أو Edge:
++BROWSER_CHANNEL=msedge RUN_BROWSER=1 npm run test:content
++# خادم خارجي للاختبار:
++BROWSER_BASE_URL=http://127.0.0.1:4321 npm run test:browser
++```
++
++## PowerShell على Windows
++```powershell
++npm run check
++npm run build
++npm test
++npm run test:content
++npm run test:remote
++npx playwright install chromium
++$env:RUN_BROWSER='1'; npm run test:content; Remove-Item Env:RUN_BROWSER
++$env:BROWSER_CHANNEL='msedge'; $env:RUN_BROWSER='1'; npm run test:content
++Remove-Item Env:BROWSER_CHANNEL, Env:RUN_BROWSER
++$env:BROWSER_BASE_URL='http://127.0.0.1:4321'; npm run test:browser
++Remove-Item Env:BROWSER_BASE_URL
++```
++يمكن تحديد `BROWSER_EXECUTABLE_PATH` لمتصفح مثبت و`BROWSER_REPORT_DIR` لمسار التقارير؛ اللقطات ونتائج JSON تُحفظ في `browser-reports` افتراضياً ولا تدخل Git. دون إعداد عينات أو `RUN_BROWSER=1` لا يُختبر المحتوى الجديد ويُعلن ذلك. اختبار symlink يفشل برسالة واضحة إذا لم تتوفر الصلاحية؛ فعّل Developer Mode أو صلاحية مناسبة في Windows وأعده. لم يُختبر Windows في بيئة التنفيذ هذه.
++
++اختبارات المحتوى والنسخة النظيفة تنشئ ملفات فريدة وتزيل ما تملكه فقط وتعيد البناء؛ لا تشغلها بالتوازي مع التحرير أو اختبارات أخرى أو خادم تطوير على المستودع نفسه. `test:remote` ينشئ نسخة Git-eligible محلية مؤقتة وينفذ `npm ci` دون رفع. لا تنفذ أي نشر من هذه التعليمات.
+diff --git a/docs/CONTENT_TEMPLATES.md b/docs/CONTENT_TEMPLATES.md
+new file mode 100644
+index 0000000..2dfa662
+--- /dev/null
++++ b/docs/CONTENT_TEMPLATES.md
+@@ -0,0 +1,16 @@
++# مرجع قوالب المحتوى
++
++الأوامر تنشئ مسودات قصيرة؛ جميع النصوص التالية وصف للحقول وليست محتوى للنشر. النصوص والقوائم YAML بين `---` ثم محتوى Markdown للمقالات والمشاريع. اقتبس التواريخ مثل `'2024-01-01'`. حقول مشتركة إلزامية: `uid`, `slug` (حروف لاتينية صغيرة وأرقام وشرطات)، `title`, `description`, `category`؛ `status: draft|published` الافتراضي draft. `uid` فريد في المجموعات الثلاث، وslug لا يكرر مساراً قديماً أو جديداً حتى في مسودة. اختياري: `featured: true`, `relatedServices`, `relatedArticles`, `relatedProjects` قوائم slugs، و`seo: {title, description, canonical, noindex}`. `canonical` عنوان HTTPS مطلق.
++
++## مقال
++إضافة إلى الحقول المشتركة: `topics`, `tags`, `audiences` قوائم نصوص؛ `image: {src, alt}`؛ `author` اسم حقيقي؛ `publishedAt`, `updatedAt` تواريخ فعلية ISO؛ `sources` قائمة `{title, url}`؛ `faqs` قائمة `{question, answer}`؛ `relatedSubjects` قائمة معرفات محجوزة للمستقبل. جسم Markdown هو المحتوى. المصادر والأسئلة تظهر بالصفحة؛ موضوعات ووسوم وجمهور ومقررات محفوظة للربط المستقبلي. لا يلزم تاريخ مجهول.
++
++## مشروع
++الحقول المشتركة بالإضافة إلى `filterCategory` (واحد من `network`, `cyber`, `forensics`, `mobile`, `iot`, `teacher`, `research`, `software`, `reverse`)، و`technologies`, `tools`, `requirements`, `stages`, `testResults`, `lessons` قوائم نصوص؛ `problem`, `methodology` نصان؛ `images` قائمة `{src, alt}`. الجسم Markdown. لا تضف نتائج غير موثقة.
++
++## رأي JSON
++`uid`, `client`, `quote`, `serviceType`, `consent` مطلوبة؛ و`status`, `relatedServices` قائمة، `relatedProject` slug، `image: {src, alt}`, `date` تاريخ ISO، `featured`, `showOnHome` اختيارية. النشر يتطلب حالة published وموافقة حقيقية `consent: true`. `featured` بيانات محفوظة و`showOnHome` مفتاح العرض في الرئيسية. القائمة والأسماء والصور تخضع لمراجعة الخصوصية اليدوية.
++
++## تحديث 01.2 — المسودات والصور
++تُكتب المسودات الحساسة في `private-content` لا في `src/content`. صورها في `content-media/private`. بعد الموافقة الفعلية استخدم أمر `content:media:approve`، ثم مرر المسار `/content-media/published/projects/example.webp` في `src` مع `alt`. حدد `status: published` في النسخة الخاصة المراجعة ثم `content:approve`. ملفات published متاحة في Git وعمومية؛ لا تنقل إليها سراً. لا تُعد بيانات EXIF المنزوعة بديلاً عن مراجعة محتوى الصورة وموافقة صاحبها. التفاصيل والأوامر في دليل الإدارة.
++لا تُدرج صوراً داخل جسم Markdown للمحتوى المنشور؛ أدرجها في حقول `image` أو `images` لكي تمر عبر فحص الاعتماد. يجوز تحرير المسودات الخاصة بحرية قبل تحويلها إلى نسخة مراجعة للنشر.
+diff --git a/docs/RESUME_STATE.md b/docs/RESUME_STATE.md
+new file mode 100644
+index 0000000..29e6222
+--- /dev/null
++++ b/docs/RESUME_STATE.md
+@@ -0,0 +1,7 @@
++# حالة الاستئناف — 01.2
++
++الفرع `arena/e6efc961-mdarnew` والأساس `9f7e23700b3267774040b3fea62640ca8da6d632`. لا نشر أو دمج أو Phase 02. لا تعِد تشغيل ترحيل المحتوى القديم. التفاصيل في CONTENT_ARCHITECTURE وCONTENT_MANAGEMENT_GUIDE وTEST_REPORT.
++
++المسودات الخاصة والصور غير المعتمدة في `private-content` و`content-media/private` مستثناة من Git وVercel، والصور المراجعة في `content-media/published` قابلة للتتبع. لا تنقل بيانات خاصة إلى ملفات متتبعة؛ `consent` و`--confirm` لا يثبتان موافقة العميل. أُضيف اختبار بناء نسخة محلية نظيفة مع عينات مؤقتة وإزالة الأصول الضرورية. لا ترفع الوثائق الاستراتيجية الخاصة.
++
++تغطية Playwright المهيأة تشمل مقاسات سابقة وaxe وWCAG ولقطات وconsole وعدم استخدام JavaScript والفلاتر والمعرض وعينات المحتوى. لم تعمل فعلياً في هذه البيئة لأن تنزيل Chromium الرسمي فشل سابقاً؛ شغّل `RUN_BROWSER=1 npm run test:content` على جهاز مجهز أو حدد Edge. لم يتوفر Windows؛ اختبر PowerShell وامتياز symlink على جهازه. نتائج الجلسات السابقة في TEST_REPORT لا تثبت التغييرات الحالية. لا تعتبر المرحلة معتمدة بصرياً قبل الاختبار.
+diff --git a/scripts/content-approve.mjs b/scripts/content-approve.mjs
+new file mode 100644
+index 0000000..19dfa08
+--- /dev/null
++++ b/scripts/content-approve.mjs
+@@ -0,0 +1,25 @@
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import {spawnSync} from 'node:child_process';
++import {createHash} from 'node:crypto';
++import {parse} from 'yaml';
++import {safeFile,safeDestination} from './safe-paths.mjs';
++const args=process.argv.slice(2);const get=name=>{const i=args.indexOf(name);return i<0?undefined:args[i+1]};
++let candidate,temp,hash;
++try{
++ if(!args.includes('--confirm'))throw new Error('Explicit --confirm required after privacy and editorial review');
++ const type=get('--type'),id=get('--id');if(!['article','project','testimonial'].includes(type)||!id||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))throw new Error('Use --type article|project|testimonial --id slug --confirm');
++ const dir=type==='article'?'articles':type==='project'?'projects':'testimonials',name=id+(type==='testimonial'?'.json':'.md');
++ const source=safeFile(`private-content/${dir}`,name);const bytes=fs.readFileSync(source),text=bytes.toString('utf8');
++ const match=text.match(/^---\s*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);const data=type==='testimonial'?JSON.parse(text):match?parse(match[1]):null;
++ if(!data||data.status!=='published'||(type==='testimonial'&&data.consent!==true))throw new Error('Reviewed file must explicitly set published status and testimonial consent');
++ candidate=safeDestination(`src/content/${dir}`,name);fs.writeFileSync(candidate,bytes,{flag:'wx'});hash=createHash('sha256').update(bytes).digest('hex');
++ temp=fs.mkdtempSync(path.join(os.tmpdir(),'mdar-content-validate-'));
++ const cli=path.resolve('node_modules/astro/bin/astro.mjs');const result=spawnSync(process.execPath,[cli,'build','--outDir',temp],{encoding:'utf8',maxBuffer:40_000_000});
++ if(result.status!==0)throw new Error(`Validation build failed:\n${result.stdout}\n${result.stderr}`);
++ console.log(`Reviewed content approved: ${candidate}. The private source remains in place.`);candidate=undefined;
++}catch(e){console.error(e.message);process.exitCode=1}finally{
++ if(candidate&&hash&&fs.existsSync(candidate)){if(createHash('sha256').update(fs.readFileSync(candidate)).digest('hex')===hash)fs.unlinkSync(candidate);else{console.error('Refusing to remove changed candidate:',candidate);process.exitCode=1}}
++ if(temp)fs.rmSync(temp,{recursive:true,force:true});
++}
+diff --git a/scripts/content-new.mjs b/scripts/content-new.mjs
+new file mode 100644
+index 0000000..6a6c444
+--- /dev/null
++++ b/scripts/content-new.mjs
+@@ -0,0 +1,19 @@
++import {writeFile} from 'node:fs/promises';
++import readline from 'node:readline/promises';
++import {stdin,stdout} from 'node:process';
++import path from 'node:path';
++import {ensureDirectory} from './safe-paths.mjs';
++const args=process.argv.slice(2);const type=args[args.indexOf('--type')+1];
++if(!['article','project','testimonial'].includes(type)){console.error('استخدم --type article أو project أو testimonial');process.exit(1)}
++const rl=readline.createInterface({input:stdin,output:stdout});
++try{
++ const slug=(await rl.question('معرف لاتيني فريد (أحرف صغيرة وأرقام وشرطات): ')).trim();
++ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw new Error('المعرف غير صالح');
++ const title=(await rl.question(type==='testimonial'?'اسم العميل المصرح به: ':'العنوان: ')).trim();
++ if(!title)throw new Error('العنوان مطلوب');
++ const dir=`private-content/${type==='article'?'articles':type==='project'?'projects':'testimonials'}`;ensureDirectory(dir);
++ const file=path.join(dir,slug+(type==='testimonial'?'.json':'.md'));
++ const q=JSON.stringify;
++ const body=type==='testimonial'?JSON.stringify({uid:slug,client:title,quote:'اكتب الرأي الحقيقي هنا',serviceType:'حدد الخدمة',relatedServices:[],consent:false,status:'draft',showOnHome:false},null,2)+'\n':`---\nuid: ${q(slug)}\nslug: ${q(slug)}\ntitle: ${q(title)}\ndescription: "أكمل الوصف قبل النشر"\ncategory: "حدد التصنيف"\nstatus: draft\nfeatured: false\nrelatedServices: []\nrelatedArticles: []\nrelatedProjects: []\n---\n\nاكتب المحتوى الحقيقي هنا قبل النشر.\n`;
++ await writeFile(file,body,{flag:'wx'});console.log(`أنشئت مسودة ${file} — أكملها وراجعها قبل النشر.`);
++}catch(e){console.error(e.message);process.exitCode=1}finally{rl.close()}
+diff --git a/scripts/media-approve.mjs b/scripts/media-approve.mjs
+new file mode 100644
+index 0000000..dc736fc
+--- /dev/null
++++ b/scripts/media-approve.mjs
+@@ -0,0 +1,16 @@
++import fs from 'node:fs';
++import path from 'node:path';
++import sharp from 'sharp';
++import {safeFile,safeDestination} from './safe-paths.mjs';
++const args=process.argv.slice(2);const get=name=>{const i=args.indexOf(name);return i<0?undefined:args[i+1]};
++try{
++ if(!args.includes('--confirm'))throw new Error('Explicit --confirm required after editorial and client consent review');
++ const source=get('--source'),output=get('--output')||source;if(!source)throw new Error('Use --source relative/path --output relative/path --confirm');
++ const from=safeFile('content-media/private',source);const bytes=fs.readFileSync(from);const image=sharp(bytes,{failOn:'error'});const meta=await image.metadata();await image.stats();
++ const formats={jpeg:['.jpg','.jpeg'],png:['.png'],webp:['.webp'],heif:['.avif']};
++ if(!meta.format||!formats[meta.format]?.includes(path.extname(source).toLowerCase())||!formats[meta.format]?.includes(path.extname(output).toLowerCase())||!meta.width||!meta.height||(meta.pages||1)>1||(meta.format==='heif'&&meta.compression!=='av1'))throw new Error('Invalid or unsupported image, extension or dimensions');
++ const format=meta.format==='heif'?'avif':meta.format;
++ const clean=await sharp(bytes,{failOn:'error'}).rotate().toFormat(format).toBuffer();const check=await sharp(clean).metadata();if(check.exif||check.xmp||check.iptc||check.orientation)throw new Error('Metadata stripping failed');
++ const target=safeDestination('content-media/published',output);fs.writeFileSync(target,clean,{flag:'wx'});
++ console.log(`Approved image: /content-media/published/${output} (${check.width}x${check.height}); source retained privately.`);
++}catch(e){console.error(e.message);process.exitCode=1}
+diff --git a/scripts/safe-paths.mjs b/scripts/safe-paths.mjs
+new file mode 100644
+index 0000000..4372536
+--- /dev/null
++++ b/scripts/safe-paths.mjs
+@@ -0,0 +1,20 @@
++import fs from 'node:fs';
++import path from 'node:path';
++export function validRelative(value){
++ if(!value||value.includes('\\')||value.split('/').some(p=>!p||p==='.'||p==='..'||!/^[a-zA-Z0-9._-]+$/.test(p)))throw new Error('Unsafe relative path');
++ return value.split('/');
++}
++export function safeFile(root,relative){
++ const parts=validRelative(relative);let current=path.resolve('.');
++ const base=path.resolve(root);for(const part of path.relative(current,base).split(path.sep)){current=path.join(current,part);if(fs.lstatSync(current).isSymbolicLink())throw new Error('Symlink not allowed')}
++ for(const part of parts){current=path.join(current,part);if(fs.lstatSync(current).isSymbolicLink())throw new Error('Symlink not allowed')}
++ if(!fs.lstatSync(current).isFile()||!fs.realpathSync(current).startsWith(fs.realpathSync(base)+path.sep))throw new Error('Invalid file');return current;
++}
++export function safeDestination(root,relative){
++ const parts=validRelative(relative);const base=path.resolve(root);let current=path.resolve('.');
++ for(const part of path.relative(current,base).split(path.sep)){current=path.join(current,part);if(fs.lstatSync(current).isSymbolicLink())throw new Error('Symlink not allowed')}
++ for(const part of parts.slice(0,-1)){current=path.join(current,part);try{fs.mkdirSync(current)}catch(e){if(e.code!=='EEXIST')throw e}const st=fs.lstatSync(current);if(st.isSymbolicLink()||!st.isDirectory())throw new Error('Unsafe directory')}
++ return path.join(current,parts.at(-1));
++}
++
++export function ensureDirectory(relative){let current=path.resolve('.');for(const part of validRelative(relative)){current=path.join(current,part);try{fs.mkdirSync(current)}catch(e){if(e.code!=='EEXIST')throw e}const st=fs.lstatSync(current);if(st.isSymbolicLink()||!st.isDirectory())throw new Error('Unsafe directory')}return current}
+diff --git a/src/components/ContentListings.astro b/src/components/ContentListings.astro
+new file mode 100644
+index 0000000..0d0a42d
+--- /dev/null
++++ b/src/components/ContentListings.astro
+@@ -0,0 +1,11 @@
++---
++import {articleUrl,projectUrl,type ContentRegistry} from '../utils/content';
++interface Props{url:string;registry:ContentRegistry}
++const {url,registry:data}=Astro.props;
++const articles=url==='/guides/'?data.articles:[];
++const projects=url==='/portfolio/'?data.projects:[];
++const testimonials=url==='/portfolio/customer-feedback/'?data.testimonials:url==='/'?data.testimonials.filter(t=>t.data.showOnHome):url.startsWith('/services/')?(data.serviceReviews.get(url.split('/')[2])||[]):[];
++---
++{articles.length>0&&<section class="section"><div class="shell"><h2 class="section-title">أدلة إضافية</h2><div class="guide-grid">{articles.map(({data:a})=><a class="guide-card" href={articleUrl(a.slug)}><small>{a.category}</small><h3>{a.title}</h3><p>{a.description}</p></a>)}</div></div></section>}
++{projects.length>0&&<section class="section"><div class="shell"><h2 class="section-title">مشاريع إضافية</h2><div class="project-grid">{projects.map(({data:p})=><article class="project-card" data-cat={p.filterCategory||'other'}><a class="project-link" href={projectUrl(p.slug)}>{p.images[0]&&<div class="project-image"><img src={p.images[0].src} alt={p.images[0].alt} width={data.images.get(p.images[0].src)?.width} height={data.images.get(p.images[0].src)?.height} loading="lazy"/></div>}<div class="project-body"><small>{p.category}</small><h3>{p.title}</h3><p>{p.description}</p></div></a></article>)}</div></div></section>}
++{testimonials.length>0&&<section class="section"><div class="shell"><h2 class="section-title">آراء العملاء</h2><div class="guide-grid">{testimonials.map(({data:t})=><article class="guide-card"><blockquote>{t.quote}</blockquote><p>{t.client} · {t.serviceType}</p>{t.date&&<time datetime={t.date}>{t.date}</time>}{t.image&&<img src={t.image.src} alt={t.image.alt} width={data.images.get(t.image.src)?.width} height={data.images.get(t.image.src)?.height} loading="lazy"/>}</article>)}</div></div></section>}
+diff --git a/src/components/NewContent.astro b/src/components/NewContent.astro
+new file mode 100644
+index 0000000..e54b9de
+--- /dev/null
++++ b/src/components/NewContent.astro
+@@ -0,0 +1,19 @@
++---
++import type {CollectionEntry} from 'astro:content';
++import {articleUrl,projectUrl,type ContentRegistry} from '../utils/content';
++interface Props{entry:CollectionEntry<'articles'>|CollectionEntry<'projects'>;kind:'article'|'project';Content:any;registry:ContentRegistry}
++const {entry,kind,Content,registry}=Astro.props;
++const d=entry.data;
++const a=kind==='article'?entry as CollectionEntry<'articles'>:undefined;
++const p=kind==='project'?entry as CollectionEntry<'projects'>:undefined;
++---
++<section class="page-hero"><div class="shell"><div class="crumbs" role="navigation" aria-label="مسار التصفح"><a href="/">الرئيسية</a><span>←</span><a href={a?'/guides/':'/portfolio/'}>{a?'الأدلة':'الأعمال'}</a><span>←</span><span>{d.title}</span></div><div class="eyebrow">{d.category}</div><h1>{d.title}</h1><p>{d.description}</p></div></section>
++<section class="section"><div class="shell"><article class="article-content">
++{a?.data.image&&<img src={a.data.image.src} alt={a.data.image.alt} width={registry.images.get(a.data.image.src)?.width} height={registry.images.get(a.data.image.src)?.height}/>}
++{a?.data.author&&<p>المؤلف: {a.data.author}</p>}{a?.data.publishedAt&&<p>تاريخ النشر: <time datetime={a.data.publishedAt}>{a.data.publishedAt}</time></p>}{a?.data.updatedAt&&<p>آخر تحديث: <time datetime={a.data.updatedAt}>{a.data.updatedAt}</time></p>}
++<Content/>
++{p&&<>{p.data.problem&&<><h2>المشكلة</h2><p>{p.data.problem}</p></>}{p.data.methodology&&<><h2>منهجية العمل</h2><p>{p.data.methodology}</p></>}{[['المتطلبات',p.data.requirements],['التقنيات',p.data.technologies],['الأدوات',p.data.tools],['مراحل التنفيذ',p.data.stages],['نتائج الاختبارات',p.data.testResults],['الدروس المستفادة',p.data.lessons]].map(([label,items])=>Array.isArray(items)&&items.length>0&&<><h2>{label}</h2><ul>{items.map(i=><li>{i}</li>)}</ul></>)}{p.data.images.length>0&&<div class="gallery">{p.data.images.map(im=><button type="button" class="gallery-item" data-full={im.src} aria-label={`تكبير صورة ${im.alt}`}><img src={im.src} alt={im.alt} width={registry.images.get(im.src)?.width} height={registry.images.get(im.src)?.height} loading="lazy"/></button>)}</div>}</>}
++{a&&a.data.sources.length>0&&<><h2>المصادر والمراجع</h2><ul>{a.data.sources.map(s=><li><a href={s.url}>{s.title}</a></li>)}</ul></>}
++{a&&a.data.faqs.length>0&&<><h2>الأسئلة الشائعة</h2><div class="faq-list">{a.data.faqs.map(f=><details class="faq"><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div></>}
++{(d.relatedServices.length+d.relatedArticles.length+d.relatedProjects.length)>0&&<><h2>محتوى مرتبط</h2><ul>{d.relatedServices.map(s=><li><a href={`/services/${s}/`}>{registry.titles.get(`/services/${s}/`)}</a></li>)}{d.relatedArticles.map(s=><li><a href={articleUrl(s)}>{registry.titles.get(articleUrl(s))}</a></li>)}{d.relatedProjects.map(s=><li><a href={projectUrl(s)}>{registry.titles.get(projectUrl(s))}</a></li>)}</ul></>}
++</article></div></section>
+diff --git a/src/config/legacy-public-files.json b/src/config/legacy-public-files.json
+new file mode 100644
+index 0000000..7aed296
+--- /dev/null
++++ b/src/config/legacy-public-files.json
+@@ -0,0 +1,195 @@
++{
++  "BingSiteAuth.xml": "4d8fb2768d00d056fabfb42134147ef391090055a77c1d8a67ee444e6c2db012",
++  "assets/favicon.svg": "a70466d127217b66c58f9083be412f05aec004763209ed1e4b89affcc0950b92",
++  "assets/images/ai-malware-research-paper-1080w.webp": "ac25c414a3f3918d0b346e965466356e32e857f9cecfeb061c20bc7bc0d449f5",
++  "assets/images/ai-malware-research-paper-360w.webp": "56c7b3931220b79d2076db7df78bcf381519cb2c9c5f6a660ef3fb0257476d4e",
++  "assets/images/ai-malware-research-paper-720w.webp": "7efd41c2bc4966c42d416c6f8ed4bcee22a4d7bd74377db36a5971fd7d5aabcf",
++  "assets/images/ai-malware-research-paper.webp": "601dd58c4b7bf62b6eba327b9802b3b3570fff84ad61b9f86a2b8d77de397e94",
++  "assets/images/android-app-security-overview-1080w.webp": "48b618a5a7e85f7cd7fcab75c938c5e32230999689e1112cc61ea017ce20bcde",
++  "assets/images/android-app-security-overview-360w.webp": "9858aff47e3f290f18c206012468e0163876069a5ec1169ee062c869da42b2d2",
++  "assets/images/android-app-security-overview-720w.webp": "1b5526b3f7174d5a78c2328959c1a2b85c23811b212b37299972624246a5b9f4",
++  "assets/images/android-app-security-overview.webp": "57bc360e89b80fc89077dbd2fd3908c50a405f886841aee7b0c0ff29aae14e3b",
++  "assets/images/android-manifest-analysis-1080w.webp": "cd4535dc1a3818e7afd72a832d670b1ac9a640b827d86dbc3c420c3bb1ab2835",
++  "assets/images/android-manifest-analysis-360w.webp": "7aef721c681aa9e0699795aeb0f83501fc1ea3c5294954dc74bbe4a86aa0e9a0",
++  "assets/images/android-manifest-analysis-720w.webp": "adddc9399dc25c969c1d5918f3a2bd58331d84b1280720f483c676c7775dbe95",
++  "assets/images/android-manifest-analysis.webp": "e0891dac91fa3eafc5b075e75bb361f544ac6407c2d75e6389160eb26dbc3816",
++  "assets/images/apk-binary-analysis-1080w.webp": "f34376be50c0dcca6041de58dffeb3f3d1dd36a38f048a8e85080a06004542c8",
++  "assets/images/apk-binary-analysis-360w.webp": "549ea18f15899e16acc7f720dd412b77c1a3d445fe99411a32a0c8d76c487aa4",
++  "assets/images/apk-binary-analysis-720w.webp": "595f901d19779c060b5dcaa9d656a4b0b670c0ff74d9c77a587b306acaea950c",
++  "assets/images/apk-binary-analysis.webp": "88a54e00b5b5a6aebb21d64f97f6e2b28d6c2c89f9036babef722dacceb91cbb",
++  "assets/images/apk-security-report-summary-360w.webp": "e887c5dbea9b6c2f4d8a169e34bffe66d35398f7c01e220ece717ba018e4e4dd",
++  "assets/images/apk-security-report-summary-720w.webp": "cd7e85a1375c519f775e6a568d51da8e980229acbfe26d871722cb2148a81cb8",
++  "assets/images/apk-security-report-summary.webp": "480dd217daff8db305a815399788b0cc9090b84c4ff278cd39b1bb6b96a8d6bc",
++  "assets/images/authorized-security-lab-console-1080w.webp": "e474a6d495b6a673dc5adaf1c89b7e217abf5f5927b43acc13f3dc27f9b2e4ff",
++  "assets/images/authorized-security-lab-console-360w.webp": "83807f0b1c611b395f3b4ace5e6fcb4d5c57472eaea6b4d0f5c0e2c55664c8bb",
++  "assets/images/authorized-security-lab-console-720w.webp": "1bcd72392298510c26bf7b84691bc63d9c3748c4da7157c81d92d3fca3780260",
++  "assets/images/authorized-security-lab-console.webp": "56a3570722c6617565166516768027aa1b020d2644c36a077109cd7222885d5c",
++  "assets/images/branch-network-vlans-360w.webp": "85b261d64e3cad0f7836ead15278c03cc184ef64e66e28d146ba8d41e67efc6b",
++  "assets/images/branch-network-vlans-720w.webp": "c86c905ab5cc180bb82ba129608014689e175e7c90f796a3cf34acd0bc2fcc7a",
++  "assets/images/branch-network-vlans.webp": "7730a37a22a7ca200831b94c133f63aa2f63aba437da3c23f42b33b2357c72f9",
++  "assets/images/campus-vlan-design-360w.webp": "a21ae6c6bd16c85f8a4fcd92608bac4973d2e8bc406fc17fd2bf2dd368328315",
++  "assets/images/campus-vlan-design-720w.webp": "342cca6f054a870adf142434a723705a27fdee84464fe639e2bf0c3fe3546815",
++  "assets/images/campus-vlan-design.webp": "071e04d11d6d454bcd29b88ec6ab5d3b9848c665c5d580971d3bdc7d8b62a48b",
++  "assets/images/campus-wifi-network-360w.webp": "9ba006f2f266fa6c302962046f085159702c20c5f6cda8d38b37306c2d4deb29",
++  "assets/images/campus-wifi-network-720w.webp": "0c82875266e7025754b4475c755ccf04d57f6caa6b925274647827a831df18ab",
++  "assets/images/campus-wifi-network.webp": "c4879fbeb039d198d6cc63ac85fc525e2cc7a72251db2d97de370c899c092030",
++  "assets/images/client-feedback-whatsapp-one-360w.webp": "8cb20e594df6cb4a427973d39fac4a13caa125db36c243f08cb54758042b859b",
++  "assets/images/client-feedback-whatsapp-one-720w.webp": "cfb468d655d08e8d91982e3eeffd28d202134173cb9049e97d193eca2235ebb4",
++  "assets/images/client-feedback-whatsapp-one.webp": "b288859cdc2412a1d9e1e196dd31d86bfa3cd769a16fe1fb64deee7847b86f31",
++  "assets/images/client-feedback-whatsapp-two-360w.webp": "2bbba40ae765784d07bad4ce499b30bd96af180f81e7d26fd14686696421aa38",
++  "assets/images/client-feedback-whatsapp-two-720w.webp": "a3063824bcaa0d4cc04c21957b402d92830f6fc5397ce1439cd3220ca328d24d",
++  "assets/images/client-feedback-whatsapp-two.webp": "13e350a1b4b1a8269fb5009bee3f1cb4faf118156a0c878d0865d19aac753843",
++  "assets/images/ecommerce-app-catalog-360w.webp": "9b38fe690ad50b1369d8c0e4b57b6b15bc5223b568552116b49423705890734e",
++  "assets/images/ecommerce-app-catalog-720w.webp": "65b997b1e6dcc920691cdc5521f003b14eb4996d4dde66ec4e067b20c5a831cc",
++  "assets/images/ecommerce-app-catalog.webp": "4c57e000dda9c6853f73f5a5ecc46e4745944f2d7dd7660c69ad93b2c31246c2",
++  "assets/images/ecommerce-app-home-screen-360w.webp": "8888ad6e916e59481b6cc9e3f1766601d64b19735bcdcbde75b95850d8308720",
++  "assets/images/ecommerce-app-home-screen-720w.webp": "9021559ba8c0862d4cee425081ba991e6c58f8cd915f37a28b87cc983c2072e1",
++  "assets/images/ecommerce-app-home-screen.webp": "752aa769a493b846d7f1aebe5c0d1bd807f114d30ff67a518518266f44efc8fb",
++  "assets/images/ecommerce-app-product-page-360w.webp": "7f3615c9831b59b4c85c4edf95cd21e0776521e1bacd76ce710d94d36ea5a779",
++  "assets/images/ecommerce-app-product-page-720w.webp": "e347b1d532fecdada04b917f06348107ebadfec60c5f6146fd1314495a7da2cf",
++  "assets/images/ecommerce-app-product-page.webp": "b70c9227c88977744dea604e09816face062949c11c716652917eebaf9460115",
++  "assets/images/education-network-branches-360w.webp": "00e516b488bb3109391f1917a4d23f3ee28efbb209378b8262fd8f996621d0a9",
++  "assets/images/education-network-branches-720w.webp": "26a0cb27d84b3d84cefda231804c5179e71e9801f799c4b285d7431d0e615ff8",
++  "assets/images/education-network-branches.webp": "62869db464f7d516bd5b9ab2a792749393caf01baeda67a20fbe2bf007d9aeec",
++  "assets/images/enterprise-network-topology-360w.webp": "154fd7060906be1f06628034f33b0f48d85e9be5d7b306509b9b43cbff324e1d",
++  "assets/images/enterprise-network-topology-720w.webp": "c117b33f1a9b1063bb7fd073a47041c92d9ed7981105482eb5545127de814371",
++  "assets/images/enterprise-network-topology.webp": "0f8b8c6de1770cc77fe8f5106be3d2fa75139266f20d34c860f4a65ccb3a2591",
++  "assets/images/esp32-iot-sensor-prototype-360w.webp": "24fe2308bcc82d9c90442794756ad59bf1ca8d89eb5b52878fcc1e08038d8ae9",
++  "assets/images/esp32-iot-sensor-prototype.webp": "c5d1d84aa2f8208830245f08bf343cc2bac7e8567106c07a2f174932abd6082f",
++  "assets/images/incident-response-workflow-1080w.webp": "1f6f736ab18379a632c3cefb8e17d760b90944464cc31fa4cbc7dc5d2d331f01",
++  "assets/images/incident-response-workflow-360w.webp": "b205fdf5a103c6f8a7a8c60c957a19c995b210bcdf35304582014195d0bf63ef",
++  "assets/images/incident-response-workflow-720w.webp": "789fbae293edfddeac584dd070cc9c6404350c4c8556138f5c1d47e6fb77552b",
++  "assets/images/incident-response-workflow.webp": "86575279fd35866de786be717b87612f6463212272132c42aec469a688dfe7a6",
++  "assets/images/iot-development-test-1080w.webp": "85c8d792e47f678857bee7435ce737ac3213bc006fbfa6c6476b1e0dcd03ed9b",
++  "assets/images/iot-development-test-360w.webp": "8c1213ae11c9287e2d3e35656e5c303ceb69d71dc9d02b1b970bb9319b3dd315",
++  "assets/images/iot-development-test-720w.webp": "fb16b08a00f62fc036336922e264a024a1cd69eb7aad265e65acb57c2d9e0cb5",
++  "assets/images/iot-development-test.webp": "5cf5ba2526cb27e51961bf253d568d707912933c596e57a8f724ce40d1149b17",
++  "assets/images/iot-event-dashboard-1080w.webp": "56c263796a20d14c4c97a10e6c01312c344f4ec249d057b973d982be5e29835f",
++  "assets/images/iot-event-dashboard-360w.webp": "7173cbd43aec3ff31eb1859e41773f8f094cf8708dc8b6623d644c337f66744d",
++  "assets/images/iot-event-dashboard-720w.webp": "33de063fc3aedb5c895b6b63c3e6b0643bc8097d84038b0f3e7d2640f7ec8388",
++  "assets/images/iot-event-dashboard.webp": "1ab0e8b5ccef140209b097ed350c0dd7126c5a878d362e48c7d1cb7c00c73beb",
++  "assets/images/iot-hardware-test-1080w.webp": "db5efa1fa5d906274592a4b8a47f4a9507c0c7395a243ab7ec5984939012add0",
++  "assets/images/iot-hardware-test-360w.webp": "b14d1eb066a4d6966716fd17a14c0ad911724e968edb6e24747b74fda6dc7e03",
++  "assets/images/iot-hardware-test-720w.webp": "a7dcae9450b12d5361e9181bc49c824c5d9b7dc00aa08ed9b5f1ed843322faa1",
++  "assets/images/iot-hardware-test.webp": "6d766e192d776bdf8dbe7d57cc1d2b7fddca9c3a28e21f87cd9e9eabe61d94a5",
++  "assets/images/iot-lab-prototype-1080w.webp": "31b464d53735f95b5b9f8b331e08d44312fd16784c38e81e64621600a3acea7a",
++  "assets/images/iot-lab-prototype-360w.webp": "e724a23195f982d7f92122384412fdb149b9ca42fe235fd454792ea14413d127",
++  "assets/images/iot-lab-prototype-720w.webp": "f512c9185d96d09f15fa9a63f875f27ef6a1ca8d3ecda82ecca5afa539e44964",
++  "assets/images/iot-lab-prototype.webp": "8724cf328d15774b77bfccaddf7565b31a452189fa99612393cbe4941d5bb3f2",
++  "assets/images/iot-security-honeypot-console-1080w.webp": "e7dde6c5144da99f84ca6a488670a323c188d67f1187bc66f1fc3e0894897e4c",
++  "assets/images/iot-security-honeypot-console-360w.webp": "59b4b344b6abd8c5f179455d4e3fbec6c20725489c9f091b45e132a30611c0f7",
++  "assets/images/iot-security-honeypot-console-720w.webp": "ecbadc3983ae49989338aee745c338cadf00c616c723ac1c3ea37e056d91c1a4",
++  "assets/images/iot-security-honeypot-console.webp": "515812351cfc5696ccb3529ecd769a796408d28ab7ed286087d1f7e67000fab5",
++  "assets/images/ipsec-site-to-site-vpn-360w.webp": "38008681f355785cfe730208d2ea57ad8be66ce85ebfbdb8cde145e59d880471",
++  "assets/images/ipsec-site-to-site-vpn-720w.webp": "03b2052321319377f697e9a834bcaa9e78a49fa81433abcb5e32529144f38e08",
++  "assets/images/ipsec-site-to-site-vpn.webp": "1bce754089d005b66e26f5b011a357340a7646e47ac8ed850fba8343f8591b8d",
++  "assets/images/kerberos-traffic-investigation-1080w.webp": "8aabac926404e9f83b3bb8385faae9374c604f8c539beff004083225b8b24056",
++  "assets/images/kerberos-traffic-investigation-360w.webp": "26fe290bea590cfb85398184cbd8c984a9f94c52abe97794be08fcfdbb07a8d7",
++  "assets/images/kerberos-traffic-investigation-720w.webp": "9a2486505d5b7a7e67be1008a8e94cfa3f304ce26a9e8a3c526ea666f295ea0b",
++  "assets/images/kerberos-traffic-investigation.webp": "74be9b516f1a1860c01575d5496dc06b5b6cae0f92d381de94baeb43ca762c78",
++  "assets/images/mobile-app-behavior-analysis-1080w.webp": "ff3d313ad4b98cf3e8981ea6cecb196f9b8d4f4351fb26ba8b4802ea7866f838",
++  "assets/images/mobile-app-behavior-analysis-360w.webp": "282838e6ab4b8935709a72b24e58f386ca3d4e4b51bebdf231b13826c4db4c19",
++  "assets/images/mobile-app-behavior-analysis-720w.webp": "cda123c5384d37ee5488a616b0c57971636451bc499b9f93fa6c5194a1c545eb",
++  "assets/images/mobile-app-behavior-analysis.webp": "89c3cccdb2d9bf71c7800a4ed9f1332a61e9094eede42aabfa68d75330274eb3",
++  "assets/images/mobile-forensics-case-overview-1080w.webp": "ac2b79e2a84a58fd6cd90d63edb1b12afeeee1138cf2e739f3124fff7a9efb45",
++  "assets/images/mobile-forensics-case-overview-360w.webp": "469a742e9116eb7591946c7c83c551448a0424daf84a0696d58c9e8e7b50032b",
++  "assets/images/mobile-forensics-case-overview-720w.webp": "ae419af18857e00d5375318ccdffe5862c11865ff2dc2afbfaf03bc66543a373",
++  "assets/images/mobile-forensics-case-overview.webp": "4752ac5d38c32299e5b4c12a580b77c1d98df0f8338d1d5a6d9f7982998eec0d",
++  "assets/images/mobile-forensics-statistics-1080w.webp": "9a02bae1b0ba542c61e52f3c40ddb036d540d972720271b5500b910fbcaffee6",
++  "assets/images/mobile-forensics-statistics-360w.webp": "40be7a85851efe84d109a06b71aed33186e578f28e79b81855c50ff68339822f",
++  "assets/images/mobile-forensics-statistics-720w.webp": "c91a3cae47d5d081a75fda1532d933861ce741d494bac98b24b0bb488cbb43ce",
++  "assets/images/mobile-forensics-statistics.webp": "ea9d073607a31dac9ff115e620f5be4ee994460facbcc69137662f581ce7cfe6",
++  "assets/images/name-resolution-packet-analysis-1080w.webp": "c9f6a544688eeaf1e3eb63f263525b0b6806910c18ce5c2fe5570f8f4d6cade8",
++  "assets/images/name-resolution-packet-analysis-360w.webp": "d1c8ef9bea39713506e637a9e3650ccc52174a410f730af982b82f61965a0906",
++  "assets/images/name-resolution-packet-analysis-720w.webp": "12a85efd7561d644bcf11beee5fe619b4563e7ca63c04da828a6e02bee78aabe",
++  "assets/images/name-resolution-packet-analysis.webp": "871daefad775ca48dcd7d87a7e2c489cf7b6e5b625d689605d957a4cbe52805e",
++  "assets/images/network-addressing-tables-360w.webp": "0155a407cb4b723dedb3f3ff72f7179f3f1a540969f1ef72ff06bb25abe3eb4e",
++  "assets/images/network-addressing-tables-720w.webp": "6523559540162581afa5c726f4d13cd6652700441ac79d5c52e3abd5225071c1",
++  "assets/images/network-addressing-tables.webp": "a42a0200256fc19c01fb2ae9df66e324539b25abe2fc4c6651d6893eae941e1d",
++  "assets/images/network-conversation-analysis-1080w.webp": "6a1caa778058657f5896bfb579097f5ad52909175f886562e22113bfaac9e28b",
++  "assets/images/network-conversation-analysis-360w.webp": "5a39de91051f714a22449f19891ed947d55030a78555b4c783a249db659ea30b",
++  "assets/images/network-conversation-analysis-720w.webp": "581ef8c35ac1daf24b14f4d3eac444359a9d20d74202df376770d16061dc2972",
++  "assets/images/network-conversation-analysis.webp": "94651698fe281df43e4e3fc5ad9579e68f6a1a080fe26e636726dcf7fcfa4914",
++  "assets/images/network-core-routing-360w.webp": "e954b00c59df5f370058ddbde2bbb323708dd4743e4163e6d264c507f8d8ae79",
++  "assets/images/network-core-routing-720w.webp": "c7601b67fdba24b03e61ce994a4d7e40830c2e0d8b2747151b2138d472972dac",
++  "assets/images/network-core-routing.webp": "d9840c3e9af61fc01dbc5964e31564e9603fbaba113366db8b9e365a8ee4ecde",
++  "assets/images/network-design-overview-360w.webp": "b86598432bcf6c2025526edd33de2dec92487282de370de9ba87ff4ccbb55a63",
++  "assets/images/network-design-overview-720w.webp": "3138855a215e9d5a885ea5f5ef326cfa94d99a8c47b09e1bd2ac2eafc6f6d82f",
++  "assets/images/network-design-overview.webp": "cebfd82dd0b93bafba2d4b93f3532849965e4cebd2776aa50fcbc4bd9331dc08",
++  "assets/images/network-high-availability-360w.webp": "36db2e677fda968d7e9fb3be619cf14d2fd2a6bfd05af343a8692ab51b230fd8",
++  "assets/images/network-high-availability-720w.webp": "ad025a46031f0e9860227a25dd38709bfdd4132f0c630419f6d30d8b31d33d56",
++  "assets/images/network-high-availability.webp": "15b8ee69045db6e8fa3a108ef3b7a3263e40437bcd5362a6d4f4bd3e6ea2cee8",
++  "assets/images/network-redundancy-topology-360w.webp": "827dc9dc4afda00f8383119b9305cf20d32822bc1561a72d8de9ccbf759339de",
++  "assets/images/network-redundancy-topology-720w.webp": "c21bcc31b74e5258e938bfb6c27acc3b101bd7b580d1e6cb1df7e40a5b05e7bf",
++  "assets/images/network-redundancy-topology.webp": "f992bc9929ad5c96aa610f55957313e68f74467e8af483a80ed361ca03ba7755",
++  "assets/images/network-requirements-brief-360w.webp": "f66371e843eadcedc04fbbf3553940deb9b3a22acbe2c97bfe0e5ae4b65e916c",
++  "assets/images/network-requirements-brief.webp": "64ccddcd6757c157c6feae856748af80f1e82ea7dc3950f12890b178c5658d1e",
++  "assets/images/network-routing-lab-360w.webp": "439d67dffc37d9484670c10b60a4ef2c9d16e71b7c25586d44fb54307c0249d5",
++  "assets/images/network-routing-lab-720w.webp": "346ae25851e5646a8bb442d6c062bf3dcb36831a6706732e524b3c0be982b297",
++  "assets/images/network-routing-lab.webp": "0fd4d4b02ab8ea3d4bcb4e0734da4d409b1f6168c854eb0250826fdb4c620d42",
++  "assets/images/network-security-layout-360w.webp": "f0a2370128edfcd3e75e44f04252a25f27ed102b1235c490630c35fe9d48b347",
++  "assets/images/network-security-layout-720w.webp": "470e535134ebb4122aa9e05f01f730fbf00895c93aeeebe49d7ae44f44b34c7c",
++  "assets/images/network-security-layout.webp": "b12850e3b5de00be7ad59c8a09c68fd3db28b8ad6620adf1c6c1e8bef635745b",
++  "assets/images/network-topology-lab-360w.webp": "75e75b4d4eaa80ea9b9ff284a0339ae3b78b2a9a768f7006e7d481cc8f809efb",
++  "assets/images/network-topology-lab-720w.webp": "b72230d212eed1590c27614de2136d733cb71c24b7b90cbdd3a261b709e9ddd6",
++  "assets/images/network-topology-lab.webp": "9a396756824ed5813df1a6b9607316c57a84470a68bbe6e699f895f8be522f26",
++  "assets/images/pcap-analysis-workbench-1080w.webp": "c0e84910772c36eec93ea9f74d4318dd34eb564a7b9746a16b6c23f913ef57d0",
++  "assets/images/pcap-analysis-workbench-360w.webp": "685cc41ae3e76ff5bb6107b12260cd304de3ec1073a5692fe38507a7c2f65dfe",
++  "assets/images/pcap-analysis-workbench-720w.webp": "a725fdd3f3227873ebfd933e35b9eba50de67320722f8d9a5523e5a4e9eaba3d",
++  "assets/images/pcap-analysis-workbench.webp": "d5a8613ab8baab42336e432ab4cfb8e356fef6b21a44b68e9e049abfb162a27f",
++  "assets/images/reverse-engineering-disassembly-360w.webp": "cd737f7362ffb0d3e5f61cb80011077d24cea3784ff2764e9c2a554db97bb871",
++  "assets/images/reverse-engineering-disassembly-720w.webp": "ae5a57f41d288b111dfa5557d98e546b65909066dce5b6aa57e3b598499157f8",
++  "assets/images/reverse-engineering-disassembly.webp": "0b1ecc4faaf8255d234f14ff6eaae335da35cd70f051616df2362f932653d2f7",
++  "assets/images/reverse-engineering-file-inspection-360w.webp": "dfe571d4794c19a0d06bc83ec46cd1e4100f61407ebdbeb32512bcd062f3ab92",
++  "assets/images/reverse-engineering-file-inspection-720w.webp": "025bdd9832e477a9cf10c2cd7c3369a6ed4603160acd45dc1bcc7ddc415376be",
++  "assets/images/reverse-engineering-file-inspection.webp": "9a7dfa4a784163f00639616bea1beea9b4915d3342e1f800a00f331e1102d48c",
++  "assets/images/security-lab-file-workflow-360w.webp": "0e5efae1cd0485687220121cad9ed774913868fe53030b1c931b06558bef66fc",
++  "assets/images/security-lab-file-workflow-720w.webp": "389964f0d64385626744447d050bbc0fd84c6b25de4c97b50395b863b6a2d68e",
++  "assets/images/security-lab-file-workflow.webp": "46882b99d4ec4b8c74bdf0e6c05a2a95fa8fcac7462ebf22db74c090c4a00da8",
++  "assets/images/security-orchestration-workflow-1080w.webp": "0202177bee13ba90da546f2478bd956c888176b8f8fe74769c6f2c27137650ff",
++  "assets/images/security-orchestration-workflow-360w.webp": "d307fb9d966d5b7610501f9db2bf5ee496c497ecddaa38a34c0bf4e54872a7c3",
++  "assets/images/security-orchestration-workflow-720w.webp": "b7367bbb2c8695cba6abc34628cc5626edf41bdfa7c2ebfeecac1e465d32fa8d",
++  "assets/images/security-orchestration-workflow.webp": "0a3b425bed6e4ae991a98389762f0d4b0f0254ed2a6386397bdfbb36640091cf",
++  "assets/images/segmented-network-zones-360w.webp": "9e9f323c8869b765c4603e46d76e6ff295a47228c362c04ca78435ef71bbd341",
++  "assets/images/segmented-network-zones-720w.webp": "5a74b07cf135ffed844d6da23e78af93c4e7dbf79e3c914d320de354b33653ad",
++  "assets/images/segmented-network-zones.webp": "8940b40ca832446c9e8ee95ba0772c28a064f96339becb8b56af99b13a538f00",
++  "assets/images/server-room-design-360w.webp": "ea627e1a57821124ac8e46043415fd426656e181dd1a9730bc11e32be63c5246",
++  "assets/images/server-room-design-720w.webp": "b80295fc06652aaa18384134958773ca5d6cb73f6c0d24f75c6334e727d26c6d",
++  "assets/images/server-room-design.webp": "519eb5d8908423b6d7c3944a32c8913be0b0ac096c96dce15faec1306ff403a7",
++  "assets/images/sigma-log-analysis-1080w.webp": "248747ace0706bd1513c85dcae91a7e4e294e47633d261872ebaafe35d265e3c",
++  "assets/images/sigma-log-analysis-360w.webp": "17124e720ab5b81b03af27fbeb1ecf8444ca416de780288e15c3da5f26d7bd32",
++  "assets/images/sigma-log-analysis-720w.webp": "1b4b811bae96df6f25bfa64296996a345e39153496a56c7124d0bff2119ad01e",
++  "assets/images/sigma-log-analysis.webp": "49ea3d391f1aeda1228486b56d5cf670bd8ce05b0ab30c6e069610d3051c5e6a",
++  "assets/images/soar-automation-flow-1080w.webp": "d8eeb7dcead1fdc18199885ebd69149f89114312323a8aff800b23fe0550d775",
++  "assets/images/soar-automation-flow-360w.webp": "5a753c55881b3a962a68d00f3e1977b3c36ab54af36b2c157112808913aa9a0f",
++  "assets/images/soar-automation-flow-720w.webp": "bc0c7793cffa81ab521e5765e4d8ca68849e1e633601678e87e87e536c986f71",
++  "assets/images/soar-automation-flow.webp": "eed4e359505dcf39cc27d18409316f9b609b9b0aaf87b8b1ed0922218ac86a70",
++  "assets/images/soc-soar-workflow-wazuh-1080w.webp": "1baa407ee57332787fe47108f3ed9183400ac9555670ea9b092a2372cc7d2519",
++  "assets/images/soc-soar-workflow-wazuh-360w.webp": "9794dcfa87a222e21276581e19246b5f162fd139d02c5cecf14dff9380a95029",
++  "assets/images/soc-soar-workflow-wazuh-720w.webp": "a46bc4f7ecf75cd740b968a399a215cf80bd7ab0ada9a60a47b17f038d657a16",
++  "assets/images/soc-soar-workflow-wazuh.webp": "2eacef6d836fa0929658cc8918c087c295b295110d92f793e6efd74d94efd1e4",
++  "assets/images/teacher-student-tracking-register-1080w.webp": "fc5fbc7e9dea80269dd6d2bc6c351b0560e2bb278fef27d03a04fe542f8bdd11",
++  "assets/images/teacher-student-tracking-register-360w.webp": "ccd99d45e7d436ce47c9140bcde23c3bfc077a2b746749153bacf013a6ca2712",
++  "assets/images/teacher-student-tracking-register-720w.webp": "ba8283643d6b25904443caf5b94fb3993a6e397ef57e4392d367b4217dac8d34",
++  "assets/images/teacher-student-tracking-register.webp": "66b7dc0b63e386f7191af6fafe6ad38f119829b44697ad69d1745047448b5657",
++  "assets/images/threat-response-automation-1080w.webp": "8cac733082e10d69ad477e0b67cb230f3f9a07f99b731db4d012f277dc49c81b",
++  "assets/images/threat-response-automation-360w.webp": "e51e2747afe6ab2951ca3bc798eb45b36c126598a9a2600982d0649805d9d8e0",
++  "assets/images/threat-response-automation-720w.webp": "f0cd456d0ff68f1c6ad9dc65afa825d2b40a1782d2ae54a20f2cf0599d80bfab",
++  "assets/images/threat-response-automation.webp": "1eb75c17f999638a396f8fce3d49dba1cc54793a342d4be8c45f0119e14251ae",
++  "assets/images/vulnerability-lab-results-360w.webp": "53c49998dff16f638843ff69b21eb1cd6a24ca0df01669aa33a5ca6ed2c1883c",
++  "assets/images/vulnerability-lab-results-720w.webp": "8306033326872b726e286d6ce668f0f99013035f9655d391dbbba98dd8809877",
++  "assets/images/vulnerability-lab-results.webp": "ebe7ad9dd84bdd9879827a19b37dfaa09fcbb95b6318cb3bd7f912a25701f503",
++  "assets/images/windows-event-log-dashboard-1080w.webp": "e355e8492a45507c666570d0c9c07eb0954f16adc54072b7836a88b8923d8bbd",
++  "assets/images/windows-event-log-dashboard-360w.webp": "8755bd7f1506acb89048e07e19632c7c9ded216f0141d204dae5631af421b482",
++  "assets/images/windows-event-log-dashboard-720w.webp": "8f8f239291f9938407e727a12179f2b2054ebc4ddb83f4dee73d00956ec13c2d",
++  "assets/images/windows-event-log-dashboard.webp": "24faae4a479b1df9ab3bb419c1b5609b38e58d59b6a3fd22655f1a3464b453b8",
++  "assets/images/wireshark-traffic-review-1080w.webp": "44f8add71578b31961c0d6a525e954e89fa2c54bcdee8ca829e4244669330403",
++  "assets/images/wireshark-traffic-review-360w.webp": "efef3e65ab7b76a2501c9df6ee1b10afafd0d0a00d8302242e59265e668030ae",
++  "assets/images/wireshark-traffic-review-720w.webp": "b6e409497a4af38f14ac90a0ecac42e93baaff15e7bff5fbf3c9819d1a033091",
++  "assets/images/wireshark-traffic-review.webp": "57d349af64566885bae23665914a28b465eed7383c8a3c4383f73c42df846b97",
++  "brand/favicon.webp": "d33ddb91305b6a33d59902f268fbf30908660c475977736f1b05825cd749a99a",
++  "brand/mdar-logo-dark.webp": "beb18037e838c227681b4ae5fdc3520c2468cf56e765fc13bd86a368dc0db1a7",
++  "brand/mdar-logo-light.webp": "2101ee1e2dbb208e6eb55bb5312ab235979da1cc54dd06fa03fdee6431b08cb5",
++  "googleda5388543b2d16d1.html": "3ce99ab9c24c525ec8dfb7a4f758a882cc9b956e3798043fb3411e5c6b9e3105",
++  "licenses/NotoSansArabic-OFL.txt": "91053c23e8a0fe5fc9b5fdbe5ff74ceffd66f6f996c123f1a6ca4c23487c1fff"
++}
+diff --git a/src/content/articles/.gitkeep b/src/content/articles/.gitkeep
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/content/projects/.gitkeep b/src/content/projects/.gitkeep
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/content/testimonials/.gitkeep b/src/content/testimonials/.gitkeep
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/pages/content-media/[...path].ts b/src/pages/content-media/[...path].ts
+new file mode 100644
+index 0000000..8acf1a8
+--- /dev/null
++++ b/src/pages/content-media/[...path].ts
+@@ -0,0 +1,11 @@
++import type {APIRoute} from 'astro';
++import {readFile} from 'node:fs/promises';
++import {content} from '../../utils/content';
++export async function getStaticPaths(){
++ const registry=await content();
++ return [...registry.images.values()].filter(im=>im.src.startsWith('/content-media/published/')).map(im=>({params:{path:im.src.slice('/content-media/'.length)},props:{im}}));
++}
++export const GET:APIRoute=async ({props})=>{
++ const {im}=props;const mime=im.format==='jpeg'?'jpeg':im.format;
++ return new Response(new Uint8Array(await readFile(im.file)),{headers:{'Content-Type':`image/${mime}`}});
++};
+diff --git a/src/utils/content-types.ts b/src/utils/content-types.ts
+new file mode 100644
+index 0000000..e79e50b
+--- /dev/null
++++ b/src/utils/content-types.ts
+@@ -0,0 +1,7 @@
++/** Reserved domains only: no collections, routes or public records are created here. */
++export type FutureContentKind =
++ | 'services' | 'universities' | 'colleges' | 'programs' | 'subjects'
++ | 'countries' | 'authors' | 'teacher-resources' | 'school-resources'
++ | 'tools' | 'templates' | 'glossary' | 'categories' | 'trust-pages'
++ | 'educational-resources';
++export interface FutureContentReference { kind: FutureContentKind; id: string }
+diff --git a/src/utils/content.ts b/src/utils/content.ts
+new file mode 100644
+index 0000000..7b1f31f
+--- /dev/null
++++ b/src/utils/content.ts
+@@ -0,0 +1,41 @@
++import {getCollection} from 'astro:content';
++import type {CollectionEntry} from 'astro:content';
++import {imageInfo,type ImageInfo} from './images';
++
++type Article=CollectionEntry<'articles'>;
++type Project=CollectionEntry<'projects'>;
++type Testimonial=CollectionEntry<'testimonials'>;
++export const articleUrl=(slug:string)=>`/guides/${slug}/`;
++export const projectUrl=(slug:string)=>`/portfolio/${slug}/`;
++const placeholders=['أكمل الوصف قبل النشر','حدد التصنيف','اكتب المحتوى الحقيقي هنا قبل النشر','اكتب الرأي الحقيقي هنا','حدد الخدمة'];
++function validatePublished(entry:Article|Project|Testimonial){
++ const serialized=JSON.stringify(entry.data)+(('body' in entry&&entry.body)||'');
++ if(placeholders.some(s=>serialized.includes(s)))throw new Error(`Placeholder in published content: ${entry.data.uid}`);
++ if('body' in entry){if(/!\[|<\s*(?:img|picture|source)\b/i.test(entry.body||''))throw new Error(`Images in published Markdown body are not allowed; use image fields: ${entry.data.uid}`);const plain=(entry.body||'').replace(/<!--(?:.|\n)*?-->/g,'').replace(/[\s#*`_~>\-\[\]()!]/g,'');if(!plain)throw new Error(`Empty published body: ${entry.data.uid}`)}
++}
++export async function content(){
++ const [pages,articles,projects,testimonials]=await Promise.all([getCollection('pages'),getCollection('articles'),getCollection('projects'),getCollection('testimonials')]);
++ const ids=new Set<string>();
++ for(const entry of [...articles,...projects,...testimonials]){if(ids.has(entry.data.uid))throw new Error(`Duplicate content uid: ${entry.data.uid}`);ids.add(entry.data.uid)}
++ const routes=new Set<string>();const titles=new Map<string,string>();
++ for(const page of pages){if(routes.has(page.data.url))throw new Error(`Duplicate legacy route: ${page.data.url}`);routes.add(page.data.url);titles.set(page.data.url,page.data.heading)}
++ for(const url of ['/404/','/robots.txt','/sitemap.xml','/sitemap-index.xml'])routes.add(url);
++ for(const entry of articles){const url=articleUrl(entry.data.slug);if(routes.has(url))throw new Error(`Duplicate content route: ${url}`);routes.add(url)}
++ for(const entry of projects){const url=projectUrl(entry.data.slug);if(routes.has(url))throw new Error(`Duplicate content route: ${url}`);routes.add(url)}
++ const a=articles.filter(e=>e.data.status==='published');const p=projects.filter(e=>e.data.status==='published');const t=testimonials.filter(e=>e.data.status==='published'&&e.data.consent);
++ for(const e of [...a,...p,...t])validatePublished(e);
++ for(const e of a)titles.set(articleUrl(e.data.slug),e.data.title);
++ for(const e of p)titles.set(projectUrl(e.data.slug),e.data.title);
++ const images=new Map<string,ImageInfo>();
++ async function addImage(im:{src:string;alt:string},owner:string){if(!images.has(im.src))images.set(im.src,await imageInfo(im,owner))}
++ for(const e of a)if(e.data.image)await addImage(e.data.image,e.data.uid);
++ for(const e of p)for(const im of e.data.images)await addImage(im,e.data.uid);
++ for(const e of t)if(e.data.image)await addImage(e.data.image,e.data.uid);
++ const check=(url:string,owner:string)=>{if(!titles.has(url))throw new Error(`Missing or unpublished related content ${url} in ${owner}`)};
++ for(const e of [...a,...p]){for(const s of e.data.relatedServices)check(`/services/${s}/`,e.data.uid);for(const s of e.data.relatedArticles)check(articleUrl(s),e.data.uid);for(const s of e.data.relatedProjects)check(projectUrl(s),e.data.uid)}
++ for(const e of t){for(const s of e.data.relatedServices)check(`/services/${s}/`,e.data.uid);if(e.data.relatedProject)check(projectUrl(e.data.relatedProject),e.data.uid)}
++ const latest=(x:Article,y:Article)=>(y.data.publishedAt||'').localeCompare(x.data.publishedAt||'')||x.data.title.localeCompare(y.data.title,'ar');
++ const serviceReviews=new Map<string,Testimonial[]>();for(const e of t)for(const s of e.data.relatedServices){const list=serviceReviews.get(s)||[];list.push(e);serviceReviews.set(s,list)}
++ return {pages,articles:a.sort(latest),projects:p.sort((x:Project,y:Project)=>Number(y.data.featured)-Number(x.data.featured)||x.data.title.localeCompare(y.data.title,'ar')),testimonials:t.sort((x:Testimonial,y:Testimonial)=>(y.data.date||'').localeCompare(x.data.date||'')),serviceReviews,titles,images};
++}
++export type ContentRegistry=Awaited<ReturnType<typeof content>>;
+diff --git a/src/utils/images.ts b/src/utils/images.ts
+new file mode 100644
+index 0000000..7f89b09
+--- /dev/null
++++ b/src/utils/images.ts
+@@ -0,0 +1,30 @@
++import {lstatSync,realpathSync,readFileSync} from 'node:fs';
++import path from 'node:path';
++import sharp from 'sharp';
++
++type ImageInfo={src:string;alt:string;width:number;height:number;file:string;format:string};
++const formats=new Set(['jpeg','png','webp','heif']);
++export async function imageInfo(image:{src:string;alt:string},owner:string):Promise<ImageInfo>{
++ const isNew=image.src.startsWith('/content-media/published/');
++ const isOld=image.src.startsWith('/assets/images/');
++ if(!isNew&&!isOld)throw new Error(`Image outside allowed directories: ${image.src} in ${owner}`);
++ const base=path.resolve(isNew?'content-media/published':'public/assets/images');
++ const relative=image.src.slice((isNew?'/content-media/published/':'/assets/images/').length);
++ if(!relative||relative.split('/').some(p=>!p||p==='.'||p==='..'||!/^[a-zA-Z0-9._-]+$/.test(p)))throw new Error(`Unsafe image path: ${image.src} in ${owner}`);
++ const file=path.join(base,relative);
++ try{
++  let current=path.resolve('.');
++  for(const part of path.relative(current,base).split(path.sep)){current=path.join(current,part);if(lstatSync(current).isSymbolicLink())throw new Error('symlink')}
++  current=base;
++  for(const part of relative.split('/')){current=path.join(current,part);if(lstatSync(current).isSymbolicLink())throw new Error('symlink')}
++  const actual=realpathSync(file),root=realpathSync(base);
++  if(!actual.startsWith(root+path.sep)||!lstatSync(file).isFile())throw new Error('unsafe file');
++  const data=readFileSync(file);const decoder=sharp(data,{failOn:'error'});const meta=await decoder.metadata();
++  if(!meta.format||!formats.has(meta.format)||!meta.width||!meta.height)throw new Error('unsupported image format');
++  const ext=path.extname(file).toLowerCase();const extensions:Record<string,string[]>={jpeg:['.jpg','.jpeg'],png:['.png'],webp:['.webp'],heif:['.avif']};if(!extensions[meta.format].includes(ext)||(meta.format==='heif'&&meta.compression!=='av1'))throw new Error('image extension does not match format');
++  if(isNew&&(meta.exif||meta.iptc||meta.xmp||meta.orientation))throw new Error('approved image contains metadata; use content:media:approve');
++  await decoder.stats();
++  const rotated=(meta.orientation||0)>=5&&(meta.orientation||0)<=8;return {...image,file,width:rotated?meta.height:meta.width,height:rotated?meta.width:meta.height,format:meta.format==='heif'?'avif':meta.format};
++ }catch(e){throw new Error(`Invalid image ${image.src} in ${owner}: ${e instanceof Error?e.message:String(e)}`)}
++}
++export type {ImageInfo};
+diff --git a/tests/content.mjs b/tests/content.mjs
+new file mode 100644
+index 0000000..ad323ab
+--- /dev/null
++++ b/tests/content.mjs
+@@ -0,0 +1,75 @@
++import fs from 'node:fs';
++import path from 'node:path';
++import {spawnSync,spawn} from 'node:child_process';
++import http from 'node:http';
++import {createHash,randomUUID} from 'node:crypto';
++import assert from 'node:assert/strict';
++import {load} from 'cheerio';
++import sharp from 'sharp';
++
++// Every test owns only its unique files; never recursively delete a directory or overwrite existing content.
++const token=`fixture-${randomUUID()}`;const owned=new Map(),dirs=[];
++function mkdir(p){fs.mkdirSync(p);dirs.push(p)}
++function write(p,data){const buffer=Buffer.from(data);fs.writeFileSync(p,buffer,{flag:'wx'});owned.set(p,createHash('sha256').update(buffer).digest('hex'))}
++function replace(p,data){assert.ok(owned.has(p));assert.equal(createHash('sha256').update(fs.readFileSync(p)).digest('hex'),owned.get(p),'fixture was externally modified');const buffer=Buffer.from(data);fs.writeFileSync(p,buffer);owned.set(p,createHash('sha256').update(buffer).digest('hex'))}
++function remove(p){if(!owned.has(p))return;assert.equal(createHash('sha256').update(fs.readFileSync(p)).digest('hex'),owned.get(p),'refusing to remove modified fixture');fs.unlinkSync(p);owned.delete(p)}
++const build=()=>spawnSync(process.execPath,[path.resolve('node_modules/astro/bin/astro.mjs'),'build'],{encoding:'utf8',maxBuffer:40_000_000});
++function succeeds(){const r=build();assert.equal(r.status,0,r.stdout+r.stderr);return r}
++function rejects(pattern){const r=build();assert.notEqual(r.status,0,'build unexpectedly succeeded');assert.match(r.stdout+r.stderr,pattern)}
++const html=p=>load(fs.readFileSync(`dist/${p}/index.html`,'utf8'));
++const front=(uid,extra='',body='محتوى حقيقي للاختبار المؤقت.')=>`---\nuid: ${uid}\nslug: ${uid}\ntitle: عنوان ${uid}\ndescription: وصف ${uid}\ncategory: اختبار\nstatus: published\n${extra}---\n\n${body}\n`;
++try{
++ for(const type of ['articles','projects','testimonials'])mkdir(`src/content/${type}/${token}`);
++ if(!fs.existsSync('content-media/private'))mkdir('content-media/private');mkdir(`content-media/private/${token}`);mkdir(`content-media/published/${token}`);
++ const a=`${token}-article`,p=`${token}-project`,d=`${token}-draft`,ni=`${token}-noindex`,canonical=`${token}-canonical`;
++ const image=`/content-media/published/${token}/approved.png`,draftImage=`/content-media/private/${token}/draft.png`;
++ const raster=await sharp({create:{width:31,height:17,channels:3,background:'#dca'}}).png().toBuffer();
++ write(`content-media/published/${token}/approved.png`,raster);write(`content-media/private/${token}/draft.png`,raster);write(`content-media/published/${token}/bad.png`,'not a picture');
++ const af=`src/content/articles/${token}/article.md`,pf=`src/content/projects/${token}/project.md`,tf=`src/content/testimonials/${token}/review.json`;
++ const article=front(a,`relatedProjects: [${p}]\nrelatedServices: [network-engineering]\nimage:\n  src: ${image}\n  alt: صورة مؤقتة\n`);
++ const project=front(p,`filterCategory: network\nimages:\n  - src: ${image}\n    alt: صورة مشروع مؤقتة\nrelatedArticles: [${a}]\n`);
++ const review=JSON.stringify({uid:`${token}-review`,client:'عميل مؤقت',quote:'رأي حقيقي للاختبار فقط',serviceType:'شبكات',relatedServices:['network-engineering'],relatedProject:p,consent:true,status:'published',showOnHome:true});
++ write(af,article);write(pf,project);write(tf,review);
++ write(`src/content/articles/${token}/draft.md`,front(d,`image:\n  src: ${draftImage}\n  alt: صورة مسودة\n`).replace('status: published','status: draft'));
++ write(`src/content/articles/${token}/noindex.md`,front(ni,'seo:\n  noindex: true\n'));
++ write(`src/content/articles/${token}/canonical.md`,front(canonical,'seo:\n  canonical: https://example.org/canonical/\n'));
++ let r=succeeds();
++ assert.ok(fs.existsSync('dist'+image));assert.equal(fs.existsSync('dist'+draftImage),false);assert.equal(fs.existsSync(`dist/guides/${d}/index.html`),false);
++ const $a=html(`guides/${a}`),$p=html(`portfolio/${p}`);
++ assert.equal($a('img[alt="صورة مؤقتة"]').attr('width'),'31');assert.equal($a('img[alt="صورة مؤقتة"]').attr('height'),'17');
++ assert.equal($a(`a[href="/portfolio/${p}/"]`).text(),`عنوان ${p}`);assert.match($a('a[href="/services/network-engineering/"]').last().text(),/الشبكات/);
++ assert.equal($p(`a[href="/guides/${a}/"]`).text(),`عنوان ${a}`);
++ assert.equal(html(`guides/${canonical}`)('link[rel=canonical]').attr('href'),'https://example.org/canonical/');
++ assert.ok(html('guides')(`a[href="/guides/${a}/"]`).length);assert.ok(html('portfolio')(`a[href="/portfolio/${p}/"]`).length);
++ for(const url of ['portfolio/customer-feedback','services/network-engineering',''])assert.match(html(url)('body').text(),/رأي حقيقي للاختبار فقط/);
++ r=spawnSync(process.execPath,['tests/site.mjs'],{encoding:'utf8'});assert.equal(r.status,0,r.stdout+r.stderr);
++ if(process.env.RUN_BROWSER==='1'){
++  const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml'};
++  const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');const root=path.resolve('dist'),file=path.resolve(root,'.'+decodeURIComponent(u.pathname),u.pathname.endsWith('/')?'index.html':'');if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return}try{const bytes=fs.readFileSync(file);res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'}).end(bytes)}catch{res.writeHead(404).end()}});
++  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
++  try{const port=server.address().port;const child=spawn(process.execPath,['tests/browser.mjs'],{stdio:'inherit',env:{...process.env,BROWSER_BASE_URL:`http://127.0.0.1:${port}`,BROWSER_ARTICLE_PATH:`/guides/${a}/`,BROWSER_PROJECT_PATH:`/portfolio/${p}/`,BROWSER_REVIEW_TEXT:'رأي حقيقي للاختبار فقط',BROWSER_REQUIRE_FIXTURES:'1'}});const status=await new Promise((resolve,reject)=>{child.on('error',reject);child.on('exit',resolve)});assert.equal(status,0,'browser test failed')}finally{await new Promise(resolve=>server.close(resolve))}
++ }
++ const sm=fs.readdirSync('dist').filter(n=>/^sitemap-\d+\.xml$/.test(n)).map(n=>fs.readFileSync(`dist/${n}`,'utf8')).join('');assert.ok(sm.includes(`/guides/${a}/`));assert.ok(!sm.includes(`/guides/${canonical}/`)&&!sm.includes(`/guides/${ni}/`));
++ const collision=`src/content/articles/${token}/collision.md`;write(collision,article.replace(`uid: ${a}`,`uid: ${token}-collision`));rejects(/Duplicate content route/);remove(collision);
++ const uid=`src/content/projects/${token}/uid.md`;write(uid,project.replace(`slug: ${p}`,`slug: ${token}-other`).replace(`uid: ${p}`,`uid: ${a}`));rejects(/Duplicate content uid/);remove(uid);
++ replace(af,article.replace(`slug: ${a}`,'slug: pcap-analysis-basics'));rejects(/Duplicate content route/);replace(af,article);
++ replace(af,article.replace('status: published',"status: published\npublishedAt: '2024-02-30'"));rejects(/Invalid ISO date|Invalid date|Invalid input/);replace(af,article);
++ replace(af,article.replace('محتوى حقيقي للاختبار المؤقت.','اكتب المحتوى الحقيقي هنا قبل النشر.'));rejects(/Placeholder in published content/);replace(af,article);
++ replace(af,article.replace('محتوى حقيقي للاختبار المؤقت.','![x](https://example.org/image.jpg)'));rejects(/Images in published Markdown body/);replace(af,article);
++ replace(af,article.replace('محتوى حقيقي للاختبار المؤقت.','<!-- empty -->'));rejects(/Empty published body/);replace(af,article);
++ replace(pf,project.replace(`relatedArticles: [${a}]`,`relatedArticles: [${d}]`));rejects(/Missing or unpublished related content/);replace(pf,project);
++ replace(pf,project.replace(image,draftImage));rejects(/Image outside allowed directories/);replace(pf,project);
++ replace(pf,project.replace(image,`/content-media/published/${token}/bad.png`));rejects(/Invalid image/);replace(pf,project);
++ replace(pf,project.replace(image,'/content-media/published/../assets/images/network-high-availability.webp'));rejects(/Unsafe image path/);replace(pf,project);
++ const symlink=`content-media/published/${token}/link.png`;try{fs.symlinkSync(path.resolve(`content-media/published/${token}/approved.png`),symlink)}catch(e){throw new Error(`Symlink security test could not run: ${e.message}; enable Developer Mode or privileges on Windows`)}try{replace(pf,project.replace(image,`/content-media/published/${token}/link.png`));rejects(/Invalid image.*symlink/)}finally{if(fs.lstatSync(symlink).isSymbolicLink()&&fs.readlinkSync(symlink)===path.resolve(`content-media/published/${token}/approved.png`))fs.unlinkSync(symlink);else throw new Error('Refusing to remove modified symlink');replace(pf,project)}
++ replace(tf,JSON.stringify({...JSON.parse(review),consent:false}));rejects(/Published testimonials require consent/);replace(tf,review);
++ replace(tf,JSON.stringify({...JSON.parse(review),quote:'اكتب الرأي الحقيقي هنا'}));rejects(/Placeholder in published content/);replace(tf,review);
++ const extra=`public/assets/images/${token}.png`;write(extra,raster);try{rejects(/Unapproved public file/)}finally{remove(extra)}
++ console.log('Content tests passed: routes, listing, privacy, assets, dimensions, titles, consent, validation, relationships, canonical, sitemap, all-site tests.');
++}finally{
++ let failed=false;for(const f of [...owned.keys()].reverse()){try{remove(f)}catch(e){failed=true;console.error(e)}}
++ for(const dir of dirs.reverse()){try{fs.rmdirSync(dir)}catch(e){failed=true;console.error('Refusing to delete nonempty fixture directory',dir,e.message)}}
++ const r=build();if(r.status!==0){failed=true;console.error('Clean rebuild failed',r.stdout,r.stderr)}
++ if(!failed){const scan=dir=>fs.readdirSync(dir,{withFileTypes:true}).some(e=>{const f=path.join(dir,e.name);return e.name.includes(token)||(e.isDirectory()?scan(f):/\.(html|xml)$/.test(e.name)&&fs.readFileSync(f,'utf8').includes(token))});if(scan('dist')){failed=true;console.error('Fixture remains in clean dist:',token)}}
++ if(failed)process.exitCode=1;else console.log('Owned fixtures removed, clean build restored and scanned.');
++}
+diff --git a/tests/performance.mjs b/tests/performance.mjs
+new file mode 100644
+index 0000000..ba1253b
+--- /dev/null
++++ b/tests/performance.mjs
+@@ -0,0 +1,15 @@
++import fs from 'node:fs';
++import path from 'node:path';
++import {randomUUID,createHash} from 'node:crypto';
++import {spawnSync} from 'node:child_process';
++import {performance} from 'node:perf_hooks';
++const count=Number(process.env.PERF_COUNT||300);if(!Number.isInteger(count)||count<1||count>2000)throw new Error('PERF_COUNT must be 1..2000');
++const dir=`src/content/articles/perf-${randomUUID()}`;const files=new Map();fs.mkdirSync(dir);
++const build=()=>{const start=performance.now(),r=spawnSync(process.execPath,[path.resolve('node_modules/astro/bin/astro.mjs'),'build'],{encoding:'utf8',maxBuffer:100_000_000});if(r.status!==0)throw new Error(r.stdout+r.stderr);return Math.round(performance.now()-start)};
++try{
++ const baseline=build();
++ for(let i=0;i<count;i++){const id=`perf-${i}`;const text=`---\nuid: ${id}\nslug: ${id}\ntitle: عنوان أداء ${i}\ndescription: وصف أداء ${i}\ncategory: مؤقت\nstatus: published\n---\n\nمحتوى أداء مؤقت.\n`;const f=`${dir}/${id}.md`;fs.writeFileSync(f,text,{flag:'wx'});files.set(f,createHash('sha256').update(text).digest('hex'))}
++ const withFixtures=build();console.log(JSON.stringify({baselineMs:baseline,articleCount:count,withFixturesMs:withFixtures},null,2));
++}finally{
++ for(const [f,hash] of files){if(createHash('sha256').update(fs.readFileSync(f)).digest('hex')!==hash)throw new Error(`Refusing to delete modified fixture ${f}`);fs.unlinkSync(f)}fs.rmdirSync(dir);const final=build();console.log(`Clean rebuild: ${final} ms`);
++}
+diff --git a/tests/remote-build.mjs b/tests/remote-build.mjs
+new file mode 100644
+index 0000000..29b701f
+--- /dev/null
++++ b/tests/remote-build.mjs
+@@ -0,0 +1,60 @@
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import {spawnSync} from 'node:child_process';
++import {randomUUID,createHash} from 'node:crypto';
++import assert from 'node:assert/strict';
++import sharp from 'sharp';
++const token=`remote-${randomUUID()}`;const marker=`PRIVATE-SENTINEL-${token}`;const owned=new Map(),createdDirs=[];
++const temp=fs.mkdtempSync(path.join(os.tmpdir(),'mdar-remote-'));
++const digest=b=>createHash('sha256').update(b).digest('hex');
++function dir(p){if(!fs.existsSync(p)){fs.mkdirSync(p);createdDirs.push(p)}}
++function write(p,b){fs.writeFileSync(p,b,{flag:'wx'});owned.set(p,digest(fs.readFileSync(p)))}
++function own(p){owned.set(p,digest(fs.readFileSync(p)))}
++function command(script,args=[]){return spawnSync(process.execPath,[script,...args],{encoding:'utf8',maxBuffer:40_000_000})}
++function expectOk(r){assert.equal(r.status,0,`${r.stdout}\n${r.stderr}`)}
++function expectError(r,regex){assert.notEqual(r.status,0);assert.match(r.stdout+r.stderr,regex)}
++const front=(uid,extra='')=>`---\nuid: ${uid}\nslug: ${uid}\ntitle: عنوان ${uid}\ndescription: وصف ${uid}\ncategory: اختبار\nstatus: published\n${extra}---\n\nمحتوى مؤقت للاختبار.\n`;
++try{
++ for(const d of ['private-content','private-content/articles','private-content/projects','private-content/testimonials','content-media/private'])dir(d);
++ const a=`${token}-article`,p=`${token}-project`,t=`${token}-review`;
++ const source=`content-media/private/${token}.jpg`,approved=`content-media/published/${token}.jpg`,url=`/content-media/published/${token}.jpg`;
++ const original=await sharp({create:{width:31,height:17,channels:3,background:'red'}}).jpeg().withMetadata({orientation:6}).withExif({IFD0:{Artist:marker}}).toBuffer();
++ write(source,original);assert.ok((await sharp(original).metadata()).exif);
++ const margs=['--source',`${token}.jpg`,'--output',`${token}.jpg`];
++ expectError(command('scripts/media-approve.mjs',margs),/Explicit --confirm/);
++ expectError(command('scripts/media-approve.mjs',['--source','../outside.jpg','--confirm']),/Unsafe relative path/);
++ const invalid=`content-media/private/${token}-invalid.jpg`;write(invalid,'not an image');expectError(command('scripts/media-approve.mjs',['--source',`${token}-invalid.jpg`,'--confirm']),/unsupported image|Input buffer/i);
++ const link=`content-media/private/${token}-link.jpg`;try{fs.symlinkSync(path.resolve(source),link)}catch(e){throw new Error(`Symlink security test could not run: ${e.message}; enable Developer Mode or privileges on Windows`)}try{expectError(command('scripts/media-approve.mjs',['--source',`${token}-link.jpg`,'--confirm']),/Symlink not allowed/)}finally{if(fs.lstatSync(link).isSymbolicLink()&&fs.readlinkSync(link)===path.resolve(source))fs.unlinkSync(link);else throw new Error('Refusing to remove modified symlink')}
++ expectOk(command('scripts/media-approve.mjs',[...margs,'--confirm']));own(approved);
++ expectError(command('scripts/media-approve.mjs',[...margs,'--confirm']),/EEXIST/);
++ const meta=await sharp(fs.readFileSync(approved)).metadata();assert.equal(meta.exif,undefined);assert.equal(meta.orientation,undefined);assert.equal(meta.width,17);assert.equal(meta.height,31);
++ const aFile=`private-content/articles/${a}.md`,pFile=`private-content/projects/${p}.md`,tFile=`private-content/testimonials/${t}.json`;
++ write(aFile,front(a,`image:\n  src: ${url}\n  alt: صورة اختبار\n`));write(pFile,front(p,`images:\n  - src: ${url}\n    alt: صورة مشروع\n`));
++ write(tFile,JSON.stringify({uid:t,client:'عميل اختبار',quote:'رأي مؤقت معتمد للاختبار',serviceType:'اختبار',image:{src:url,alt:'صورة رأي'},status:'published',consent:true}));
++ const secret=`private-content/articles/${token}-secret.md`;write(secret,marker);
++ for(const [type,id,dirName] of [['article',a,'articles'],['project',p,'projects'],['testimonial',t,'testimonials']]){
++  expectError(command('scripts/content-approve.mjs',['--type',type,'--id',id]),/Explicit --confirm/);
++  const output=`src/content/${dirName}/${id}.${type==='testimonial'?'json':'md'}`;
++  const r=command('scripts/content-approve.mjs',['--type',type,'--id',id,'--confirm']);expectOk(r);own(output);
++  expectError(command('scripts/content-approve.mjs',['--type',type,'--id',id,'--confirm']),/EEXIST/);
++ }
++ const git=spawnSync('git',['ls-files','--cached','--others','--exclude-standard','-z'],{encoding:'utf8',maxBuffer:20_000_000});expectOk(git);
++ const files=[...new Set(git.stdout.split('\0').filter(Boolean))];assert.ok(files.includes(approved));assert.ok(!files.includes(source)&&!files.includes(secret));
++ for(const file of files){if(!fs.existsSync(file))continue;assert.ok(!fs.lstatSync(file).isSymbolicLink(),`symlink: ${file}`);const dst=path.join(temp,file);fs.mkdirSync(path.dirname(dst),{recursive:true});fs.copyFileSync(file,dst)}
++ assert.equal(fs.existsSync(path.join(temp,'private-content')),false);assert.equal(fs.existsSync(path.join(temp,'content-media/private')),false);
++ const npmCli=process.env.npm_execpath;if(!npmCli||!fs.existsSync(npmCli))throw new Error('Run via npm run test:remote so npm_execpath is available');
++ let r=spawnSync(process.execPath,[npmCli,'ci','--no-audit','--no-fund'],{cwd:temp,encoding:'utf8',maxBuffer:40_000_000});expectOk(r);
++ const cli=path.join(temp,'node_modules','astro','bin','astro.mjs');const build=()=>spawnSync(process.execPath,[cli,'build'],{cwd:temp,encoding:'utf8',maxBuffer:40_000_000});
++ r=build();expectOk(r);r=spawnSync(process.execPath,['tests/site.mjs'],{cwd:temp,encoding:'utf8',maxBuffer:20_000_000});expectOk(r);
++ const dist=path.join(temp,'dist');assert.ok(fs.existsSync(path.join(dist,url)));assert.ok(fs.existsSync(path.join(dist,'guides',a,'index.html')));assert.ok(fs.existsSync(path.join(dist,'portfolio',p,'index.html')));assert.match(fs.readFileSync(path.join(dist,'portfolio/customer-feedback/index.html'),'utf8'),/رأي مؤقت معتمد للاختبار/);
++ function scan(d){return fs.readdirSync(d,{withFileTypes:true}).some(e=>{const f=path.join(d,e.name);return e.name.includes('secret')||e.name.includes('PRIVATE-SENTINEL')||(e.isDirectory()?scan(f):/\.(html|xml|json|js)$/.test(e.name)&&fs.readFileSync(f,'utf8').includes(marker))})}assert.equal(scan(dist),false);assert.equal(fs.existsSync(path.join(dist,'content-media/private')),false);
++ const remoteImage=path.join(temp,approved),approvedBytes=fs.readFileSync(remoteImage);fs.writeFileSync(remoteImage,original);r=build();expectError(r,/approved image contains metadata/);fs.writeFileSync(remoteImage,approvedBytes);
++ fs.unlinkSync(path.join(temp,approved));r=build();expectError(r,/Invalid image.*remote-/);
++ console.log('Clean Git-eligible snapshot: npm ci, build, 3 content types, approved image, privacy, stripped metadata/orientation, and missing-asset rejection passed.');
++}finally{
++ fs.rmSync(temp,{recursive:true,force:true});let errors=[];
++ for(const [f,hash] of [...owned].reverse()){if(!fs.existsSync(f))continue;if(digest(fs.readFileSync(f))!==hash){errors.push(`Refusing to delete changed fixture ${f}`);continue}fs.unlinkSync(f)}
++ for(const d of createdDirs.reverse())try{fs.rmdirSync(d)}catch(e){errors.push(`Refusing to delete nonempty ${d}: ${e.message}`)}
++ if(errors.length){console.error(errors.join('\n'));process.exitCode=1}else console.log('Remote and local test fixtures removed.');
++}

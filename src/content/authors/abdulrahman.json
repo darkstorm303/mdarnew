@@ -1,0 +1,11 @@
+{
+  "uid": "author-abdulrahman",
+  "slug": "abdulrahman",
+  "nameAr": "عبدالرحمن",
+  "nameEn": "Abdulrahman",
+  "roleAr": "كاتب ومحرر المحتوى والتوثيق",
+  "roleEn": "Content & Documentation Editor",
+  "founder": false,
+  "writingTopics": ["كتابة المقالات والأدلة", "تنظيم المصادر والمراجع", "توثيق المشاريع", "المراجعة التحريرية", "تنظيم المحتوى المعرفي"],
+  "status": "draft"
+}
