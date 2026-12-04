@@ -3,6 +3,7 @@ import {render} from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Content from '../components/Content.astro';
 import NewContent from '../components/NewContent.astro';
+import AcademicContent from '../components/AcademicContent.astro';
 import ContentListings from '../components/ContentListings.astro';
 import {content,articleUrl,projectUrl} from '../utils/content';
 import {site} from '../config/site';
@@ -12,14 +13,27 @@ export async function getStaticPaths(){
  return [
   ...data.pages.filter(p=>p.data.url!=='/404.html').map(p=>({params:{path:p.data.url==='/'?undefined:p.data.url.slice(1,-1)},props:{page:{...p.data,schema:{kind:legacyPageKind(p.data.url.replace(/^\/|\/$/g,'')),founder:data.authorById.get(site.founderId)?.data}},kind:'legacy' as const,registry:data}})),
   ...data.articles.map(entry=>({params:{path:articleUrl(entry.data.slug).slice(1,-1)},props:{entry,kind:'article' as const,registry:data}})),
+  ...data.academicPrograms.map(entry=>({params:{path:`programs/${entry.data.slug}`},props:{entry,kind:'program' as const,registry:data}})),
+  ...data.academicSubjects.map(entry=>({params:{path:`subjects/${entry.data.slug}`},props:{entry,kind:'subject' as const,registry:data}})),
+  ...(['programs','subjects'] as const).filter(k=>(k==='programs'?data.academicPrograms:data.academicSubjects).length>0).map(k=>({params:{path:k},props:{kind:'academic-index' as const,indexType:k,registry:data}})),
   ...data.projects.map(entry=>({params:{path:projectUrl(entry.data.slug).slice(1,-1)},props:{entry,kind:'project' as const,registry:data}}))
  ];
 }
 const props=Astro.props;
 const isLegacy=props.kind==='legacy';
-const entry=isLegacy?undefined:props.entry;
-const url=entry?(props.kind==='article'?articleUrl(entry.data.slug):projectUrl(entry.data.slug)):props.page!.url;
-const page=entry?{url,title:entry.data.seo.title||entry.data.title,description:entry.data.seo.description||entry.data.description,heading:entry.data.title,html:'',faqs:'faqs' in entry.data?entry.data.faqs:[],breadcrumbs:[{name:'الرئيسية',url:'/'},{name:props.kind==='article'?'الأدلة':'الأعمال',url:props.kind==='article'?'/guides/':'/portfolio/'}],seo:entry.data.seo,schema:props.kind==='article'?{kind:'article' as const,founder:props.registry.authorById.get(site.founderId)?.data,relatedServices:entry.data.relatedServices.map((s:string)=>`/services/${s}/`),people:props.entry!.data.authorIds.map((id:string)=>props.registry.authorById.get(id)!.data),editors:props.entry!.data.editorIds.map((id:string)=>props.registry.authorById.get(id)!.data),reviewers:props.entry!.data.reviewerIds.map((id:string)=>props.registry.authorById.get(id)!.data),publishedAt:props.entry!.data.publishedAt,updatedAt:props.entry!.data.updatedAt,reviewedAt:props.entry!.data.reviewedAt,sources:props.entry!.data.sources,image:props.entry!.data.image}:{kind:'project' as const,founder:props.registry.authorById.get(site.founderId)?.data,relatedServices:entry.data.relatedServices.map((s:string)=>`/services/${s}/`)}}:props.page!;
+const isIndex=props.kind==='academic-index';
+const academic=props.kind==='program'||props.kind==='subject';
+const entry=isLegacy||isIndex?undefined:props.entry;
+const url=entry?(props.kind==='article'?articleUrl(entry.data.slug):props.kind==='project'?projectUrl(entry.data.slug):`/${props.kind==='program'?'programs':'subjects'}/${entry.data.slug}/`):isIndex?`/${props.indexType}/`:props.page!.url;
+const indexTitle=isIndex?(props.indexType==='programs'?'التخصصات الأكاديمية':'الموضوعات الأكاديمية'):'';
+const page=isIndex?{url,title:indexTitle+' | مدار الإنجاز',description:'أدلة تعليمية عامة للطلاب، لا تحل محل الخطط الرسمية.',heading:indexTitle,html:'',faqs:[],breadcrumbs:[{name:'الرئيسية',url:'/'}],schema:{kind:'collection' as const}}:entry?{url,title:entry.data.seo.title||entry.data.title,description:entry.data.seo.description||entry.data.description,heading:entry.data.title,html:'',faqs:'faqs' in entry.data?entry.data.faqs:[],breadcrumbs:[{name:'الرئيسية',url:'/'},{name:props.kind==='article'?'الأدلة':props.kind==='project'?'الأعمال':props.kind==='program'?'التخصصات':'الموضوعات الأكاديمية',url:props.kind==='article'?'/guides/':props.kind==='project'?'/portfolio/':props.kind==='program'?'/programs/':'/subjects/'}],seo:entry.data.seo,schema:academic?{kind:'webpage' as const}:props.kind==='article'?{kind:'article' as const,founder:props.registry.authorById.get(site.founderId)?.data,relatedServices:entry.data.relatedServices.map((s:string)=>`/services/${s}/`),people:props.entry!.data.authorIds.map((id:string)=>props.registry.authorById.get(id)!.data),editors:props.entry!.data.editorIds.map((id:string)=>props.registry.authorById.get(id)!.data),reviewers:props.entry!.data.reviewerIds.map((id:string)=>props.registry.authorById.get(id)!.data),publishedAt:props.entry!.data.publishedAt,updatedAt:props.entry!.data.updatedAt,reviewedAt:props.entry!.data.reviewedAt,sources:props.entry!.data.sources,image:props.entry!.data.image}:{kind:'project' as const,founder:props.registry.authorById.get(site.founderId)?.data,relatedServices:entry.data.relatedServices.map((s:string)=>`/services/${s}/`)}}:props.page!;
 const rendered=entry?await render(entry):undefined;
 ---
-<Layout page={page}>{isLegacy?<><Content html={page.html}/><ContentListings url={url} registry={props.registry}/></>:entry&&rendered&&<NewContent entry={entry} kind={props.kind} Content={rendered.Content} registry={props.registry}/>}</Layout>
+<Layout page={page}>{isLegacy?<><Content html={page.html}/><ContentListings url={url} registry={props.registry}/></>:isIndex?<section class="section"><div class="shell"><h1>{indexTitle}</h1><p>موضوعات تعليمية عامة وليست خططاً رسمية.</p><label for="academic-filter">ابحث في العناوين والأوصاف</label><input id="academic-filter" type="search" autocomplete="off" placeholder="اكتب كلمة للبحث"/><p id="academic-empty" hidden>لا توجد نتائج مطابقة.</p><div class="guide-grid" id="academic-list">{(props.indexType==='programs'?props.registry.academicPrograms:props.registry.academicSubjects).map(x=><a class="guide-card" href={`/${props.indexType}/${x.data.slug}/`}><h2>{x.data.title}</h2><p>{x.data.description}</p></a>)}</div></div></section>:entry&&rendered&&((props.kind==='program'||props.kind==='subject')?<AcademicContent entry={props.entry} kind={props.kind} Content={rendered.Content} registry={props.registry}/>:((props.kind==='article'||props.kind==='project')&&<NewContent entry={props.entry} kind={props.kind} Content={rendered.Content} registry={props.registry}/>))}</Layout>
+
+<script>
+ const input=document.querySelector<HTMLInputElement>('#academic-filter');
+ const list=document.querySelector<HTMLElement>('#academic-list');
+ const empty=document.querySelector<HTMLElement>('#academic-empty');
+ if(input&&list&&empty){input.addEventListener('input',()=>{const term=input.value.trim().toLocaleLowerCase('ar');let visible=0;for(const item of list.children){const card=item as HTMLElement;card.hidden=!card.textContent?.toLocaleLowerCase('ar').includes(term);if(!card.hidden)visible++}empty.hidden=visible>0})}
+</script>

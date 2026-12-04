@@ -27,7 +27,9 @@
     "seo:analytics:import": "node scripts/seo/analytics-import.mjs",
     "seo:report": "node scripts/seo/report.mjs",
     "test:seo-intelligence": "node tests/seo-intelligence.mjs",
-    "test:trust": "node tests/trust.mjs"
+    "test:trust": "node tests/trust.mjs",
+    "academic:import": "node scripts/academic/import.mjs",
+    "test:academic": "node tests/academic.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
