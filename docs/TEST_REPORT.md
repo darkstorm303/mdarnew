@@ -111,3 +111,6 @@ Windows، Node.js 24.13.0، Astro 7.4.14، TypeScript 6.0.3، Playwright مع Mi
 
 ## Phase 07 — إغلاق هندسي
 بعد ربط الجامعات القديمة: check، test:academic، build، test، test:content، test:schema، test:remote، test:trust نجحت فعلياً. اختبار أكاديمي يغطي اعتماد الأنواع السبعة في نسخة معزولة ويرفض ازدواج ربط مسار جامعة؛ البناء الحقيقي 106 والمحاكاة 117 وفق اختبار الأكاديمي. لا فحص متصفح أو Windows؛ مراجعة المصادر بشرية مؤجلة.
+
+## Phase 08 — الاختبارات المنفذة
+نجحت check، build، test، test:content، test:remote، test:schema، test:seo-intelligence، test:seo، test:trust، test:academic، وtest:education. الأخير بنسخة مؤقتة معزولة يحاكي 20 صفحة وفهرسين وثلاث مراحل (131 صفحة مقابل 106 حقيقية)، ويحفظ المسارات ويختبر metadata وcanonical وJSON-LD وsitemap وروابط وحالات رفض. الفحص الدلالي للمصادر وبصرياً وفي المتصفح وWindows غير منفذ. راجع docs/PHASE08_REPORT.md.

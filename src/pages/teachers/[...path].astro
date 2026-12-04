@@ -1,0 +1,6 @@
+---
+import EducationPage from '../../components/EducationPage.astro';
+import {content} from '../../utils/content';
+export async function getStaticPaths(){const registry=await content(),items=registry.educational.filter(x=>x.data.section==='teachers');return items.length?[{params:{path:undefined},props:{registry} },...items.map(x=>({params:{path:x.data.slug},props:{registry,slug:x.data.slug}}))]:[]}
+---
+<EducationPage section="teachers" {...Astro.props}/>
