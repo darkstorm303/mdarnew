@@ -1,0 +1,28 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import {site} from '../../config/site';
+import {content,articleUrl,projectUrl} from '../../utils/content';
+export async function getStaticPaths(){const registry=await content();if(!registry.authors.length)return [];return [{params:{slug:undefined},props:{registry,entry:undefined}},...registry.authors.map(entry=>({params:{slug:entry.data.slug},props:{registry,entry}}))]}
+const {registry,entry}=Astro.props;
+const author=entry?.data;
+const url=author?`/authors/${author.slug}/`:'/authors/';
+const heading=author?author.nameAr:'المؤلفون';
+const page={url,title:author?`${author.nameAr} | مؤلفو مدار الإنجاز`:'المؤلفون | مدار الإنجاز',description:author?author.seo.description||author.biography!:'تعرف على مؤلفي مدار الإنجاز ومجالات كتابتهم.',heading,html:'',faqs:[],breadcrumbs:author?[{name:'الرئيسية',url:'/'},{name:'المؤلفون',url:'/authors/'}]:[{name:'الرئيسية',url:'/'}],seo:author?.seo,schema:author?{kind:'profile' as const,profile:author,founder:registry.authorById.get(site.founderId)?.data}:{kind:'collection' as const,founder:registry.authorById.get(site.founderId)?.data,items:registry.authors.map(a=>({name:a.data.nameAr,url:`/authors/${a.data.slug}/`}))}};
+if(author?.seo.title)page.title=author.seo.title;
+const articles=author?registry.authorArticles.get(author.uid)||[]:[];
+---
+<Layout page={page}>
+<section class="page-hero"><div class="shell"><div class="crumbs" role="navigation" aria-label="مسار التصفح"><a href="/">الرئيسية</a><span>←</span>{author&&<><a href="/authors/">المؤلفون</a><span>←</span></>}<span>{heading}</span></div><h1>{heading}</h1>{author?.roleAr&&<p>{author.roleAr}</p>}</div></section>
+<section class="section"><div class="shell"><article class="article-content">
+{author?<>
+{author.image?<img src={author.image.src} alt={author.image.alt} width={registry.images.get(author.image.src)?.width} height={registry.images.get(author.image.src)?.height} loading="lazy"/>:<span aria-hidden="true">◉</span>}
+<p>{author.biography}</p>{author.specialty&&<p>التخصص: {author.specialty}</p>}{author.yearsOfExperience!==undefined&&<p>سنوات الخبرة بحسب البيانات المهنية: {author.yearsOfExperience}</p>}
+{([['مجالات الخبرة',author.expertise],['المهارات',author.skills],['التعليم',author.education],['الشهادات',author.certifications]] as const).map(([label,items])=>items.length>0&&<><h2>{label}</h2><ul>{items.map(i=><li>{i}</li>)}</ul></>)}
+{author.writingTopics.length>0&&<><h2>مجالات اهتمام وكتابة مقترحة</h2><ul>{author.writingTopics.map(t=><li>{t}</li>)}</ul></>}
+{articles.length>0&&<><h2>المقالات المنشورة</h2><ul>{articles.map(a=><li><a href={articleUrl(a.data.slug)}>{a.data.title}</a></li>)}</ul></>}
+{author.relatedProjects.length>0&&<><h2>مشاريع مرتبطة</h2><ul>{author.relatedProjects.map(s=><li><a href={projectUrl(s)}>{registry.titles.get(projectUrl(s))}</a></li>)}</ul></>}
+{author.relatedServices.length>0&&<><h2>خدمات مرتبطة</h2><ul>{author.relatedServices.map(s=><li><a href={`/services/${s}/`}>{registry.titles.get(`/services/${s}/`)}</a></li>)}</ul></>}
+{author.professionalLinks.length>0&&<><h2>روابط مهنية</h2><ul>{author.professionalLinks.map(l=><li><a href={l.url} rel="noopener noreferrer">{l.label}</a></li>)}</ul></>}
+</>:<div class="guide-grid">{registry.authors.map(a=><a class="guide-card" href={`/authors/${a.data.slug}/`}><span aria-hidden="true">◉</span><h2>{a.data.nameAr}</h2>{a.data.roleAr&&<p>{a.data.roleAr}</p>}<p>{a.data.biography}</p></a>)}</div>}
+</article></div></section>
+</Layout>

@@ -1,0 +1,2 @@
+# مطابقة الأنواع
+كل صفحة: Organization وWebSite ونوع WebPage مناسب. من نحن AboutPage، الاتصال ContactPage، الفهارس CollectionPage، ملف المؤلف ProfilePage وPerson، تفاصيل الخدمة Service، الدليل Article، المشروع CreativeWork، القوائم ItemList، الأسئلة الظاهرة FAQPage، والمسار الظاهر BreadcrumbList. صفحة الجامعة WebPage لا Organization مستقل ولا علاقة شراكة؛ لا تستخدم الأنواع المستقبلية قبل وجود محتوى وعقود محققة. التواريخ والمصادر والمؤلفون تُضاف فقط عند وجودها، والقديم لا يُنسب تلقائياً.

@@ -1,0 +1,11 @@
+{
+  "uid": "author-sultan",
+  "slug": "sultan",
+  "nameAr": "سلطان",
+  "nameEn": "Sultan",
+  "roleAr": "كاتب ومحرر المحتوى التعليمي والأكاديمي",
+  "roleEn": "Educational Content Editor",
+  "founder": false,
+  "writingTopics": ["المحتوى التعليمي", "الأدلة الأكاديمية", "موارد الطلاب", "موارد المعلمين والمعلمات", "تنظيم المحتوى الدراسي", "تبسيط المفاهيم التعليمية"],
+  "status": "draft"
+}

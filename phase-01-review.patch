@@ -1,0 +1,479 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index af2abc2..b8b1568 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -12,3 +12,4 @@
+ - لا تنشر .local-backup أو research_sources أو docs أو مصدر الموقع. dist وحده هو مخرج النشر.
+ - نفذ check وbuild وtest وتحقق من المتصفح عند تغييرات الواجهة.
+ - لا رفع أو نشر إنتاجي دون إذن المستخدم. لا أوامر Git مدمرة، واحفظ تعديلات المستخدم.
++- للمرحلة 01 اقرأ docs/CONTENT_ARCHITECTURE.md وdocs/RESUME_STATE.md. أبق المحتوى القديم مصدراً وحيداً، ولا تنشر رأياً دون موافقة أو بيانات تجريبية. شغّل test:content عند تعديل المجموعات وأعد فحص المتصفح في بيئة مدعومة.
+diff --git a/README.md b/README.md
+index d4b68b8..09ee148 100644
+--- a/README.md
++++ b/README.md
+@@ -35,3 +35,6 @@ Vercel: Framework Astro، Build `npm run build`، Output `dist`، Install `npm c
+ المصدر القديم محفوظ ونسخته الكاملة في `.local-backup/original.zip`؛ لا تنشره أو research_sources. `scripts/migrate.mjs` للترحيل الأولي فقط وإعادة تشغيله تستبدل المحتوى المحرر في المجموعة.
+ 
+ راجع تقارير docs وAGENTS.md لقواعد العمل والنتائج والقيود.
++
++## إدارة المحتوى الجديدة
++لإضافة مسودة مقال أو مشروع أو رأي عميل استخدم `npm run content:new -- --type article` (أو `project` أو `testimonial`). راجع `docs/CONTENT_MANAGEMENT_GUIDE.md` و`docs/CONTENT_TEMPLATES.md` قبل النشر و`docs/CONTENT_ARCHITECTURE.md` للمعمارية والقيود. اختبار الإضافة والتعارضات: `npm run test:content`. تتطلب حزمة Astro المثبتة Node 22.23.4 على الأقل؛ يوصى بـ Node 24.
+diff --git a/astro.config.mjs b/astro.config.mjs
+index 00401bc..e41bca6 100644
+--- a/astro.config.mjs
++++ b/astro.config.mjs
+@@ -1,5 +1,17 @@
+ import {defineConfig} from 'astro/config';
+ import sitemap from '@astrojs/sitemap';
+ import tailwindcss from '@tailwindcss/vite';
++import {readFileSync,existsSync} from 'node:fs';
++import {resolve} from 'node:path';
++import {load} from 'cheerio';
+ import {site} from './src/config/site.ts';
+-export default defineConfig({site:site.url,output:'static',trailingSlash:'always',integrations:[sitemap({filter:url=>!url.endsWith('/404/')&&!url.endsWith('/404.html')})],vite:{plugins:[tailwindcss()]},devToolbar:{enabled:false}});
++// Sitemap runs after HTML generation; omit pages marked noindex or canonicalized elsewhere.
++function indexable(url){
++ if(url.endsWith('/404/')||url.endsWith('/404.html'))return false;
++ const pathname=decodeURIComponent(new URL(url).pathname);
++ const file=resolve('dist','.'+pathname,pathname.endsWith('/')?'index.html':'');
++ if(!existsSync(file))return false;
++ const $=load(readFileSync(file,'utf8'));
++ return !$('meta[name="robots"]').attr('content')?.includes('noindex') && $('link[rel="canonical"]').attr('href')===url;
++}
++export default defineConfig({site:site.url,output:'static',trailingSlash:'always',integrations:[sitemap({filter:indexable})],vite:{plugins:[tailwindcss()]},devToolbar:{enabled:false}});
+diff --git a/docs/CHANGELOG.md b/docs/CHANGELOG.md
+index fa606bc..3b3190f 100644
+--- a/docs/CHANGELOG.md
++++ b/docs/CHANGELOG.md
+@@ -33,3 +33,8 @@
+ - إعداد Vercel للنشر الثابت مع cache وsecurity headers؛ لا نشر أو رفع GitHub.
+ 
+ الملفات القديمة التي عُدلت: README.md وvercel.json. المجلدات الجديدة الرئيسية: src وpublic وscripts وtests وdocs، إضافة إلى إعدادات Astro وTypeScript وnpm وAGENTS.md. node_modules وdist و.astro ملفات اعتماديات وبناء مستثناة من Git.
++
++## المرحلة 01 — معمارية المحتوى
++- إضافة مجموعات مقالات ومشاريع وآراء ومخططات تحقق وروابط توافق مع المحتوى القديم، وتوليد المسارات والفهارس ورفض المسودات والتعارضات.
++- إضافة أداة إنشاء مسودات محلية واختبارات محتوى مؤقتة ومرجع إدارة؛ بقيت المجالات الأخرى عقوداً مستقبلية دون صفحات.
++- لم يُنشر أو يُدمج العمل؛ تفاصيل الاختبارات والحدود في TEST_REPORT.md.
+diff --git a/docs/PROGRESS.md b/docs/PROGRESS.md
+index 368df2b..26931b2 100644
+--- a/docs/PROGRESS.md
++++ b/docs/PROGRESS.md
+@@ -10,3 +10,10 @@
+ - تجهيز Vercel والوثائق: مكتمل محلياً. لم يُنشر المشروع ولم تُرفع تغييرات إلى GitHub.
+ - التحقق المتبقي خارج البيئة: سلوك تحويلات ورؤوس Vercel Preview وبيانات الأداء والزحف الفعلية بعد النشر المصرح به.
+ - مراجعة التسليم: بصمات الأصل سليمة، وترخيص الخط والأيقونة الجديدة في dist، وفحص المتصفح يثبت تحميل صورة hero واحدة لكل مظهر. جميع ملفات التوثيق المطلوبة موجودة والمعاينة المحلية جاهزة.
++
++## المرحلة 01 — نقطة متابعة التنفيذ
++- اكتملت مراجعة المجموعات القديمة والمسارات؛ الوثائق الاستراتيجية الثلاث المطلوبة غير موجودة، ولم يُفترض محتواها.
++- اتُّخذ قرار إبقاء صفحات HTML وبطاقاتها القديمة كما هي، وإضافة مجموعات منفصلة للمحتوى الجديد وتوليد المسارات عند البناء. لم تُرحّل النتائج أو آراء العملاء القديمة إلى بيانات مفترضة.
++- جارٍ استكمال التحقق والأدوات والاختبارات قبل اعتماد المرحلة.
++- اكتملت المجموعات الثلاث وأداة المسودات والوثائق والاختبارات الثابتة؛ 104 صفحات قبل وبعد، دون محتوى تجريبي متبقٍ.
++- بقي اختبار المتصفح الفعلي ومراجعة المظهرين والتجاوب معلقاً بسبب مكتبات متصفح مفقودة؛ لا يعتبر اختباراً ناجحاً. التفاصيل وخطوة الاستئناف في RESUME_STATE.md وTEST_REPORT.md.
+diff --git a/docs/TEST_REPORT.md b/docs/TEST_REPORT.md
+index 72f741b..13e698c 100644
+--- a/docs/TEST_REPORT.md
++++ b/docs/TEST_REPORT.md
+@@ -45,3 +45,13 @@ Windows، Node.js 24.13.0، Astro 7.4.14، TypeScript 6.0.3، Playwright مع Mi
+ فُحص 95 رابطاً خارجياً بعد إعادة الطلب خارج عزل الشبكة: 58 استجابة ناجحة، وستة 404 عولجت بروابط رسمية متاحة. 31 رابطاً بقيت غير محسومة (403 أو أخطاء اتصال)، وليست مصنفة تلقائياً معطلة. التفاصيل في external-link-results.json وrepaired-source-links.json. رابط ملف الأميرة نورة تحول إلى صفحة الأدلة الرسمية مع تنبيه مرئي، ورابط عمادة المعرفة غير المتاح إلى بوابة الجامعة مع توضيح حدود المرجع. لا تحديث مصطنع لتاريخ تحقق محتويات الأدلة القديمة.
+ 
+ عشرة روابط PDF قديمة لها تحويلات Vercel دائمة مباشرة إلى المصادر الرسمية أو صفحة الدليل المناسبة. اختبار تطبيق تلك التحويلات وsecurity/cache headers يحتاج Vercel Preview؛ Astro preview لا ينفذ vercel.json. لم يُنشر الموقع، ولم تُختبر Search Console أو بيانات الزحف الفعلية أو أهلية نتائج Google الغنية. educreate تعذر فتحه. لا يمكن لفحص axe وحده إثبات امتثال WCAG الكامل؛ المراجعة اليدوية المساعدة تبقى مفيدة.
++
++## المرحلة 01 — نتائج هذه الجلسة (Linux)
++- Node 22.23.5 مثبت مؤقتاً من npm خارج المستودع؛ Node النظام 22.22.3 لا يكفي لـ Astro 7.4.14. `npm ci` نجح مع تحذير إصدار النظام؛ تحقق واستخدم Node مدعوماً.
++- `npm run check`: صفر أخطاء وتحذيرات تشخيصية وتلميحات؛ ظهرت تحذيرات loader لأن المجموعات الثلاث فارغة عمداً.
++- `npm run build`: نجح؛ 104 صفحات بعد التنظيف، كما قبل التطوير، منها 404.
++- `npm test`: 104 صفحات، 3985 رابطاً و547 موضع صورة، صفر أخطاء؛ فحص metadata وcanonical وJSON-LD وsitemap للقديم.
++- مقارنة بناء commit الأساس وبناء العمل: نصوص `main`، وروابطه، ومصادر الصور ونصوصها البديلة متطابقة في 104 صفحات. لا تثبت المقارنة صلاحية المواقع الخارجية.
++- `npm run test:content`: نجح بعد إنشاء مقال ومشروع ورأي ومسودات مؤقتة: الصفحات والفهارس والرأي بالخدمة والرئيسية، استبعاد المسودات، noindex وsitemap وcanonical وJSON-LD، رفض مسار وUID مكرر وصورة مفقودة ورأي منشور دون موافقة. أزيلت جميع العينات وأعيد البناء النظيف. اختُبر أمر إنشاء مسودة مقال تفاعلياً وحُذفت المسودة.
++- فحص المتصفح **لم ينجح ولم يُحتسب نجاحاً**: لا يوجد Edge، ومحاولة Chromium headless توقفت بسبب غياب libnspr4 وlibnss3 وlibnssutil3. لم يُختبر بصرياً أو تفاعلياً الوضعان وواتساب والتجاوب في هذه الجلسة؛ اختبار HTML القديم يتحقق من روابط واتساب والصور فقط. نتائج المتصفح التاريخية أعلاه تخص جلسات سابقة وليست دليلاً لهذه التعديلات.
++- لم يُعد فحص الروابط الخارجية أو النشر؛ البيئة تقيد الاتصالات الخارجية. الصفحة والملفات العامة القديمة لم تُحذف، ولا توجد بيانات اختبار منشورة في البناء الأخير.
+diff --git a/package-lock.json b/package-lock.json
+index 4de43e6..aaa0e77 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -23,7 +23,7 @@
+         "typescript": "^6.0.3"
+       },
+       "engines": {
+-        "node": ">=22.12.0"
++        "node": ">=22.23.4"
+       }
+     },
+     "node_modules/@astrojs/astro2tsx": {
+diff --git a/package.json b/package.json
+index 8d3ea74..94a6bb0 100644
+--- a/package.json
++++ b/package.json
+@@ -1 +1,33 @@
+-{"name":"mdar-alenjaz","version":"2.0.0","private":true,"type":"module","engines":{"node":">=22.12.0"},"scripts":{"dev":"astro dev --host 127.0.0.1","build":"astro build","preview":"astro preview --host 127.0.0.1","check":"astro check","test":"node tests/site.mjs"},"dependencies":{"@astrojs/sitemap":"^3.7.7","@fontsource-variable/noto-sans-arabic":"^5.3.0","@tailwindcss/vite":"^4.3.5","astro":"^7.4.14","tailwindcss":"^4.3.5"},"devDependencies":{"@astrojs/check":"^0.9.12","@axe-core/playwright":"^4.14.1","@playwright/test":"^1.65.2","cheerio":"^1.2.0","lighthouse":"^13.7.0","typescript":"^6.0.3"}}
+\ No newline at end of file
++{
++  "name": "mdar-alenjaz",
++  "version": "2.0.0",
++  "private": true,
++  "type": "module",
++  "engines": {
++    "node": ">=22.23.4"
++  },
++  "scripts": {
++    "dev": "astro dev --host 127.0.0.1",
++    "build": "astro build",
++    "preview": "astro preview --host 127.0.0.1",
++    "check": "astro check",
++    "test": "node tests/site.mjs",
++    "content:new": "node scripts/content-new.mjs",
++    "test:content": "node tests/content.mjs"
++  },
++  "dependencies": {
++    "@astrojs/sitemap": "^3.7.7",
++    "@fontsource-variable/noto-sans-arabic": "^5.3.0",
++    "@tailwindcss/vite": "^4.3.5",
++    "astro": "^7.4.14",
++    "tailwindcss": "^4.3.5"
++  },
++  "devDependencies": {
++    "@astrojs/check": "^0.9.12",
++    "@axe-core/playwright": "^4.14.1",
++    "@playwright/test": "^1.65.2",
++    "cheerio": "^1.2.0",
++    "lighthouse": "^13.7.0",
++    "typescript": "^6.0.3"
++  }
++}
+diff --git a/src/components/SEOHead.astro b/src/components/SEOHead.astro
+index 82c0309..103756c 100644
+--- a/src/components/SEOHead.astro
++++ b/src/components/SEOHead.astro
+@@ -4,8 +4,8 @@ import type {CollectionEntry} from 'astro:content';
+ import {getImage} from 'astro:assets';
+ import darkHero from '../assets/hero/Cinematic Academic Technology Still Life.webp';
+ import lightHero from '../assets/hero/Elegant Academic Workspace with Graduation Cap.webp';
+-interface Props{page:CollectionEntry<'pages'>['data']}
+-const {page}=Astro.props;const canonical=new URL(page.url,site.url).href;
++interface Props{page:CollectionEntry<'pages'>['data'] & {seo?:{canonical?:string;noindex?:boolean}}}
++const {page}=Astro.props;const canonical=page.seo?.canonical||new URL(page.url,site.url).href;
+ const heroDark=page.url==='/'?(await getImage({src:darkHero,width:1672,format:'webp',quality:90})).src:'';
+ const heroLight=page.url==='/'?(await getImage({src:lightHero,width:1671,format:'webp',quality:90})).src:'';
+ const org=site.url+'/#organization';const type=page.url==='/about/'?'AboutPage':page.url==='/contact/'?'ContactPage':page.url.split('/').filter(Boolean).length===1?'CollectionPage':'WebPage';
+@@ -16,7 +16,7 @@ if(page.url.startsWith('/portfolio/')&&page.url!='/portfolio/')graph.push({'@typ
+ if(page.faqs.length)graph.push({'@type':'FAQPage',mainEntity:page.faqs.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))});
+ if(page.breadcrumbs.length)graph.push({'@type':'BreadcrumbList',itemListElement:[...page.breadcrumbs,{name:page.heading,url:page.url}].map((b,i)=>({'@type':'ListItem',position:i+1,name:b.name,item:new URL(b.url,site.url).href}))});
+ ---
+-<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{page.title}</title><meta name="description" content={page.description}/><link rel="canonical" href={canonical}/><meta name="robots" content={page.url==='/404.html'?'noindex,follow':'index,follow,max-image-preview:large'}/><link rel="icon" href="/brand/favicon.webp" type="image/webp"/>
++<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{page.title}</title><meta name="description" content={page.description}/><link rel="canonical" href={canonical}/><meta name="robots" content={page.url==='/404.html'||page.seo?.noindex?'noindex,follow':'index,follow,max-image-preview:large'}/><link rel="icon" href="/brand/favicon.webp" type="image/webp"/>
+ <meta property="og:title" content={page.title}/><meta property="og:description" content={page.description}/><meta property="og:url" content={canonical}/><meta property="og:type" content={page.url.startsWith('/guides/')?'article':'website'}/><meta property="og:locale" content="ar_SA"/><meta property="og:site_name" content={site.name}/><meta property="og:image" content={site.url+'/brand/mdar-logo-dark.webp'}/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={page.title}/><meta name="twitter:description" content={page.description}/><meta name="twitter:image" content={site.url+'/brand/mdar-logo-dark.webp'}/>
+ <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')}/>
+ {page.url==='/'&&<script is:inline define:vars={{heroDark,heroLight}}>let chosen;try{chosen=localStorage.getItem('madar-theme')}catch{}const dark=chosen==='dark'||(chosen!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);const preload=document.createElement('link');preload.rel='preload';preload.as='image';preload.href=dark?heroDark:heroLight;preload.fetchPriority='high';document.head.append(preload);</script>}
+diff --git a/src/content.config.ts b/src/content.config.ts
+index 784cabb..4d85e47 100644
+--- a/src/content.config.ts
++++ b/src/content.config.ts
+@@ -1,5 +1,16 @@
+ import {defineCollection} from 'astro:content';
+ import {z} from 'astro/zod';
+-import {file} from 'astro/loaders';
+-const pages=defineCollection({loader:file('src/content/pages.json'),schema:z.object({url:z.string(),title:z.string(),description:z.string(),heading:z.string(),html:z.string(),faqs:z.array(z.object({question:z.string(),answer:z.string()})),breadcrumbs:z.array(z.object({name:z.string(),url:z.string()}))})});
+-export const collections={pages};
++import {file,glob} from 'astro/loaders';
++
++const text=z.string().trim().min(1);
++const slug=z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
++const date=z.iso.date();
++const image=z.object({src:z.string().regex(/^\/(?!\/)[^?#]+$/),alt:text});
++const faq=z.object({question:text,answer:text});
++const seo=z.object({title:text.optional(),description:text.optional(),canonical:z.url().refine(v=>v.startsWith('https://')).optional(),noindex:z.boolean().default(false)}).default({noindex:false});
++const common={uid:slug,slug,title:text,description:text,category:text,status:z.enum(['draft','published']).default('draft'),featured:z.boolean().default(false),seo,relatedServices:z.array(slug).default([]),relatedArticles:z.array(slug).default([]),relatedProjects:z.array(slug).default([])};
++const pages=defineCollection({loader:file('src/content/pages.json'),schema:z.object({url:z.string(),title:z.string(),description:z.string(),heading:z.string(),html:z.string(),faqs:z.array(faq),breadcrumbs:z.array(z.object({name:z.string(),url:z.string()}))})});
++const articles=defineCollection({loader:glob({base:'./src/content/articles',pattern:'**/*.md',generateId:({entry})=>entry}),schema:z.object({...common,topics:z.array(text).default([]),tags:z.array(text).default([]),audiences:z.array(text).default([]),image:image.optional(),author:text.optional(),publishedAt:date.optional(),updatedAt:date.optional(),sources:z.array(z.object({title:text,url:z.url().refine(v=>/^https?:\/\//.test(v))})).default([]),faqs:z.array(faq).default([]),relatedSubjects:z.array(slug).default([])}).refine(v=>!v.updatedAt||!v.publishedAt||v.updatedAt>=v.publishedAt,{message:'updatedAt must not precede publishedAt'})});
++const projects=defineCollection({loader:glob({base:'./src/content/projects',pattern:'**/*.md',generateId:({entry})=>entry}),schema:z.object({...common,filterCategory:z.enum(['network','cyber','forensics','mobile','iot','teacher','research','software','reverse']).optional(),technologies:z.array(text).default([]),tools:z.array(text).default([]),problem:text.optional(),requirements:z.array(text).default([]),methodology:text.optional(),stages:z.array(text).default([]),images:z.array(image).default([]),testResults:z.array(text).default([]),lessons:z.array(text).default([])})});
++const testimonials=defineCollection({loader:glob({base:'./src/content/testimonials',pattern:'**/*.json',generateId:({entry})=>entry}),schema:z.object({uid:slug,client:text,quote:text,serviceType:text,relatedServices:z.array(slug).default([]),relatedProject:slug.optional(),image:image.optional(),date:date.optional(),consent:z.boolean(),status:z.enum(['draft','published']).default('draft'),featured:z.boolean().default(false),showOnHome:z.boolean().default(false)}).refine(v=>v.status!=='published'||v.consent,{message:'Published testimonials require consent'})});
++export const collections={pages,articles,projects,testimonials};
+diff --git a/src/layouts/Layout.astro b/src/layouts/Layout.astro
+index 0e74712..c153442 100644
+--- a/src/layouts/Layout.astro
++++ b/src/layouts/Layout.astro
+@@ -10,7 +10,7 @@ import darkLogo from '../../public/brand/mdar-logo-dark.webp';
+ import lightLogo from '../../public/brand/mdar-logo-light.webp';
+ const darkLogoUrl=(await getImage({src:darkLogo,width:144,format:'webp',quality:90})).src;
+ const lightLogoUrl=(await getImage({src:lightLogo,width:144,format:'webp',quality:90})).src;
+-interface Props{page:CollectionEntry<'pages'>['data']}
++interface Props{page:CollectionEntry<'pages'>['data'] & {seo?:{canonical?:string;noindex?:boolean}}}
+ const {page}=Astro.props;
+ ---
+ <!doctype html><html lang="ar-SA" dir="rtl"><head><SEOHead page={page}/><script is:inline>try{const t=localStorage.getItem('madar-theme');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}</script></head><body>
+diff --git a/src/pages/[...path].astro b/src/pages/[...path].astro
+index 5fafa80..70638f6 100644
+--- a/src/pages/[...path].astro
++++ b/src/pages/[...path].astro
+@@ -1,8 +1,23 @@
+ ---
+-import {getCollection} from 'astro:content';
++import {render} from 'astro:content';
+ import Layout from '../layouts/Layout.astro';
+ import Content from '../components/Content.astro';
+-export async function getStaticPaths(){return (await getCollection('pages')).filter(p=>p.data.url!=='/404.html').map(p=>({params:{path:p.data.url==='/'?undefined:p.data.url.slice(1,-1)},props:{page:p.data}}))}
+-const {page}=Astro.props;
++import NewContent from '../components/NewContent.astro';
++import ContentListings from '../components/ContentListings.astro';
++import {content,articleUrl,projectUrl} from '../utils/content';
++export async function getStaticPaths(){
++ const data=await content();
++ return [
++  ...data.pages.filter(p=>p.data.url!=='/404.html').map(p=>({params:{path:p.data.url==='/'?undefined:p.data.url.slice(1,-1)},props:{page:p.data,kind:'legacy' as const}})),
++  ...data.articles.map(entry=>({params:{path:articleUrl(entry.data.slug).slice(1,-1)},props:{entry,kind:'article' as const}})),
++  ...data.projects.map(entry=>({params:{path:projectUrl(entry.data.slug).slice(1,-1)},props:{entry,kind:'project' as const}}))
++ ];
++}
++const props=Astro.props;
++const isLegacy=props.kind==='legacy';
++const entry=isLegacy?undefined:props.entry;
++const url=entry?(props.kind==='article'?articleUrl(entry.data.slug):projectUrl(entry.data.slug)):props.page!.url;
++const page=entry?{url,title:entry.data.seo.title||entry.data.title,description:entry.data.seo.description||entry.data.description,heading:entry.data.title,html:'',faqs:'faqs' in entry.data?entry.data.faqs:[],breadcrumbs:[{name:'الرئيسية',url:'/'},{name:props.kind==='article'?'الأدلة':'الأعمال',url:props.kind==='article'?'/guides/':'/portfolio/'}],seo:entry.data.seo}:props.page!;
++const rendered=entry?await render(entry):undefined;
+ ---
+-<Layout page={page}><Content html={page.html}/></Layout>
++<Layout page={page}>{isLegacy?<><Content html={page.html}/><ContentListings url={url}/></>:entry&&rendered&&<NewContent entry={entry} kind={props.kind} Content={rendered.Content}/>}</Layout>
+diff --git a/docs/CONTENT_ARCHITECTURE.md b/docs/CONTENT_ARCHITECTURE.md
+new file mode 100644
+index 0000000..72b1ca5
+--- /dev/null
++++ b/docs/CONTENT_ARCHITECTURE.md
+@@ -0,0 +1,15 @@
++# معمارية المحتوى — المرحلة 01
++
++## النطاق ومصدر الحقيقة
++Astro 7 SSG دون قاعدة بيانات. `pages.json` و`cards.json` مصدر المحتوى القديم دون نسخ أو تحويل HTML: 104 صفحات تشمل 404، وروابط الأدلة والأعمال والجامعات محفوظة. `Content.astro` يستمر في تركيب البطاقات وHero. لا تعِد تشغيل `scripts/migrate.mjs` دون مراجعة فرق المصدر.
++
++المجموعات الجديدة في `src/content.config.ts`: `articles` و`projects` بملفات Markdown، و`testimonials` بملفات JSON. مخططات Zod تتحقق عند مزامنة Astro. معرّف loader مبني على اسم الملف لا slug لمنع استبدال سجل بسجل آخر قبل كشف التعارض. `src/utils/content.ts` يتحقق من UID الفريد بين المجموعات الثلاث، ومسارات جميع المسودات والمنشور مقابل القديم والجديد، وروابط المحتوى المنشور وصور public. فشل التحقق يوقف البناء. الروابط الداخلية هي slugs بلا شرطات مائلة، وتشير إلى صفحات منشورة أو صفحات قديمة. `relatedSubjects` بيانات محجوزة فقط ولا تُحل بعد.
++
++المقال يُنشر في `/guides/<slug>/` والمشروع في `/portfolio/<slug>/`؛ فهارس الصفحات القديمة تتبعها أقسام تلقائية جديدة باستخدام الأنماط الحالية. تعرض بطاقة المشروع `filterCategory` ضمن أزرار الفلترة القائمة؛ بدونها يظهر المشروع عند اختيار الكل فقط. الآراء المصرح بها تظهر في `/portfolio/customer-feedback/`، والخدمات المذكورة في `relatedServices`، والرئيسية عند `showOnHome`. لا تُنشأ صفحة مستقلة للرأي. المحتوى القديم وآراء الصور يظلان كما هما ولا يُفترض نص أو موافقة إضافية لهما.
++
++المسودات لا تنتج صفحات أو قوائم أو sitemap؛ الرأي المنشور يشترط `consent: true`. المقالات ترتب بتاريخ النشر المعروف تنازلياً ثم العنوان؛ المشاريع المميزة أولاً. `featured` متاح للمرحلة التالية أيضاً. المكونات تستخدم RTL وLayout وSEOHead الحاليين. metadata وFAQ وbreadcrumbs وArticle/CreativeWork من المحرك الحالي؛ حقول المؤلف والتواريخ والمصادر وغيرها جاهزة لكن لا تُضاف كلها إلى JSON-LD في هذه المرحلة. sitemap يستبعد noindex والصفحات ذات canonical مختلف، ويقرأ HTML في `dist` بعد البناء؛ إن تغير مجلد البناء أو تنسيق metadata يجب تحديث الفلتر واختباره. `canonical` اختياري HTTPS، ويجب على المحرر التأكد أن وجهته صحيحة.
++
++## مجالات مستقبلية
++`src/utils/content-types.ts` يحجز أسماء الخدمات والجامعات والكليات والبرامج والمقررات والبلدان والمؤلفين وموارد المعلمين والمدارس والأدوات والقوالب والمعجم والتصنيفات وصفحات الثقة والموارد التعليمية. هذه **عقود أسماء فقط** وليست مجموعات أو مخططات أو صفحات منفذة. تصميم مخططات العلاقات وعمليات الترحيل والتحقق المرجعي لها قرار مرحلة لاحقة، ولا تنشر صفحات فارغة.
++
++لم توجد `MDAR_ALENJAZ_MASTER_KEYWORD_BANK.md` أو `MASTER_CONTENT_STRATEGY.md` أو `MASTER_TRUST_AND_RECOMMENDATION_STRATEGY.md` في المستودع عند الفحص. لم تُختلق بدائل لها.
+diff --git a/docs/CONTENT_MANAGEMENT_GUIDE.md b/docs/CONTENT_MANAGEMENT_GUIDE.md
+new file mode 100644
+index 0000000..f5678dd
+--- /dev/null
++++ b/docs/CONTENT_MANAGEMENT_GUIDE.md
+@@ -0,0 +1,21 @@
++# إدارة المحتوى المحلي
++
++المتطلبات Node.js 22.23.4 أو أحدث (يفضل Node 24)، ثم `npm ci`. في الطرفية من جذر المشروع:
++
++```sh
++npm run content:new -- --type article
++npm run content:new -- --type project
++npm run content:new -- --type testimonial
++```
++أدخل معرفاً لاتينياً صغيراً فريداً بالشرطات وعنواناً أو اسم عميل مصرح به. تُنشأ المسودة في `src/content/articles/` أو `projects/` أو `testimonials/`؛ لا تُستبدل الملفات الموجودة. افتح الملف بمحرر نصوص، واستبدل النصوص الإرشادية بمحتوى حقيقي، واملأ الحقول المناسبة وفق `CONTENT_TEMPLATES.md`. اترك التاريخ والمؤلف والنتائج غير المعروفة فارغة، ولا تضف نجوم تقييم. لا تنشر إلا بموافقة العميل، وأزل البيانات الشخصية غير المصرح بها من نص وصورة الرأي.
++
++ضع الصور المصرح بها تحت `public/assets/images/`، وحدد مساراً يبدأ بـ `/assets/images/` ونصاً بديلاً دقيقاً لكل صورة. تحقق من سلامة الصورة وعدم احتوائها بيانات خاصة. يجب وجود الصور المحلية عند النشر؛ لا تستعمل روابط خارجية لها. يُعرض معرض المشروع من `images`. روابط المصادر خارجية كاملة، والعلاقات تشير إلى slug موجود ومنشور أو إلى slug صفحة قديمة. اضبط `status: published` بعد المراجعة فقط؛ في JSON استخدم `"status": "published"` و`"consent": true`. لا تعيّن canonical مغايراً دون مراجعة SEO: الصفحة لن تُدرج في sitemap.
++
++```sh
++npm run check
++npm run build
++npm test
++npm run test:content
++npm run dev
++```
++اختبار المحتوى ينشئ ملفات مؤقتة معروفة ثم يحذفها ويعيد البناء النظيف؛ لا تشغله بالتوازي مع تحرير الملفات أو خادم نشر. افتح المعاينة وراجع الصفحة والروابط والصور والمظهرين والهاتف والكمبيوتر قبل أي نشر مستقل مصرح به. Astro قد يحذر من مجموعات فارغة؛ هذا طبيعي قبل إضافة محتوى. لا تضع معلومات سرية في ملفات المحتوى؛ Markdown وHTML محتوى محلي موثوق وليس مدخل مستخدم.
+diff --git a/docs/CONTENT_TEMPLATES.md b/docs/CONTENT_TEMPLATES.md
+new file mode 100644
+index 0000000..65a6fc7
+--- /dev/null
++++ b/docs/CONTENT_TEMPLATES.md
+@@ -0,0 +1,12 @@
++# مرجع قوالب المحتوى
++
++الأوامر تنشئ مسودات قصيرة؛ جميع النصوص التالية وصف للحقول وليست محتوى للنشر. النصوص والقوائم YAML بين `---` ثم محتوى Markdown للمقالات والمشاريع. اقتبس التواريخ مثل `'2024-01-01'`. حقول مشتركة إلزامية: `uid`, `slug` (حروف لاتينية صغيرة وأرقام وشرطات)، `title`, `description`, `category`؛ `status: draft|published` الافتراضي draft. `uid` فريد في المجموعات الثلاث، وslug لا يكرر مساراً قديماً أو جديداً حتى في مسودة. اختياري: `featured: true`, `relatedServices`, `relatedArticles`, `relatedProjects` قوائم slugs، و`seo: {title, description, canonical, noindex}`. `canonical` عنوان HTTPS مطلق.
++
++## مقال
++إضافة إلى الحقول المشتركة: `topics`, `tags`, `audiences` قوائم نصوص؛ `image: {src, alt}`؛ `author` اسم حقيقي؛ `publishedAt`, `updatedAt` تواريخ فعلية ISO؛ `sources` قائمة `{title, url}`؛ `faqs` قائمة `{question, answer}`؛ `relatedSubjects` قائمة معرفات محجوزة للمستقبل. جسم Markdown هو المحتوى. المصادر والأسئلة تظهر بالصفحة؛ موضوعات ووسوم وجمهور ومقررات محفوظة للربط المستقبلي. لا يلزم تاريخ مجهول.
++
++## مشروع
++الحقول المشتركة بالإضافة إلى `filterCategory` (واحد من `network`, `cyber`, `forensics`, `mobile`, `iot`, `teacher`, `research`, `software`, `reverse`)، و`technologies`, `tools`, `requirements`, `stages`, `testResults`, `lessons` قوائم نصوص؛ `problem`, `methodology` نصان؛ `images` قائمة `{src, alt}`. الجسم Markdown. لا تضف نتائج غير موثقة.
++
++## رأي JSON
++`uid`, `client`, `quote`, `serviceType`, `consent` مطلوبة؛ و`status`, `relatedServices` قائمة، `relatedProject` slug، `image: {src, alt}`, `date` تاريخ ISO، `featured`, `showOnHome` اختيارية. النشر يتطلب حالة published وموافقة حقيقية `consent: true`. `featured` بيانات محفوظة و`showOnHome` مفتاح العرض في الرئيسية. القائمة والأسماء والصور تخضع لمراجعة الخصوصية اليدوية.
+diff --git a/docs/RESUME_STATE.md b/docs/RESUME_STATE.md
+new file mode 100644
+index 0000000..6328b76
+--- /dev/null
++++ b/docs/RESUME_STATE.md
+@@ -0,0 +1,5 @@
++# حالة الاستئناف — المرحلة 01
++
++الفرع الحالي `arena/e6efc961-mdarnew`، بلا دمج أو نشر. لا تعد تشغيل الترحيل القديم. محتوى صفحات وبطاقات القديم لم يغير. المجموعات الثلاث الجديدة مستقلة وفارغة بعد إزالة عينات الاختبار؛ تحذيرات glob الفارغة متوقعة. انظر CONTENT_ARCHITECTURE وCONTENT_MANAGEMENT_GUIDE وCONTENT_TEMPLATES.
++
++تم بناء 104 صفحات، ونجح check وtest وtest:content، مع مقارنة النصوص والروابط والصور والبدائل للصفحات القديمة مقابل بناء commit الأساسي؛ راجع TEST_REPORT للنتائج وحدودها. تشغيل Chromium تعذر بسبب غياب libnspr4 وlibnss3 وlibnssutil3؛ ينبغي تنفيذ `tests/browser.mjs` في بيئة Edge مدعومة وإعادة المراجعة البصرية على هاتف وكمبيوتر قبل اعتماد كامل للواجهة. فحص الروابط الخارجية على الإنترنت لم يُعد هنا. لا تعتبر المرحلة الثانية منفذة: محرك schema الحالي لم يُعد تصميمه، ونماذج المجالات الأخرى عقود أسماء لا مجموعات مكتملة. تفاصيل تواريخ ومصادر المقال متاحة لكن لا تُثري JSON-LD بعد.
+diff --git a/scripts/content-new.mjs b/scripts/content-new.mjs
+new file mode 100644
+index 0000000..0fe7c9c
+--- /dev/null
++++ b/scripts/content-new.mjs
+@@ -0,0 +1,18 @@
++import {mkdir,writeFile} from 'node:fs/promises';
++import readline from 'node:readline/promises';
++import {stdin,stdout} from 'node:process';
++import path from 'node:path';
++const args=process.argv.slice(2);const type=args[args.indexOf('--type')+1];
++if(!['article','project','testimonial'].includes(type)){console.error('استخدم --type article أو project أو testimonial');process.exit(1)}
++const rl=readline.createInterface({input:stdin,output:stdout});
++try{
++ const slug=(await rl.question('معرف لاتيني فريد (أحرف صغيرة وأرقام وشرطات): ')).trim();
++ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw new Error('المعرف غير صالح');
++ const title=(await rl.question(type==='testimonial'?'اسم العميل المصرح به: ':'العنوان: ')).trim();
++ if(!title)throw new Error('العنوان مطلوب');
++ const dir=path.join('src/content',type==='article'?'articles':type==='project'?'projects':'testimonials');await mkdir(dir,{recursive:true});
++ const file=path.join(dir,slug+(type==='testimonial'?'.json':'.md'));
++ const q=JSON.stringify;
++ const body=type==='testimonial'?JSON.stringify({uid:slug,client:title,quote:'اكتب الرأي الحقيقي هنا',serviceType:'حدد الخدمة',relatedServices:[],consent:false,status:'draft',showOnHome:false},null,2)+'\n':`---\nuid: ${q(slug)}\nslug: ${q(slug)}\ntitle: ${q(title)}\ndescription: "أكمل الوصف قبل النشر"\ncategory: "حدد التصنيف"\nstatus: draft\nfeatured: false\nrelatedServices: []\nrelatedArticles: []\nrelatedProjects: []\n---\n\nاكتب المحتوى الحقيقي هنا قبل النشر.\n`;
++ await writeFile(file,body,{flag:'wx'});console.log(`أنشئت مسودة ${file} — أكملها وراجعها قبل النشر.`);
++}catch(e){console.error(e.message);process.exitCode=1}finally{rl.close()}
+diff --git a/src/components/ContentListings.astro b/src/components/ContentListings.astro
+new file mode 100644
+index 0000000..96bde84
+--- /dev/null
++++ b/src/components/ContentListings.astro
+@@ -0,0 +1,11 @@
++---
++import {content,articleUrl,projectUrl} from '../utils/content';
++const {url}=Astro.props;
++const data=await content();
++const articles=url==='/guides/'?data.articles:[];
++const projects=url==='/portfolio/'?data.projects:[];
++const testimonials=url==='/portfolio/customer-feedback/'?data.testimonials:url==='/'?data.testimonials.filter(t=>t.data.showOnHome):url.startsWith('/services/')?data.testimonials.filter(t=>t.data.relatedServices.includes(url.split('/')[2])):[];
++---
++{articles.length>0&&<section class="section"><div class="shell"><h2 class="section-title">أدلة إضافية</h2><div class="guide-grid">{articles.map(({data:a})=><a class="guide-card" href={articleUrl(a.slug)}><small>{a.category}</small><h3>{a.title}</h3><p>{a.description}</p></a>)}</div></div></section>}
++{projects.length>0&&<section class="section"><div class="shell"><h2 class="section-title">مشاريع إضافية</h2><div class="project-grid">{projects.map(({data:p})=><article class="project-card" data-cat={p.filterCategory||'other'}><a class="project-link" href={projectUrl(p.slug)}>{p.images[0]&&<div class="project-image"><img src={p.images[0].src} alt={p.images[0].alt} width="1280" height="800" loading="lazy"/></div>}<div class="project-body"><small>{p.category}</small><h3>{p.title}</h3><p>{p.description}</p></div></a></article>)}</div></div></section>}
++{testimonials.length>0&&<section class="section"><div class="shell"><h2 class="section-title">آراء العملاء</h2><div class="guide-grid">{testimonials.map(({data:t})=><article class="guide-card"><blockquote>{t.quote}</blockquote><p>{t.client} · {t.serviceType}</p>{t.date&&<time datetime={t.date}>{t.date}</time>}{t.image&&<img src={t.image.src} alt={t.image.alt} width="800" height="600" loading="lazy"/>}</article>)}</div></div></section>}
+diff --git a/src/components/NewContent.astro b/src/components/NewContent.astro
+new file mode 100644
+index 0000000..0a64835
+--- /dev/null
++++ b/src/components/NewContent.astro
+@@ -0,0 +1,19 @@
++---
++import type {CollectionEntry} from 'astro:content';
++import {articleUrl,projectUrl} from '../utils/content';
++interface Props{entry:CollectionEntry<'articles'>|CollectionEntry<'projects'>;kind:'article'|'project';Content:any}
++const {entry,kind,Content}=Astro.props;
++const d=entry.data;
++const a=kind==='article'?entry as CollectionEntry<'articles'>:undefined;
++const p=kind==='project'?entry as CollectionEntry<'projects'>:undefined;
++---
++<section class="page-hero"><div class="shell"><div class="crumbs" role="navigation" aria-label="مسار التصفح"><a href="/">الرئيسية</a><span>←</span><a href={a?'/guides/':'/portfolio/'}>{a?'الأدلة':'الأعمال'}</a><span>←</span><span>{d.title}</span></div><div class="eyebrow">{d.category}</div><h1>{d.title}</h1><p>{d.description}</p></div></section>
++<section class="section"><div class="shell"><article class="article-content">
++{a?.data.image&&<img src={a.data.image.src} alt={a.data.image.alt} width="1200" height="675"/>}
++{a?.data.author&&<p>المؤلف: {a.data.author}</p>}{a?.data.publishedAt&&<p>تاريخ النشر: <time datetime={a.data.publishedAt}>{a.data.publishedAt}</time></p>}{a?.data.updatedAt&&<p>آخر تحديث: <time datetime={a.data.updatedAt}>{a.data.updatedAt}</time></p>}
++<Content/>
++{p&&<>{p.data.problem&&<><h2>المشكلة</h2><p>{p.data.problem}</p></>}{p.data.methodology&&<><h2>منهجية العمل</h2><p>{p.data.methodology}</p></>}{[['المتطلبات',p.data.requirements],['التقنيات',p.data.technologies],['الأدوات',p.data.tools],['مراحل التنفيذ',p.data.stages],['نتائج الاختبارات',p.data.testResults],['الدروس المستفادة',p.data.lessons]].map(([label,items])=>Array.isArray(items)&&items.length>0&&<><h2>{label}</h2><ul>{items.map(i=><li>{i}</li>)}</ul></>)}{p.data.images.length>0&&<div class="gallery">{p.data.images.map(im=><button type="button" class="gallery-item" data-full={im.src} aria-label={`تكبير صورة ${im.alt}`}><img src={im.src} alt={im.alt} width="900" height="560" loading="lazy"/></button>)}</div>}</>}
++{a&&a.data.sources.length>0&&<><h2>المصادر والمراجع</h2><ul>{a.data.sources.map(s=><li><a href={s.url}>{s.title}</a></li>)}</ul></>}
++{a&&a.data.faqs.length>0&&<><h2>الأسئلة الشائعة</h2><div class="faq-list">{a.data.faqs.map(f=><details class="faq"><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div></>}
++{(d.relatedServices.length+d.relatedArticles.length+d.relatedProjects.length)>0&&<><h2>محتوى مرتبط</h2><ul>{d.relatedServices.map(s=><li><a href={`/services/${s}/`}>{s}</a></li>)}{d.relatedArticles.map(s=><li><a href={articleUrl(s)}>{s}</a></li>)}{d.relatedProjects.map(s=><li><a href={projectUrl(s)}>{s}</a></li>)}</ul></>}
++</article></div></section>
+diff --git a/src/content/articles/.gitkeep b/src/content/articles/.gitkeep
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/content/projects/.gitkeep b/src/content/projects/.gitkeep
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/content/testimonials/.gitkeep b/src/content/testimonials/.gitkeep
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/utils/content-types.ts b/src/utils/content-types.ts
+new file mode 100644
+index 0000000..e79e50b
+--- /dev/null
++++ b/src/utils/content-types.ts
+@@ -0,0 +1,7 @@
++/** Reserved domains only: no collections, routes or public records are created here. */
++export type FutureContentKind =
++ | 'services' | 'universities' | 'colleges' | 'programs' | 'subjects'
++ | 'countries' | 'authors' | 'teacher-resources' | 'school-resources'
++ | 'tools' | 'templates' | 'glossary' | 'categories' | 'trust-pages'
++ | 'educational-resources';
++export interface FutureContentReference { kind: FutureContentKind; id: string }
+diff --git a/src/utils/content.ts b/src/utils/content.ts
+new file mode 100644
+index 0000000..036a53a
+--- /dev/null
++++ b/src/utils/content.ts
+@@ -0,0 +1,29 @@
++import {getCollection} from 'astro:content';
++import type {CollectionEntry} from 'astro:content';
++import {existsSync} from 'node:fs';
++import path from 'node:path';
++
++type Article=CollectionEntry<'articles'>;
++type Project=CollectionEntry<'projects'>;
++type Testimonial=CollectionEntry<'testimonials'>;
++export const articleUrl=(slug:string)=>`/guides/${slug}/`;
++export const projectUrl=(slug:string)=>`/portfolio/${slug}/`;
++export async function content(){
++ const [pages,articles,projects,testimonials]=await Promise.all([getCollection('pages'),getCollection('articles'),getCollection('projects'),getCollection('testimonials')]);
++ const ids=new Set<string>();
++ for(const entry of [...articles,...projects,...testimonials]){if(ids.has(entry.data.uid)) throw new Error(`Duplicate content uid: ${entry.data.uid}`);ids.add(entry.data.uid)}
++ const routes=new Set(pages.map(p=>p.data.url));
++ for(const entry of articles){const url=articleUrl(entry.data.slug);if(routes.has(url))throw new Error(`Duplicate content route: ${url}`);routes.add(url)}
++ for(const entry of projects){const url=projectUrl(entry.data.slug);if(routes.has(url))throw new Error(`Duplicate content route: ${url}`);routes.add(url)}
++ const a=articles.filter(e=>e.data.status==='published');const p=projects.filter(e=>e.data.status==='published');const t=testimonials.filter(e=>e.data.status==='published'&&e.data.consent);
++ const imageCheck=(src:string,owner:string)=>{const root=path.resolve('public');const target=path.resolve(root, '.'+src);if(!target.startsWith(root+path.sep)||!existsSync(target))throw new Error(`Missing image ${src} in ${owner}`)};
++ for(const e of a)if(e.data.image)imageCheck(e.data.image.src,e.data.uid);
++ for(const e of p)for(const image of e.data.images)imageCheck(image.src,e.data.uid);
++ for(const e of t)if(e.data.image)imageCheck(e.data.image.src,e.data.uid);
++ const legacy=new Set(pages.map(e=>e.data.url));
++ const check=(url:string,owner:string)=>{if(!legacy.has(url)&&!a.some(e=>articleUrl(e.data.slug)===url)&&!p.some(e=>projectUrl(e.data.slug)===url))throw new Error(`Missing or unpublished related content ${url} in ${owner}`)};
++ for(const e of [...a,...p]){for(const s of e.data.relatedServices)check(`/services/${s}/`,e.data.uid);for(const s of e.data.relatedArticles)check(articleUrl(s),e.data.uid);for(const s of e.data.relatedProjects)check(projectUrl(s),e.data.uid)}
++ for(const e of t){for(const s of e.data.relatedServices)check(`/services/${s}/`,e.data.uid);if(e.data.relatedProject)check(projectUrl(e.data.relatedProject),e.data.uid)}
++ const latest=(x:Article,y:Article)=>(y.data.publishedAt||'').localeCompare(x.data.publishedAt||'')||x.data.title.localeCompare(y.data.title,'ar');
++ return {pages,articles:a.sort(latest),projects:p.sort((x:Project,y:Project)=>Number(y.data.featured)-Number(x.data.featured)||x.data.title.localeCompare(y.data.title,'ar')),testimonials:t.sort((x:Testimonial,y:Testimonial)=>(y.data.date||'').localeCompare(x.data.date||''))};
++}
+diff --git a/tests/content.mjs b/tests/content.mjs
+new file mode 100644
+index 0000000..3ed5c33
+--- /dev/null
++++ b/tests/content.mjs
+@@ -0,0 +1,38 @@
++import fs from 'node:fs';
++import {spawnSync} from 'node:child_process';
++import assert from 'node:assert/strict';
++import {load} from 'cheerio';
++const fixtures={
++ 'src/content/articles/phase-test-article.md':`---\nuid: phase-test-article\nslug: phase-test-article\ntitle: اختبار مقال مؤقت\ndescription: وصف مقال مؤقت\ncategory: اختبار\nstatus: published\npublishedAt: '2024-01-01'\nfaqs:\n  - question: سؤال مؤقت؟\n    answer: إجابة مؤقتة\nrelatedProjects: [phase-test-project]\nrelatedServices: [network-engineering]\n---\n\nنص مقال مؤقت.\n`,
++ 'src/content/projects/phase-test-project.md':`---\nuid: phase-test-project\nslug: phase-test-project\ntitle: اختبار مشروع مؤقت\ndescription: وصف مشروع مؤقت\ncategory: اختبار\nfilterCategory: network\nstatus: published\nimages:\n  - src: /assets/images/network-high-availability.webp\n    alt: صورة اختبار\ntestResults: [نتيجة اختبار مؤقتة]\nrelatedArticles: [phase-test-article]\n---\n\nنص مشروع مؤقت.\n`,
++ 'src/content/articles/phase-test-noindex.md':`---\nuid: phase-test-noindex\nslug: phase-test-noindex\ntitle: اختبار غير مفهرس\ndescription: وصف مؤقت\ncategory: اختبار\nstatus: published\nseo:\n  noindex: true\n---\n\nمحتوى مؤقت.\n`,
++ 'src/content/projects/phase-test-draft.md':`---\nuid: phase-test-project-draft\nslug: phase-test-project-draft\ntitle: مسودة مشروع\ndescription: وصف مؤقت\ncategory: اختبار\nstatus: draft\n---\n\nمسودة مشروع.\n`,
++ 'src/content/articles/phase-test-draft.md':`---\nuid: phase-test-draft\nslug: phase-test-draft\ntitle: مسودة مؤقتة\ndescription: وصف مسودة\ncategory: اختبار\nstatus: draft\n---\n\nمسودة.\n`,
++ 'src/content/testimonials/phase-test-review.json':JSON.stringify({uid:'phase-test-review',client:'عميل تجريبي',quote:'رأي مؤقت للاختبار فقط',serviceType:'شبكات',relatedServices:['network-engineering'],relatedProject:'phase-test-project',consent:true,status:'published',showOnHome:true}),
++ 'src/content/testimonials/phase-test-draft.json':JSON.stringify({uid:'phase-test-review-draft',client:'مسودة',quote:'رأي مسودة مؤقت',serviceType:'شبكات',consent:false,status:'draft'})
++};
++const files=Object.keys(fixtures);for(const f of files)if(fs.existsSync(f))throw new Error(`Refusing to overwrite ${f}`);
++const build=()=>spawnSync('npm',['run','build'],{encoding:'utf8',maxBuffer:30_000_000});
++const html=p=>load(fs.readFileSync(`dist/${p}/index.html`,'utf8'));
++try{
++ for(const [f,v] of Object.entries(fixtures))fs.writeFileSync(f,v,{flag:'wx'});
++ let b=build();assert.equal(b.status,0,b.stdout+b.stderr);
++ const article=html('guides/phase-test-article'),project=html('portfolio/phase-test-project');
++ assert.match(article('body').text(),/نص مقال مؤقت/);assert.match(project('body').text(),/نتيجة اختبار مؤقتة/);
++ assert.equal(article('link[rel=canonical]').attr('href'),'https://mdaralenjaz.vercel.app/guides/phase-test-article/');
++ for(const $ of [article,project]){assert.equal($('h1').length,1);assert.ok(JSON.parse($('script[type="application/ld+json"]').html())['@graph'])}
++ assert.ok(html('guides')('a[href="/guides/phase-test-article/"]').length);assert.ok(html('portfolio')('a[href="/portfolio/phase-test-project/"]').length);
++ for(const p of ['portfolio/customer-feedback','services/network-engineering',''])assert.match(html(p)('body').text(),/رأي مؤقت للاختبار فقط/);
++ assert.doesNotMatch(html('portfolio/customer-feedback')('body').text(),/رأي مسودة مؤقت/);
++ assert.equal(fs.existsSync('dist/guides/phase-test-draft/index.html'),false);assert.equal(fs.existsSync('dist/portfolio/phase-test-project-draft/index.html'),false);assert.equal(html('portfolio')('a[href="/portfolio/phase-test-project-draft/"]').length,0);
++ const sitemap=fs.readFileSync('dist/sitemap-0.xml','utf8');assert.match(sitemap,/guides\/phase-test-article\//);assert.match(sitemap,/portfolio\/phase-test-project\//);assert.doesNotMatch(sitemap,/phase-test-draft/);assert.doesNotMatch(sitemap,/phase-test-noindex/);assert.match(html('guides/phase-test-noindex')('meta[name=robots]').attr('content'),/noindex/);
++ const extra='src/content/articles/phase-test-collision.md';if(fs.existsSync(extra))throw new Error('Collision fixture exists');files.push(extra);fs.writeFileSync(extra,fixtures[files[0]].replace('uid: phase-test-article','uid: phase-test-collision'));
++ b=build();assert.notEqual(b.status,0,'duplicate route must fail');assert.match(b.stdout+b.stderr,/Duplicate content route/);
++ fs.unlinkSync(extra);files.pop();
++ const duplicate='src/content/projects/phase-test-uid.md';if(fs.existsSync(duplicate))throw new Error('UID fixture exists');files.push(duplicate);fs.writeFileSync(duplicate,fixtures['src/content/projects/phase-test-project.md'].replace('uid: phase-test-project','uid: phase-test-article').replace('slug: phase-test-project','slug: phase-test-uid'));
++ b=build();assert.notEqual(b.status,0,'duplicate uid must fail');assert.match(b.stdout+b.stderr,/Duplicate content uid/);fs.unlinkSync(duplicate);files.pop();
++ const bad='src/content/projects/phase-test-project.md';fs.writeFileSync(bad,fixtures[bad].replace('/assets/images/network-high-availability.webp','/assets/images/nonexistent-test.webp'));b=build();assert.notEqual(b.status,0,'missing image must fail');assert.match(b.stdout+b.stderr,/Missing image/);fs.writeFileSync(bad,fixtures[bad]);
++ fs.writeFileSync('src/content/testimonials/phase-test-review.json',JSON.stringify({uid:'phase-test-review',client:'عميل',quote:'مؤقت',serviceType:'شبكات',consent:false,status:'published'}));
++ b=build();assert.notEqual(b.status,0,'published review without consent must fail');
++ console.log('Content integration: listings, routes, drafts, consent, collision, metadata, JSON-LD, sitemap passed.');
++}finally{for(const f of files)if(fs.existsSync(f))fs.unlinkSync(f);const b=build();if(b.status!==0){console.error(b.stdout,b.stderr);process.exitCode=1}else console.log('Fixtures removed; clean production build regenerated.');}

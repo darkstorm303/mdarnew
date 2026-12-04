@@ -4,3 +4,12 @@ dist/
 .local-backup/
 .env*
 test-results/
+
+# Private editorial assets: never commit or publish directly
+/content-media/private/
+/private-content/
+/phase-01*.patch
+/browser-reports/
+
+# Owner-provided private strategy documents
+/docs/seo/

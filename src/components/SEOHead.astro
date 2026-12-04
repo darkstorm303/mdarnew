@@ -1,23 +1,17 @@
 ---
 import {site} from '../config/site';
-import type {CollectionEntry} from 'astro:content';
+import {buildSchema,type PageData} from '../utils/schema';
 import {getImage} from 'astro:assets';
 import darkHero from '../assets/hero/Cinematic Academic Technology Still Life.webp';
 import lightHero from '../assets/hero/Elegant Academic Workspace with Graduation Cap.webp';
-interface Props{page:CollectionEntry<'pages'>['data']}
-const {page}=Astro.props;const canonical=new URL(page.url,site.url).href;
+interface Props{page:PageData}
+const {page}=Astro.props;const canonical=page.seo?.canonical||new URL(page.url,site.url).href;
 const heroDark=page.url==='/'?(await getImage({src:darkHero,width:1672,format:'webp',quality:90})).src:'';
 const heroLight=page.url==='/'?(await getImage({src:lightHero,width:1671,format:'webp',quality:90})).src:'';
-const org=site.url+'/#organization';const type=page.url==='/about/'?'AboutPage':page.url==='/contact/'?'ContactPage':page.url.split('/').filter(Boolean).length===1?'CollectionPage':'WebPage';
-const graph:Record<string,unknown>[]=[{'@type':'Organization','@id':org,name:site.name,alternateName:site.englishName,url:site.url,telephone:site.phone,logo:site.url+'/brand/mdar-logo-light.webp'},{'@type':'WebSite','@id':site.url+'/#website',url:site.url,name:site.name,inLanguage:'ar-SA',publisher:{'@id':org}},{'@type':type,'@id':canonical+'#page',url:canonical,name:page.title,description:page.description,inLanguage:'ar-SA',isPartOf:{'@id':site.url+'/#website'}}];
-if(page.url.startsWith('/services/')&&page.url!='/services/')graph.push({'@type':'Service','@id':canonical+'#service',name:page.heading,description:page.description,provider:{'@id':org},url:canonical});
-if(page.url.startsWith('/guides/')&&page.url!='/guides/')graph.push({'@type':'Article',headline:page.heading,description:page.description,mainEntityOfPage:{'@id':canonical+'#page'},publisher:{'@id':org}});
-if(page.url.startsWith('/portfolio/')&&page.url!='/portfolio/')graph.push({'@type':'CreativeWork',name:page.heading,url:canonical,description:page.description});
-if(page.faqs.length)graph.push({'@type':'FAQPage',mainEntity:page.faqs.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))});
-if(page.breadcrumbs.length)graph.push({'@type':'BreadcrumbList',itemListElement:[...page.breadcrumbs,{name:page.heading,url:page.url}].map((b,i)=>({'@type':'ListItem',position:i+1,name:b.name,item:new URL(b.url,site.url).href}))});
+const graph=buildSchema(page);
 ---
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{page.title}</title><meta name="description" content={page.description}/><link rel="canonical" href={canonical}/><meta name="robots" content={page.url==='/404.html'?'noindex,follow':'index,follow,max-image-preview:large'}/><link rel="icon" href="/brand/favicon.webp" type="image/webp"/>
-<meta property="og:title" content={page.title}/><meta property="og:description" content={page.description}/><meta property="og:url" content={canonical}/><meta property="og:type" content={page.url.startsWith('/guides/')?'article':'website'}/><meta property="og:locale" content="ar_SA"/><meta property="og:site_name" content={site.name}/><meta property="og:image" content={site.url+'/brand/mdar-logo-dark.webp'}/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={page.title}/><meta name="twitter:description" content={page.description}/><meta name="twitter:image" content={site.url+'/brand/mdar-logo-dark.webp'}/>
-<script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')}/>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{page.title}</title><meta name="description" content={page.description}/><link rel="canonical" href={canonical}/><meta name="robots" content={page.url==='/404.html'||page.seo?.noindex?'noindex,follow':'index,follow,max-image-preview:large'}/><link rel="icon" href="/brand/favicon.webp" type="image/webp"/>
+<meta property="og:title" content={page.title}/><meta property="og:description" content={page.description}/><meta property="og:url" content={canonical}/><meta property="og:type" content={page.schema?.kind==='article'?'article':'website'}/><meta property="og:locale" content="ar_SA"/><meta property="og:site_name" content={site.name}/><meta property="og:image" content={(page.schema?.image?new URL(page.schema.image.src,site.url).href:site.url+'/brand/mdar-logo-dark.webp')}/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={page.title}/><meta name="twitter:description" content={page.description}/><meta name="twitter:image" content={(page.schema?.image?new URL(page.schema.image.src,site.url).href:site.url+'/brand/mdar-logo-dark.webp')}/>
+<script type="application/ld+json" set:html={JSON.stringify(graph).replace(/</g,'\\u003c')}/>
 {page.url==='/'&&<script is:inline define:vars={{heroDark,heroLight}}>let chosen;try{chosen=localStorage.getItem('madar-theme')}catch{}const dark=chosen==='dark'||(chosen!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);const preload=document.createElement('link');preload.rel='preload';preload.as='image';preload.href=dark?heroDark:heroLight;preload.fetchPriority='high';document.head.append(preload);</script>}
 

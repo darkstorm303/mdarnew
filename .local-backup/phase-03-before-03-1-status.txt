@@ -1,0 +1,61 @@
+ M .gitignore
+ M .vercelignore
+ M AGENTS.md
+ M README.md
+ M astro.config.mjs
+ M docs/CHANGELOG.md
+ M docs/PROGRESS.md
+ M docs/TEST_REPORT.md
+ M package-lock.json
+ M package.json
+ M src/components/SEOHead.astro
+ M src/config/site.ts
+ M src/content.config.ts
+ M src/layouts/Layout.astro
+ M src/pages/404.astro
+ M src/pages/[...path].astro
+ M tests/browser.mjs
+ M tests/site.mjs
+?? content-media/
+?? docs/AEO_GEO_ENGINE.md
+?? docs/AI_CRAWLER_POLICY.md
+?? docs/AUTHOR_MANAGEMENT_GUIDE.md
+?? docs/CONTENT_ARCHITECTURE.md
+?? docs/CONTENT_MANAGEMENT_GUIDE.md
+?? docs/CONTENT_TEMPLATES.md
+?? docs/ENTITY_ARCHITECTURE.md
+?? docs/ENTITY_RELATIONSHIPS.md
+?? docs/INDEXABILITY_AUDIT.md
+?? docs/INTERNAL_LINKING_ENGINE.md
+?? docs/KNOWLEDGE_GRAPH.md
+?? docs/ORGANIZATION_IDENTITY.md
+?? docs/RESUME_STATE.md
+?? docs/SCHEMA_ENGINE.md
+?? docs/SCHEMA_TYPE_MAPPING.md
+?? docs/SEARCH_ANALYTICS_GUIDE.md
+?? docs/SEARCH_INTENT_ARCHITECTURE.md
+?? docs/SEO_ENGINE.md
+?? docs/SEO_QUALITY_GATES.md
+?? scripts/content-approve.mjs
+?? scripts/content-new.mjs
+?? scripts/indexnow-prepare.mjs
+?? scripts/intent-check.mjs
+?? scripts/media-approve.mjs
+?? scripts/safe-paths.mjs
+?? scripts/search-compare.mjs
+?? scripts/seo-audit.mjs
+?? src/components/ContentListings.astro
+?? src/components/NewContent.astro
+?? src/config/editorial-relations.ts
+?? src/config/legacy-public-files.json
+?? src/content/articles/
+?? src/content/authors/
+?? src/content/projects/
+?? src/content/testimonials/
+?? src/pages/authors/
+?? src/pages/content-media/
+?? src/utils/
+?? tests/content.mjs
+?? tests/performance.mjs
+?? tests/remote-build.mjs
+?? tests/schema.mjs

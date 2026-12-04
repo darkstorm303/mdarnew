@@ -1,0 +1,19 @@
+import {writeFile} from 'node:fs/promises';
+import readline from 'node:readline/promises';
+import {stdin,stdout} from 'node:process';
+import path from 'node:path';
+import {ensureDirectory} from './safe-paths.mjs';
+const args=process.argv.slice(2);const type=args[args.indexOf('--type')+1];
+if(!['article','project','testimonial','author'].includes(type)){console.error('استخدم --type article أو project أو testimonial أو author');process.exit(1)}
+const rl=readline.createInterface({input:stdin,output:stdout});
+try{
+ const slug=(await rl.question('معرف لاتيني فريد (أحرف صغيرة وأرقام وشرطات): ')).trim();
+ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw new Error('المعرف غير صالح');
+ const title=(await rl.question(type==='testimonial'?'اسم العميل المصرح به: ':type==='author'?'اسم المؤلف المصرح به: ':'العنوان: ')).trim();
+ if(!title)throw new Error('العنوان مطلوب');
+ const dir=`private-content/${type==='article'?'articles':type==='project'?'projects':type==='author'?'authors':'testimonials'}`;ensureDirectory(dir);
+ const file=path.join(dir,slug+(['testimonial','author'].includes(type)?'.json':'.md'));
+ const q=JSON.stringify;
+ const body=type==='author'?JSON.stringify({uid:'author-'+slug,slug,nameAr:title,status:'draft',founder:false},null,2)+'\n':type==='testimonial'?JSON.stringify({uid:slug,client:title,quote:'اكتب الرأي الحقيقي هنا',serviceType:'حدد الخدمة',relatedServices:[],consent:false,status:'draft',showOnHome:false},null,2)+'\n':`---\nuid: ${q(slug)}\nslug: ${q(slug)}\ntitle: ${q(title)}\ndescription: "أكمل الوصف قبل النشر"\ncategory: "حدد التصنيف"\nstatus: draft\nfeatured: false\nrelatedServices: []\nrelatedArticles: []\nrelatedProjects: []\n---\n\nاكتب المحتوى الحقيقي هنا قبل النشر.\n`;
+ await writeFile(file,body,{flag:'wx'});console.log(`أنشئت مسودة ${file} — أكملها وراجعها قبل النشر.`);
+}catch(e){console.error(e.message);process.exitCode=1}finally{rl.close()}
