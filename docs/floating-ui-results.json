@@ -1,0 +1,34 @@
+[
+  {
+    "theme": "light",
+    "width": 390,
+    "heroPadding": "30px",
+    "textInsideHero": true,
+    "whatsappFixed": true,
+    "borderWithoutHover": "2px"
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "heroPadding": "72px",
+    "textInsideHero": true,
+    "whatsappFixed": true,
+    "borderWithoutHover": "2px"
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "heroPadding": "30px",
+    "textInsideHero": true,
+    "whatsappFixed": true,
+    "borderWithoutHover": "2px"
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "heroPadding": "72px",
+    "textInsideHero": true,
+    "whatsappFixed": true,
+    "borderWithoutHover": "2px"
+  }
+]

@@ -1,0 +1,422 @@
+{
+  "pages": [
+    {
+      "url": "/404.html",
+      "status": 200
+    },
+    {
+      "url": "/",
+      "status": 200
+    },
+    {
+      "url": "/about/",
+      "status": 200
+    },
+    {
+      "url": "/contact/",
+      "status": 200
+    },
+    {
+      "url": "/guides/",
+      "status": 200
+    },
+    {
+      "url": "/portfolio/",
+      "status": 200
+    },
+    {
+      "url": "/privacy/",
+      "status": 200
+    },
+    {
+      "url": "/services/",
+      "status": 200
+    },
+    {
+      "url": "/terms/",
+      "status": 200
+    },
+    {
+      "url": "/universities/",
+      "status": 200
+    },
+    {
+      "url": "/guides/android-apk-security-review/",
+      "status": 200
+    },
+    {
+      "url": "/guides/graduation-project-documentation/",
+      "status": 200
+    },
+    {
+      "url": "/guides/multi-branch-network-design/",
+      "status": 200
+    },
+    {
+      "url": "/guides/pcap-analysis-basics/",
+      "status": 200
+    },
+    {
+      "url": "/guides/research-proposal-checklist/",
+      "status": 200
+    },
+    {
+      "url": "/guides/siem-alert-triage-guide/",
+      "status": 200
+    },
+    {
+      "url": "/guides/software-project-requirements-testing/",
+      "status": 200
+    },
+    {
+      "url": "/guides/spss-survey-analysis-workflow/",
+      "status": 200
+    },
+    {
+      "url": "/portfolio/ai-malware-research/",
+      "status": 200
+    },
+    {
+      "url": "/portfolio/android-app-security/",
+      "status": 200
+    },
+    {
+      "url": "/portfolio/customer-feedback/",
+      "status": 200
+    },
+    {
+      "url": "/portfolio/digital-forensics-lab/",
+      "status": 200
+    },
+    {
+      "url": "/portfolio/iot-esp32-lab/",
+      "status": 200
+    },
+    {
+      "url": "/portfolio/mobile-commerce-ui/",
+      "status": 200
+    },
+    {
+      "url": "/portfolio/multi-site-network/",
+      "status": 200
+    },
+    {
+      "url": "/portfolio/reverse-engineering-lab/",
+      "status": 200
+    },
+    {
+      "url": "/portfolio/soc-soar-workflows/",
+      "status": 200
+    },
+    {
+      "url": "/portfolio/teacher-student-tracking/",
+      "status": 200
+    },
+    {
+      "url": "/services/academic-reports-case-studies/",
+      "status": 200
+    },
+    {
+      "url": "/services/academic-support/",
+      "status": 200
+    },
+    {
+      "url": "/services/academic-translation-summaries/",
+      "status": 200
+    },
+    {
+      "url": "/services/ai-data-analysis/",
+      "status": 200
+    },
+    {
+      "url": "/services/ai-data-spss-powerbi/",
+      "status": 200
+    },
+    {
+      "url": "/services/android-app-security-mobsf/",
+      "status": 200
+    },
+    {
+      "url": "/services/assignment-guidance/",
+      "status": 200
+    },
+    {
+      "url": "/services/cloud-security-governance/",
+      "status": 200
+    },
+    {
+      "url": "/services/cv-ats-resume-design/",
+      "status": 200
+    },
+    {
+      "url": "/services/cybersecurity-dfir/",
+      "status": 200
+    },
+    {
+      "url": "/services/database-system-analysis/",
+      "status": 200
+    },
+    {
+      "url": "/services/devops-linux-docker/",
+      "status": 200
+    },
+    {
+      "url": "/services/digital-forensics-wireshark-pcap/",
+      "status": 200
+    },
+    {
+      "url": "/services/graduation-project-planning/",
+      "status": 200
+    },
+    {
+      "url": "/services/iot-embedded/",
+      "status": 200
+    },
+    {
+      "url": "/services/iot-esp32-arduino-projects/",
+      "status": 200
+    },
+    {
+      "url": "/services/literature-review-support/",
+      "status": 200
+    },
+    {
+      "url": "/services/malware-reverse-engineering-lab/",
+      "status": 200
+    },
+    {
+      "url": "/services/network-design-packet-tracer/",
+      "status": 200
+    },
+    {
+      "url": "/services/network-engineering/",
+      "status": 200
+    },
+    {
+      "url": "/services/presentation-poster-infographic/",
+      "status": 200
+    },
+    {
+      "url": "/services/presentations-translation/",
+      "status": 200
+    },
+    {
+      "url": "/services/programming-software/",
+      "status": 200
+    },
+    {
+      "url": "/services/proofreading-formatting/",
+      "status": 200
+    },
+    {
+      "url": "/services/python-programming-support/",
+      "status": 200
+    },
+    {
+      "url": "/services/research-proposal-planning/",
+      "status": 200
+    },
+    {
+      "url": "/services/research-support/",
+      "status": 200
+    },
+    {
+      "url": "/services/soc-siem-soar-wazuh/",
+      "status": 200
+    },
+    {
+      "url": "/services/teacher-assessment-resources/",
+      "status": 200
+    },
+    {
+      "url": "/services/teacher-resources/",
+      "status": 200
+    },
+    {
+      "url": "/services/web-mobile-software-support/",
+      "status": 200
+    },
+    {
+      "url": "/services/web-security-owasp-labs/",
+      "status": 200
+    },
+    {
+      "url": "/universities/albaha/",
+      "status": 200
+    },
+    {
+      "url": "/universities/alfaisal/",
+      "status": 200
+    },
+    {
+      "url": "/universities/almaarefa/",
+      "status": 200
+    },
+    {
+      "url": "/universities/alyamamah/",
+      "status": 200
+    },
+    {
+      "url": "/universities/arab-open/",
+      "status": 200
+    },
+    {
+      "url": "/universities/bisha/",
+      "status": 200
+    },
+    {
+      "url": "/universities/dar-al-ulum/",
+      "status": 200
+    },
+    {
+      "url": "/universities/dar-alhekma/",
+      "status": 200
+    },
+    {
+      "url": "/universities/effat/",
+      "status": 200
+    },
+    {
+      "url": "/universities/fahad-bin-sultan/",
+      "status": 200
+    },
+    {
+      "url": "/universities/future-university/",
+      "status": 200
+    },
+    {
+      "url": "/universities/hafr-albatin/",
+      "status": 200
+    },
+    {
+      "url": "/universities/hail/",
+      "status": 200
+    },
+    {
+      "url": "/universities/iau/",
+      "status": 200
+    },
+    {
+      "url": "/universities/imam-muhammad-ibn-saud/",
+      "status": 200
+    },
+    {
+      "url": "/universities/islamic-university-madinah/",
+      "status": 200
+    },
+    {
+      "url": "/universities/jazan/",
+      "status": 200
+    },
+    {
+      "url": "/universities/jeddah/",
+      "status": 200
+    },
+    {
+      "url": "/universities/jouf/",
+      "status": 200
+    },
+    {
+      "url": "/universities/kaust/",
+      "status": 200
+    },
+    {
+      "url": "/universities/kfupm/",
+      "status": 200
+    },
+    {
+      "url": "/universities/king-abdulaziz/",
+      "status": 200
+    },
+    {
+      "url": "/universities/king-faisal/",
+      "status": 200
+    },
+    {
+      "url": "/universities/king-khalid/",
+      "status": 200
+    },
+    {
+      "url": "/universities/king-saud/",
+      "status": 200
+    },
+    {
+      "url": "/universities/ksau-hs/",
+      "status": 200
+    },
+    {
+      "url": "/universities/majmaah/",
+      "status": 200
+    },
+    {
+      "url": "/universities/najran/",
+      "status": 200
+    },
+    {
+      "url": "/universities/northern-border/",
+      "status": 200
+    },
+    {
+      "url": "/universities/prince-mohammad-bin-fahd/",
+      "status": 200
+    },
+    {
+      "url": "/universities/prince-muqrin/",
+      "status": 200
+    },
+    {
+      "url": "/universities/prince-musaid/",
+      "status": 200
+    },
+    {
+      "url": "/universities/prince-sattam/",
+      "status": 200
+    },
+    {
+      "url": "/universities/prince-sultan/",
+      "status": 200
+    },
+    {
+      "url": "/universities/princess-nourah/",
+      "status": 200
+    },
+    {
+      "url": "/universities/qassim/",
+      "status": 200
+    },
+    {
+      "url": "/universities/riyadh-elm/",
+      "status": 200
+    },
+    {
+      "url": "/universities/shaqra/",
+      "status": 200
+    },
+    {
+      "url": "/universities/sulaiman-alrajhi/",
+      "status": 200
+    },
+    {
+      "url": "/universities/tabuk/",
+      "status": 200
+    },
+    {
+      "url": "/universities/taibah/",
+      "status": 200
+    },
+    {
+      "url": "/universities/taif/",
+      "status": 200
+    },
+    {
+      "url": "/universities/ubt/",
+      "status": 200
+    },
+    {
+      "url": "/universities/umm-al-qura/",
+      "status": 200
+    }
+  ],
+  "missingStatus": 404,
+  "errors": []
+}

@@ -1,0 +1,4 @@
+import fs from 'node:fs';
+import {load} from 'cheerio';
+const urls=new Set();for(const p of JSON.parse(fs.readFileSync('src/content/pages.json','utf8'))){const $=load(p.html);$('a[href^="https:"]').each((_,el)=>{const u=$(el).attr('href');if(!u.includes('wa.me/')&&!u.includes('mdaralenjaz.vercel.app'))urls.add(u)})}
+const queue=[...urls],results=[];await Promise.all(Array.from({length:6},async()=>{while(queue.length){const url=queue.shift();try{const r=await fetch(url,{method:'HEAD',signal:AbortSignal.timeout(12000),redirect:'follow'});results.push({url,status:r.status,finalUrl:r.url})}catch(e){results.push({url,error:e.message})}}}));fs.writeFileSync('docs/external-link-results.json',JSON.stringify(results,null,2));console.log(JSON.stringify({checked:results.length,ok:results.filter(r=>r.status>=200&&r.status<400).length,needsReview:results.filter(r=>!r.status||r.status>=400)},null,2));

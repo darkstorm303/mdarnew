@@ -1,0 +1,306 @@
+﻿old_url,new_url,status,action
+/404.html,/404.html,404,preserve
+/,/,200,preserve
+/about/,/about/,200,preserve
+/contact/,/contact/,200,preserve
+/guides/,/guides/,200,preserve
+/portfolio/,/portfolio/,200,preserve
+/privacy/,/privacy/,200,preserve
+/services/,/services/,200,preserve
+/terms/,/terms/,200,preserve
+/universities/,/universities/,200,preserve
+/guides/android-apk-security-review/,/guides/android-apk-security-review/,200,preserve
+/guides/graduation-project-documentation/,/guides/graduation-project-documentation/,200,preserve
+/guides/multi-branch-network-design/,/guides/multi-branch-network-design/,200,preserve
+/guides/pcap-analysis-basics/,/guides/pcap-analysis-basics/,200,preserve
+/guides/research-proposal-checklist/,/guides/research-proposal-checklist/,200,preserve
+/guides/siem-alert-triage-guide/,/guides/siem-alert-triage-guide/,200,preserve
+/guides/software-project-requirements-testing/,/guides/software-project-requirements-testing/,200,preserve
+/guides/spss-survey-analysis-workflow/,/guides/spss-survey-analysis-workflow/,200,preserve
+/portfolio/ai-malware-research/,/portfolio/ai-malware-research/,200,preserve
+/portfolio/android-app-security/,/portfolio/android-app-security/,200,preserve
+/portfolio/customer-feedback/,/portfolio/customer-feedback/,200,preserve
+/portfolio/digital-forensics-lab/,/portfolio/digital-forensics-lab/,200,preserve
+/portfolio/iot-esp32-lab/,/portfolio/iot-esp32-lab/,200,preserve
+/portfolio/mobile-commerce-ui/,/portfolio/mobile-commerce-ui/,200,preserve
+/portfolio/multi-site-network/,/portfolio/multi-site-network/,200,preserve
+/portfolio/reverse-engineering-lab/,/portfolio/reverse-engineering-lab/,200,preserve
+/portfolio/soc-soar-workflows/,/portfolio/soc-soar-workflows/,200,preserve
+/portfolio/teacher-student-tracking/,/portfolio/teacher-student-tracking/,200,preserve
+/services/academic-reports-case-studies/,/services/academic-reports-case-studies/,200,preserve
+/services/academic-support/,/services/academic-support/,200,preserve
+/services/academic-translation-summaries/,/services/academic-translation-summaries/,200,preserve
+/services/ai-data-analysis/,/services/ai-data-analysis/,200,preserve
+/services/ai-data-spss-powerbi/,/services/ai-data-spss-powerbi/,200,preserve
+/services/android-app-security-mobsf/,/services/android-app-security-mobsf/,200,preserve
+/services/assignment-guidance/,/services/assignment-guidance/,200,preserve
+/services/cloud-security-governance/,/services/cloud-security-governance/,200,preserve
+/services/cv-ats-resume-design/,/services/cv-ats-resume-design/,200,preserve
+/services/cybersecurity-dfir/,/services/cybersecurity-dfir/,200,preserve
+/services/database-system-analysis/,/services/database-system-analysis/,200,preserve
+/services/devops-linux-docker/,/services/devops-linux-docker/,200,preserve
+/services/digital-forensics-wireshark-pcap/,/services/digital-forensics-wireshark-pcap/,200,preserve
+/services/graduation-project-planning/,/services/graduation-project-planning/,200,preserve
+/services/iot-embedded/,/services/iot-embedded/,200,preserve
+/services/iot-esp32-arduino-projects/,/services/iot-esp32-arduino-projects/,200,preserve
+/services/literature-review-support/,/services/literature-review-support/,200,preserve
+/services/malware-reverse-engineering-lab/,/services/malware-reverse-engineering-lab/,200,preserve
+/services/network-design-packet-tracer/,/services/network-design-packet-tracer/,200,preserve
+/services/network-engineering/,/services/network-engineering/,200,preserve
+/services/presentation-poster-infographic/,/services/presentation-poster-infographic/,200,preserve
+/services/presentations-translation/,/services/presentations-translation/,200,preserve
+/services/programming-software/,/services/programming-software/,200,preserve
+/services/proofreading-formatting/,/services/proofreading-formatting/,200,preserve
+/services/python-programming-support/,/services/python-programming-support/,200,preserve
+/services/research-proposal-planning/,/services/research-proposal-planning/,200,preserve
+/services/research-support/,/services/research-support/,200,preserve
+/services/soc-siem-soar-wazuh/,/services/soc-siem-soar-wazuh/,200,preserve
+/services/teacher-assessment-resources/,/services/teacher-assessment-resources/,200,preserve
+/services/teacher-resources/,/services/teacher-resources/,200,preserve
+/services/web-mobile-software-support/,/services/web-mobile-software-support/,200,preserve
+/services/web-security-owasp-labs/,/services/web-security-owasp-labs/,200,preserve
+/universities/albaha/,/universities/albaha/,200,preserve
+/universities/alfaisal/,/universities/alfaisal/,200,preserve
+/universities/almaarefa/,/universities/almaarefa/,200,preserve
+/universities/alyamamah/,/universities/alyamamah/,200,preserve
+/universities/arab-open/,/universities/arab-open/,200,preserve
+/universities/bisha/,/universities/bisha/,200,preserve
+/universities/dar-al-ulum/,/universities/dar-al-ulum/,200,preserve
+/universities/dar-alhekma/,/universities/dar-alhekma/,200,preserve
+/universities/effat/,/universities/effat/,200,preserve
+/universities/fahad-bin-sultan/,/universities/fahad-bin-sultan/,200,preserve
+/universities/future-university/,/universities/future-university/,200,preserve
+/universities/hafr-albatin/,/universities/hafr-albatin/,200,preserve
+/universities/hail/,/universities/hail/,200,preserve
+/universities/iau/,/universities/iau/,200,preserve
+/universities/imam-muhammad-ibn-saud/,/universities/imam-muhammad-ibn-saud/,200,preserve
+/universities/islamic-university-madinah/,/universities/islamic-university-madinah/,200,preserve
+/universities/jazan/,/universities/jazan/,200,preserve
+/universities/jeddah/,/universities/jeddah/,200,preserve
+/universities/jouf/,/universities/jouf/,200,preserve
+/universities/kaust/,/universities/kaust/,200,preserve
+/universities/kfupm/,/universities/kfupm/,200,preserve
+/universities/king-abdulaziz/,/universities/king-abdulaziz/,200,preserve
+/universities/king-faisal/,/universities/king-faisal/,200,preserve
+/universities/king-khalid/,/universities/king-khalid/,200,preserve
+/universities/king-saud/,/universities/king-saud/,200,preserve
+/universities/ksau-hs/,/universities/ksau-hs/,200,preserve
+/universities/majmaah/,/universities/majmaah/,200,preserve
+/universities/najran/,/universities/najran/,200,preserve
+/universities/northern-border/,/universities/northern-border/,200,preserve
+/universities/prince-mohammad-bin-fahd/,/universities/prince-mohammad-bin-fahd/,200,preserve
+/universities/prince-muqrin/,/universities/prince-muqrin/,200,preserve
+/universities/prince-musaid/,/universities/prince-musaid/,200,preserve
+/universities/prince-sattam/,/universities/prince-sattam/,200,preserve
+/universities/prince-sultan/,/universities/prince-sultan/,200,preserve
+/universities/princess-nourah/,/universities/princess-nourah/,200,preserve
+/universities/qassim/,/universities/qassim/,200,preserve
+/universities/riyadh-elm/,/universities/riyadh-elm/,200,preserve
+/universities/shaqra/,/universities/shaqra/,200,preserve
+/universities/sulaiman-alrajhi/,/universities/sulaiman-alrajhi/,200,preserve
+/universities/tabuk/,/universities/tabuk/,200,preserve
+/universities/taibah/,/universities/taibah/,200,preserve
+/universities/taif/,/universities/taif/,200,preserve
+/universities/ubt/,/universities/ubt/,200,preserve
+/universities/umm-al-qura/,/universities/umm-al-qura/,200,preserve
+/sitemap.xml,/sitemap.xml,200,generated sitemap index
+/googleda5388543b2d16d1.html,/googleda5388543b2d16d1.html,200,verification
+/BingSiteAuth.xml,/BingSiteAuth.xml,200,verification
+"/research_sources/official-guides/imam_graduate_manual.pdf","https://units.imamu.edu.sa/deanships/GRADUATE/circulations/Documents/Law3A.pdf",308,"official source; private archive excluded"
+"/research_sources/official-guides/kfupm_ics_thesis_guidelines.pdf","https://ics.kfupm.edu.sa/docs/default-source/default-document-library/thesis-guidelines.pdf?sfvrsn=45bf08cf_5",308,"official source; private archive excluded"
+"/research_sources/official-guides/kfu_education_thesis_2022.pdf","https://www.kfu.edu.sa/ar/Colleges/Education/Departments/Documents/D3.pdf",308,"official source; private archive excluded"
+"/research_sources/official-guides/kku_thesis_manual_2024.pdf","https://dps.kku.edu.sa/ar/node/955",308,"official source; private archive excluded"
+"/research_sources/official-guides/ksu_research_plan_and_thesis.pdf","https://faculty.ksu.edu.sa/sites/default/files/dlyl_ktb_kht_lbhth_wlrsyl_llmy_1_2.pdf",308,"official source; private archive excluded"
+"/research_sources/official-guides/nbu_science_thesis_manual_2025.pdf","https://education-college.nbu.edu.sa/sites/default/files/2025-11/%D8%AF%D9%84%D9%8A%D9%84%20%D9%83%D8%AA%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AE%D8%B7%D8%B7%20%D9%88%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D8%A6%D9%84%20%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9.pdf",308,"official source; private archive excluded"
+"/research_sources/official-guides/pnu_grad_student_guide_1445.pdf","https://pnu.edu.sa/ar/Deanship/postgraduate/pages/guid.aspx",308,"official source; private archive excluded"
+"/research_sources/official-guides/qassim_thesis_manual_2025.pdf","https://www.qu.edu.sa/wp-content/uploads/2025/08/QU-Manual-for-preparing-scientific-theses.pdf",308,"official source; private archive excluded"
+"/research_sources/official-guides/tabuk_thesis_manual_2022.pdf","https://www.ut.edu.sa/sites/default/files/2025-07/%D8%AF%D9%84%D9%8A%D9%84%20%D9%83%D8%AA%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D9%8A%D9%94%D9%84%20%D9%88%D8%A7%D9%84%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9%20%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9%20%D8%A8%D8%AC%D8%A7%D9%85%D8%B9%D8%A9%20%D8%AA%D8%A8%D9%88%D9%8312-03-%202022.pdf",308,"official source; private archive excluded"
+"/research_sources/official-guides/taif_thesis_manual.pdf","https://www.tu.edu.sa/Attachments/1408149b-5061-48cc-85c2-12fc507856bf_.pdf",308,"official source; private archive excluded"
+"/robots.txt","/robots.txt",200,"preserve public asset"
+"/assets/favicon.svg","/assets/favicon.svg",200,"preserve public asset"
+"/assets/images/ai-malware-research-paper-1080w.webp","/assets/images/ai-malware-research-paper-1080w.webp",200,"preserve public asset"
+"/assets/images/ai-malware-research-paper-360w.webp","/assets/images/ai-malware-research-paper-360w.webp",200,"preserve public asset"
+"/assets/images/ai-malware-research-paper-720w.webp","/assets/images/ai-malware-research-paper-720w.webp",200,"preserve public asset"
+"/assets/images/ai-malware-research-paper.webp","/assets/images/ai-malware-research-paper.webp",200,"preserve public asset"
+"/assets/images/android-app-security-overview-1080w.webp","/assets/images/android-app-security-overview-1080w.webp",200,"preserve public asset"
+"/assets/images/android-app-security-overview-360w.webp","/assets/images/android-app-security-overview-360w.webp",200,"preserve public asset"
+"/assets/images/android-app-security-overview-720w.webp","/assets/images/android-app-security-overview-720w.webp",200,"preserve public asset"
+"/assets/images/android-app-security-overview.webp","/assets/images/android-app-security-overview.webp",200,"preserve public asset"
+"/assets/images/android-manifest-analysis-1080w.webp","/assets/images/android-manifest-analysis-1080w.webp",200,"preserve public asset"
+"/assets/images/android-manifest-analysis-360w.webp","/assets/images/android-manifest-analysis-360w.webp",200,"preserve public asset"
+"/assets/images/android-manifest-analysis-720w.webp","/assets/images/android-manifest-analysis-720w.webp",200,"preserve public asset"
+"/assets/images/android-manifest-analysis.webp","/assets/images/android-manifest-analysis.webp",200,"preserve public asset"
+"/assets/images/apk-binary-analysis-1080w.webp","/assets/images/apk-binary-analysis-1080w.webp",200,"preserve public asset"
+"/assets/images/apk-binary-analysis-360w.webp","/assets/images/apk-binary-analysis-360w.webp",200,"preserve public asset"
+"/assets/images/apk-binary-analysis-720w.webp","/assets/images/apk-binary-analysis-720w.webp",200,"preserve public asset"
+"/assets/images/apk-binary-analysis.webp","/assets/images/apk-binary-analysis.webp",200,"preserve public asset"
+"/assets/images/apk-security-report-summary-360w.webp","/assets/images/apk-security-report-summary-360w.webp",200,"preserve public asset"
+"/assets/images/apk-security-report-summary-720w.webp","/assets/images/apk-security-report-summary-720w.webp",200,"preserve public asset"
+"/assets/images/apk-security-report-summary.webp","/assets/images/apk-security-report-summary.webp",200,"preserve public asset"
+"/assets/images/authorized-security-lab-console-1080w.webp","/assets/images/authorized-security-lab-console-1080w.webp",200,"preserve public asset"
+"/assets/images/authorized-security-lab-console-360w.webp","/assets/images/authorized-security-lab-console-360w.webp",200,"preserve public asset"
+"/assets/images/authorized-security-lab-console-720w.webp","/assets/images/authorized-security-lab-console-720w.webp",200,"preserve public asset"
+"/assets/images/authorized-security-lab-console.webp","/assets/images/authorized-security-lab-console.webp",200,"preserve public asset"
+"/assets/images/branch-network-vlans-360w.webp","/assets/images/branch-network-vlans-360w.webp",200,"preserve public asset"
+"/assets/images/branch-network-vlans-720w.webp","/assets/images/branch-network-vlans-720w.webp",200,"preserve public asset"
+"/assets/images/branch-network-vlans.webp","/assets/images/branch-network-vlans.webp",200,"preserve public asset"
+"/assets/images/campus-vlan-design-360w.webp","/assets/images/campus-vlan-design-360w.webp",200,"preserve public asset"
+"/assets/images/campus-vlan-design-720w.webp","/assets/images/campus-vlan-design-720w.webp",200,"preserve public asset"
+"/assets/images/campus-vlan-design.webp","/assets/images/campus-vlan-design.webp",200,"preserve public asset"
+"/assets/images/campus-wifi-network-360w.webp","/assets/images/campus-wifi-network-360w.webp",200,"preserve public asset"
+"/assets/images/campus-wifi-network-720w.webp","/assets/images/campus-wifi-network-720w.webp",200,"preserve public asset"
+"/assets/images/campus-wifi-network.webp","/assets/images/campus-wifi-network.webp",200,"preserve public asset"
+"/assets/images/client-feedback-whatsapp-one-360w.webp","/assets/images/client-feedback-whatsapp-one-360w.webp",200,"preserve public asset"
+"/assets/images/client-feedback-whatsapp-one-720w.webp","/assets/images/client-feedback-whatsapp-one-720w.webp",200,"preserve public asset"
+"/assets/images/client-feedback-whatsapp-one.webp","/assets/images/client-feedback-whatsapp-one.webp",200,"preserve public asset"
+"/assets/images/client-feedback-whatsapp-two-360w.webp","/assets/images/client-feedback-whatsapp-two-360w.webp",200,"preserve public asset"
+"/assets/images/client-feedback-whatsapp-two-720w.webp","/assets/images/client-feedback-whatsapp-two-720w.webp",200,"preserve public asset"
+"/assets/images/client-feedback-whatsapp-two.webp","/assets/images/client-feedback-whatsapp-two.webp",200,"preserve public asset"
+"/assets/images/ecommerce-app-catalog-360w.webp","/assets/images/ecommerce-app-catalog-360w.webp",200,"preserve public asset"
+"/assets/images/ecommerce-app-catalog-720w.webp","/assets/images/ecommerce-app-catalog-720w.webp",200,"preserve public asset"
+"/assets/images/ecommerce-app-catalog.webp","/assets/images/ecommerce-app-catalog.webp",200,"preserve public asset"
+"/assets/images/ecommerce-app-home-screen-360w.webp","/assets/images/ecommerce-app-home-screen-360w.webp",200,"preserve public asset"
+"/assets/images/ecommerce-app-home-screen-720w.webp","/assets/images/ecommerce-app-home-screen-720w.webp",200,"preserve public asset"
+"/assets/images/ecommerce-app-home-screen.webp","/assets/images/ecommerce-app-home-screen.webp",200,"preserve public asset"
+"/assets/images/ecommerce-app-product-page-360w.webp","/assets/images/ecommerce-app-product-page-360w.webp",200,"preserve public asset"
+"/assets/images/ecommerce-app-product-page-720w.webp","/assets/images/ecommerce-app-product-page-720w.webp",200,"preserve public asset"
+"/assets/images/ecommerce-app-product-page.webp","/assets/images/ecommerce-app-product-page.webp",200,"preserve public asset"
+"/assets/images/education-network-branches-360w.webp","/assets/images/education-network-branches-360w.webp",200,"preserve public asset"
+"/assets/images/education-network-branches-720w.webp","/assets/images/education-network-branches-720w.webp",200,"preserve public asset"
+"/assets/images/education-network-branches.webp","/assets/images/education-network-branches.webp",200,"preserve public asset"
+"/assets/images/enterprise-network-topology-360w.webp","/assets/images/enterprise-network-topology-360w.webp",200,"preserve public asset"
+"/assets/images/enterprise-network-topology-720w.webp","/assets/images/enterprise-network-topology-720w.webp",200,"preserve public asset"
+"/assets/images/enterprise-network-topology.webp","/assets/images/enterprise-network-topology.webp",200,"preserve public asset"
+"/assets/images/esp32-iot-sensor-prototype-360w.webp","/assets/images/esp32-iot-sensor-prototype-360w.webp",200,"preserve public asset"
+"/assets/images/esp32-iot-sensor-prototype.webp","/assets/images/esp32-iot-sensor-prototype.webp",200,"preserve public asset"
+"/assets/images/incident-response-workflow-1080w.webp","/assets/images/incident-response-workflow-1080w.webp",200,"preserve public asset"
+"/assets/images/incident-response-workflow-360w.webp","/assets/images/incident-response-workflow-360w.webp",200,"preserve public asset"
+"/assets/images/incident-response-workflow-720w.webp","/assets/images/incident-response-workflow-720w.webp",200,"preserve public asset"
+"/assets/images/incident-response-workflow.webp","/assets/images/incident-response-workflow.webp",200,"preserve public asset"
+"/assets/images/iot-development-test-1080w.webp","/assets/images/iot-development-test-1080w.webp",200,"preserve public asset"
+"/assets/images/iot-development-test-360w.webp","/assets/images/iot-development-test-360w.webp",200,"preserve public asset"
+"/assets/images/iot-development-test-720w.webp","/assets/images/iot-development-test-720w.webp",200,"preserve public asset"
+"/assets/images/iot-development-test.webp","/assets/images/iot-development-test.webp",200,"preserve public asset"
+"/assets/images/iot-event-dashboard-1080w.webp","/assets/images/iot-event-dashboard-1080w.webp",200,"preserve public asset"
+"/assets/images/iot-event-dashboard-360w.webp","/assets/images/iot-event-dashboard-360w.webp",200,"preserve public asset"
+"/assets/images/iot-event-dashboard-720w.webp","/assets/images/iot-event-dashboard-720w.webp",200,"preserve public asset"
+"/assets/images/iot-event-dashboard.webp","/assets/images/iot-event-dashboard.webp",200,"preserve public asset"
+"/assets/images/iot-hardware-test-1080w.webp","/assets/images/iot-hardware-test-1080w.webp",200,"preserve public asset"
+"/assets/images/iot-hardware-test-360w.webp","/assets/images/iot-hardware-test-360w.webp",200,"preserve public asset"
+"/assets/images/iot-hardware-test-720w.webp","/assets/images/iot-hardware-test-720w.webp",200,"preserve public asset"
+"/assets/images/iot-hardware-test.webp","/assets/images/iot-hardware-test.webp",200,"preserve public asset"
+"/assets/images/iot-lab-prototype-1080w.webp","/assets/images/iot-lab-prototype-1080w.webp",200,"preserve public asset"
+"/assets/images/iot-lab-prototype-360w.webp","/assets/images/iot-lab-prototype-360w.webp",200,"preserve public asset"
+"/assets/images/iot-lab-prototype-720w.webp","/assets/images/iot-lab-prototype-720w.webp",200,"preserve public asset"
+"/assets/images/iot-lab-prototype.webp","/assets/images/iot-lab-prototype.webp",200,"preserve public asset"
+"/assets/images/iot-security-honeypot-console-1080w.webp","/assets/images/iot-security-honeypot-console-1080w.webp",200,"preserve public asset"
+"/assets/images/iot-security-honeypot-console-360w.webp","/assets/images/iot-security-honeypot-console-360w.webp",200,"preserve public asset"
+"/assets/images/iot-security-honeypot-console-720w.webp","/assets/images/iot-security-honeypot-console-720w.webp",200,"preserve public asset"
+"/assets/images/iot-security-honeypot-console.webp","/assets/images/iot-security-honeypot-console.webp",200,"preserve public asset"
+"/assets/images/ipsec-site-to-site-vpn-360w.webp","/assets/images/ipsec-site-to-site-vpn-360w.webp",200,"preserve public asset"
+"/assets/images/ipsec-site-to-site-vpn-720w.webp","/assets/images/ipsec-site-to-site-vpn-720w.webp",200,"preserve public asset"
+"/assets/images/ipsec-site-to-site-vpn.webp","/assets/images/ipsec-site-to-site-vpn.webp",200,"preserve public asset"
+"/assets/images/kerberos-traffic-investigation-1080w.webp","/assets/images/kerberos-traffic-investigation-1080w.webp",200,"preserve public asset"
+"/assets/images/kerberos-traffic-investigation-360w.webp","/assets/images/kerberos-traffic-investigation-360w.webp",200,"preserve public asset"
+"/assets/images/kerberos-traffic-investigation-720w.webp","/assets/images/kerberos-traffic-investigation-720w.webp",200,"preserve public asset"
+"/assets/images/kerberos-traffic-investigation.webp","/assets/images/kerberos-traffic-investigation.webp",200,"preserve public asset"
+"/assets/images/mobile-app-behavior-analysis-1080w.webp","/assets/images/mobile-app-behavior-analysis-1080w.webp",200,"preserve public asset"
+"/assets/images/mobile-app-behavior-analysis-360w.webp","/assets/images/mobile-app-behavior-analysis-360w.webp",200,"preserve public asset"
+"/assets/images/mobile-app-behavior-analysis-720w.webp","/assets/images/mobile-app-behavior-analysis-720w.webp",200,"preserve public asset"
+"/assets/images/mobile-app-behavior-analysis.webp","/assets/images/mobile-app-behavior-analysis.webp",200,"preserve public asset"
+"/assets/images/mobile-forensics-case-overview-1080w.webp","/assets/images/mobile-forensics-case-overview-1080w.webp",200,"preserve public asset"
+"/assets/images/mobile-forensics-case-overview-360w.webp","/assets/images/mobile-forensics-case-overview-360w.webp",200,"preserve public asset"
+"/assets/images/mobile-forensics-case-overview-720w.webp","/assets/images/mobile-forensics-case-overview-720w.webp",200,"preserve public asset"
+"/assets/images/mobile-forensics-case-overview.webp","/assets/images/mobile-forensics-case-overview.webp",200,"preserve public asset"
+"/assets/images/mobile-forensics-statistics-1080w.webp","/assets/images/mobile-forensics-statistics-1080w.webp",200,"preserve public asset"
+"/assets/images/mobile-forensics-statistics-360w.webp","/assets/images/mobile-forensics-statistics-360w.webp",200,"preserve public asset"
+"/assets/images/mobile-forensics-statistics-720w.webp","/assets/images/mobile-forensics-statistics-720w.webp",200,"preserve public asset"
+"/assets/images/mobile-forensics-statistics.webp","/assets/images/mobile-forensics-statistics.webp",200,"preserve public asset"
+"/assets/images/name-resolution-packet-analysis-1080w.webp","/assets/images/name-resolution-packet-analysis-1080w.webp",200,"preserve public asset"
+"/assets/images/name-resolution-packet-analysis-360w.webp","/assets/images/name-resolution-packet-analysis-360w.webp",200,"preserve public asset"
+"/assets/images/name-resolution-packet-analysis-720w.webp","/assets/images/name-resolution-packet-analysis-720w.webp",200,"preserve public asset"
+"/assets/images/name-resolution-packet-analysis.webp","/assets/images/name-resolution-packet-analysis.webp",200,"preserve public asset"
+"/assets/images/network-addressing-tables-360w.webp","/assets/images/network-addressing-tables-360w.webp",200,"preserve public asset"
+"/assets/images/network-addressing-tables-720w.webp","/assets/images/network-addressing-tables-720w.webp",200,"preserve public asset"
+"/assets/images/network-addressing-tables.webp","/assets/images/network-addressing-tables.webp",200,"preserve public asset"
+"/assets/images/network-conversation-analysis-1080w.webp","/assets/images/network-conversation-analysis-1080w.webp",200,"preserve public asset"
+"/assets/images/network-conversation-analysis-360w.webp","/assets/images/network-conversation-analysis-360w.webp",200,"preserve public asset"
+"/assets/images/network-conversation-analysis-720w.webp","/assets/images/network-conversation-analysis-720w.webp",200,"preserve public asset"
+"/assets/images/network-conversation-analysis.webp","/assets/images/network-conversation-analysis.webp",200,"preserve public asset"
+"/assets/images/network-core-routing-360w.webp","/assets/images/network-core-routing-360w.webp",200,"preserve public asset"
+"/assets/images/network-core-routing-720w.webp","/assets/images/network-core-routing-720w.webp",200,"preserve public asset"
+"/assets/images/network-core-routing.webp","/assets/images/network-core-routing.webp",200,"preserve public asset"
+"/assets/images/network-design-overview-360w.webp","/assets/images/network-design-overview-360w.webp",200,"preserve public asset"
+"/assets/images/network-design-overview-720w.webp","/assets/images/network-design-overview-720w.webp",200,"preserve public asset"
+"/assets/images/network-design-overview.webp","/assets/images/network-design-overview.webp",200,"preserve public asset"
+"/assets/images/network-high-availability-360w.webp","/assets/images/network-high-availability-360w.webp",200,"preserve public asset"
+"/assets/images/network-high-availability-720w.webp","/assets/images/network-high-availability-720w.webp",200,"preserve public asset"
+"/assets/images/network-high-availability.webp","/assets/images/network-high-availability.webp",200,"preserve public asset"
+"/assets/images/network-redundancy-topology-360w.webp","/assets/images/network-redundancy-topology-360w.webp",200,"preserve public asset"
+"/assets/images/network-redundancy-topology-720w.webp","/assets/images/network-redundancy-topology-720w.webp",200,"preserve public asset"
+"/assets/images/network-redundancy-topology.webp","/assets/images/network-redundancy-topology.webp",200,"preserve public asset"
+"/assets/images/network-requirements-brief-360w.webp","/assets/images/network-requirements-brief-360w.webp",200,"preserve public asset"
+"/assets/images/network-requirements-brief.webp","/assets/images/network-requirements-brief.webp",200,"preserve public asset"
+"/assets/images/network-routing-lab-360w.webp","/assets/images/network-routing-lab-360w.webp",200,"preserve public asset"
+"/assets/images/network-routing-lab-720w.webp","/assets/images/network-routing-lab-720w.webp",200,"preserve public asset"
+"/assets/images/network-routing-lab.webp","/assets/images/network-routing-lab.webp",200,"preserve public asset"
+"/assets/images/network-security-layout-360w.webp","/assets/images/network-security-layout-360w.webp",200,"preserve public asset"
+"/assets/images/network-security-layout-720w.webp","/assets/images/network-security-layout-720w.webp",200,"preserve public asset"
+"/assets/images/network-security-layout.webp","/assets/images/network-security-layout.webp",200,"preserve public asset"
+"/assets/images/network-topology-lab-360w.webp","/assets/images/network-topology-lab-360w.webp",200,"preserve public asset"
+"/assets/images/network-topology-lab-720w.webp","/assets/images/network-topology-lab-720w.webp",200,"preserve public asset"
+"/assets/images/network-topology-lab.webp","/assets/images/network-topology-lab.webp",200,"preserve public asset"
+"/assets/images/pcap-analysis-workbench-1080w.webp","/assets/images/pcap-analysis-workbench-1080w.webp",200,"preserve public asset"
+"/assets/images/pcap-analysis-workbench-360w.webp","/assets/images/pcap-analysis-workbench-360w.webp",200,"preserve public asset"
+"/assets/images/pcap-analysis-workbench-720w.webp","/assets/images/pcap-analysis-workbench-720w.webp",200,"preserve public asset"
+"/assets/images/pcap-analysis-workbench.webp","/assets/images/pcap-analysis-workbench.webp",200,"preserve public asset"
+"/assets/images/reverse-engineering-disassembly-360w.webp","/assets/images/reverse-engineering-disassembly-360w.webp",200,"preserve public asset"
+"/assets/images/reverse-engineering-disassembly-720w.webp","/assets/images/reverse-engineering-disassembly-720w.webp",200,"preserve public asset"
+"/assets/images/reverse-engineering-disassembly.webp","/assets/images/reverse-engineering-disassembly.webp",200,"preserve public asset"
+"/assets/images/reverse-engineering-file-inspection-360w.webp","/assets/images/reverse-engineering-file-inspection-360w.webp",200,"preserve public asset"
+"/assets/images/reverse-engineering-file-inspection-720w.webp","/assets/images/reverse-engineering-file-inspection-720w.webp",200,"preserve public asset"
+"/assets/images/reverse-engineering-file-inspection.webp","/assets/images/reverse-engineering-file-inspection.webp",200,"preserve public asset"
+"/assets/images/security-lab-file-workflow-360w.webp","/assets/images/security-lab-file-workflow-360w.webp",200,"preserve public asset"
+"/assets/images/security-lab-file-workflow-720w.webp","/assets/images/security-lab-file-workflow-720w.webp",200,"preserve public asset"
+"/assets/images/security-lab-file-workflow.webp","/assets/images/security-lab-file-workflow.webp",200,"preserve public asset"
+"/assets/images/security-orchestration-workflow-1080w.webp","/assets/images/security-orchestration-workflow-1080w.webp",200,"preserve public asset"
+"/assets/images/security-orchestration-workflow-360w.webp","/assets/images/security-orchestration-workflow-360w.webp",200,"preserve public asset"
+"/assets/images/security-orchestration-workflow-720w.webp","/assets/images/security-orchestration-workflow-720w.webp",200,"preserve public asset"
+"/assets/images/security-orchestration-workflow.webp","/assets/images/security-orchestration-workflow.webp",200,"preserve public asset"
+"/assets/images/segmented-network-zones-360w.webp","/assets/images/segmented-network-zones-360w.webp",200,"preserve public asset"
+"/assets/images/segmented-network-zones-720w.webp","/assets/images/segmented-network-zones-720w.webp",200,"preserve public asset"
+"/assets/images/segmented-network-zones.webp","/assets/images/segmented-network-zones.webp",200,"preserve public asset"
+"/assets/images/server-room-design-360w.webp","/assets/images/server-room-design-360w.webp",200,"preserve public asset"
+"/assets/images/server-room-design-720w.webp","/assets/images/server-room-design-720w.webp",200,"preserve public asset"
+"/assets/images/server-room-design.webp","/assets/images/server-room-design.webp",200,"preserve public asset"
+"/assets/images/sigma-log-analysis-1080w.webp","/assets/images/sigma-log-analysis-1080w.webp",200,"preserve public asset"
+"/assets/images/sigma-log-analysis-360w.webp","/assets/images/sigma-log-analysis-360w.webp",200,"preserve public asset"
+"/assets/images/sigma-log-analysis-720w.webp","/assets/images/sigma-log-analysis-720w.webp",200,"preserve public asset"
+"/assets/images/sigma-log-analysis.webp","/assets/images/sigma-log-analysis.webp",200,"preserve public asset"
+"/assets/images/soar-automation-flow-1080w.webp","/assets/images/soar-automation-flow-1080w.webp",200,"preserve public asset"
+"/assets/images/soar-automation-flow-360w.webp","/assets/images/soar-automation-flow-360w.webp",200,"preserve public asset"
+"/assets/images/soar-automation-flow-720w.webp","/assets/images/soar-automation-flow-720w.webp",200,"preserve public asset"
+"/assets/images/soar-automation-flow.webp","/assets/images/soar-automation-flow.webp",200,"preserve public asset"
+"/assets/images/soc-soar-workflow-wazuh-1080w.webp","/assets/images/soc-soar-workflow-wazuh-1080w.webp",200,"preserve public asset"
+"/assets/images/soc-soar-workflow-wazuh-360w.webp","/assets/images/soc-soar-workflow-wazuh-360w.webp",200,"preserve public asset"
+"/assets/images/soc-soar-workflow-wazuh-720w.webp","/assets/images/soc-soar-workflow-wazuh-720w.webp",200,"preserve public asset"
+"/assets/images/soc-soar-workflow-wazuh.webp","/assets/images/soc-soar-workflow-wazuh.webp",200,"preserve public asset"
+"/assets/images/teacher-student-tracking-register-1080w.webp","/assets/images/teacher-student-tracking-register-1080w.webp",200,"preserve public asset"
+"/assets/images/teacher-student-tracking-register-360w.webp","/assets/images/teacher-student-tracking-register-360w.webp",200,"preserve public asset"
+"/assets/images/teacher-student-tracking-register-720w.webp","/assets/images/teacher-student-tracking-register-720w.webp",200,"preserve public asset"
+"/assets/images/teacher-student-tracking-register.webp","/assets/images/teacher-student-tracking-register.webp",200,"preserve public asset"
+"/assets/images/threat-response-automation-1080w.webp","/assets/images/threat-response-automation-1080w.webp",200,"preserve public asset"
+"/assets/images/threat-response-automation-360w.webp","/assets/images/threat-response-automation-360w.webp",200,"preserve public asset"
+"/assets/images/threat-response-automation-720w.webp","/assets/images/threat-response-automation-720w.webp",200,"preserve public asset"
+"/assets/images/threat-response-automation.webp","/assets/images/threat-response-automation.webp",200,"preserve public asset"
+"/assets/images/vulnerability-lab-results-360w.webp","/assets/images/vulnerability-lab-results-360w.webp",200,"preserve public asset"
+"/assets/images/vulnerability-lab-results-720w.webp","/assets/images/vulnerability-lab-results-720w.webp",200,"preserve public asset"
+"/assets/images/vulnerability-lab-results.webp","/assets/images/vulnerability-lab-results.webp",200,"preserve public asset"
+"/assets/images/windows-event-log-dashboard-1080w.webp","/assets/images/windows-event-log-dashboard-1080w.webp",200,"preserve public asset"
+"/assets/images/windows-event-log-dashboard-360w.webp","/assets/images/windows-event-log-dashboard-360w.webp",200,"preserve public asset"
+"/assets/images/windows-event-log-dashboard-720w.webp","/assets/images/windows-event-log-dashboard-720w.webp",200,"preserve public asset"
+"/assets/images/windows-event-log-dashboard.webp","/assets/images/windows-event-log-dashboard.webp",200,"preserve public asset"
+"/assets/images/wireshark-traffic-review-1080w.webp","/assets/images/wireshark-traffic-review-1080w.webp",200,"preserve public asset"
+"/assets/images/wireshark-traffic-review-360w.webp","/assets/images/wireshark-traffic-review-360w.webp",200,"preserve public asset"
+"/assets/images/wireshark-traffic-review-720w.webp","/assets/images/wireshark-traffic-review-720w.webp",200,"preserve public asset"
+"/assets/images/wireshark-traffic-review.webp","/assets/images/wireshark-traffic-review.webp",200,"preserve public asset"

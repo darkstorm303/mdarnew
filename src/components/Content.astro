@@ -1,0 +1,11 @@
+---
+import Hero from './Hero.astro';
+import ServiceCard from './ServiceCard.astro';
+import cards from '../content/cards.json';
+import {Image} from 'astro:assets';
+import type {ImageMetadata} from 'astro';
+interface Props{html:string}
+const parts=Astro.props.html.split(/(<div data-(?:home-hero|service-card|service-image)(?:="[^"]*")?><\/div>)/g);
+const images=import.meta.glob<{default:ImageMetadata}>('../assets/services/*.webp',{eager:true});
+---
+{parts.map(part=>{const card=part.match(/data-service-card="([^"]+)"/);const im=part.match(/data-service-image="([^"]+)"/);return part.includes('data-home-hero')?<Hero/>:card?<ServiceCard {...cards[card[1] as keyof typeof cards]}/>:im?<Image src={images[`../assets/services/${im[1]}.webp`].default} alt="صورة مجال الخدمة" widths={[480,800,1200]} sizes="(max-width: 800px) 90vw, 520px" loading="eager"/>:<Fragment set:html={part}/>})}

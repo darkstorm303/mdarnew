@@ -1,0 +1,370 @@
+[
+  {
+    "theme": "light",
+    "width": 360,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "light",
+    "width": 430,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "light",
+    "width": 1024,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "light",
+    "width": 1531,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "light",
+    "width": 1920,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "width": 360,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "width": 430,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      },
+      {
+        "padding": "24px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "width": 1024,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "width": 1531,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "width": 1920,
+    "overflow": false,
+    "cards": [
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      },
+      {
+        "padding": "30px 32px",
+        "contained": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "old": "https://developer.android.com/privacy-and-security",
+    "url": "https://developer.android.com/privacy-and-security/security-tips",
+    "status": 200
+  },
+  {
+    "old": "https://support.google.com/docs/topic/9055404",
+    "url": "https://support.google.com/docs/answer/2763168?hl=ar",
+    "status": 200
+  },
+  {
+    "old": "https://www.kau.edu.sa/Home.aspx",
+    "url": "https://www.kau.edu.sa/",
+    "status": 200
+  },
+  {
+    "old": "https://www.pnu.edu.sa/ar/Pages/home.aspx",
+    "url": "https://pnu.edu.sa/ar/",
+    "status": 200
+  },
+  {
+    "old": "https://pnu.edu.sa/ar/Deanship/postgraduate/Documents/1445/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%A5%D8%B1%D8%B4%D8%A7%D8%AF%D9%8A%20%D9%84%D8%B7%D8%A7%D9%84%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A%D8%A7.pdf",
+    "url": "https://pnu.edu.sa/ar/Deanship/postgraduate/Lists/Guidelines/Attachments/5/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%A7%D9%95%D8%B1%D8%B4%D8%A7%D8%AF%D9%8A%20%20%D9%84%D8%B7%D8%A7%D9%84%D8%A8%D9%80%D9%80%D8%A9%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A%D8%A7%20%D9%A1%D9%A4%D9%A4%D9%A5%D9%87%D9%80%20%D9%A3%D9%A0-%D9%A8-%D9%A2%D9%A0%D9%A2%D9%A4%D9%85.pdf",
+    "status": 404
+  },
+  {
+    "old": "https://pnu.edu.sa/ar/Deanship/postgraduate/Lists/Guidelines/Attachments/5/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%A7%D9%95%D8%B1%D8%B4%D8%A7%D8%AF%D9%8A%20%20%D9%84%D8%B7%D8%A7%D9%84%D8%A8%D9%80%D9%80%D8%A9%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A%D8%A7%20%D9%A1%D9%A4%D9%A4%D9%A5%D9%87%D9%80%20%D9%A3%D9%A0-%D9%A8-%D9%A2%D9%A0%D9%A2%D9%A4%D9%85.pdf",
+    "url": "https://pnu.edu.sa/ar/Deanship/postgraduate/pages/guid.aspx",
+    "status": 200
+  },
+  {
+    "old": "https://www.um.edu.sa/en/%D8%B9%D9%85%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A-2/",
+    "url": "https://www.um.edu.sa/",
+    "status": 200
+  }
+]

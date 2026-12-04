@@ -1,0 +1,1178 @@
+{
+  "card-0": {
+    "title": "الدعم الأكاديمي والخدمات الطلابية",
+    "description": "مساندة دراسية منظمة تساعد الطالب على الفهم والتخطيط والمراجعة.",
+    "url": "/services/academic-support/",
+    "image": "academic-support"
+  },
+  "card-1": {
+    "title": "الدعم البحثي وخطط البحث",
+    "description": "مساندة في تنظيم البحث، مراجعة الخطة، وتطوير وضوح المنهجية.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-2": {
+    "title": "التدقيق اللغوي والتنسيق الأكاديمي",
+    "description": "تحسين سلامة النص وتنظيمه مع الالتزام بدليل التنسيق المطلوب.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-3": {
+    "title": "العروض التقديمية والترجمة والتلخيص",
+    "description": "تنظيم المحتوى وعرضه بصرياً، مع تلخيص وترجمة أكاديمية واضحة.",
+    "url": "/services/presentations-translation/",
+    "image": "presentations-translation"
+  },
+  "card-4": {
+    "title": "البرمجة وهندسة البرمجيات",
+    "description": "شرح ومراجعة مشاريع البرمجة وقواعد البيانات وتطبيقات الويب والجوال.",
+    "url": "/services/programming-software/",
+    "image": "programming-software"
+  },
+  "card-5": {
+    "title": "الشبكات وهندسة الاتصالات",
+    "description": "تصميم وتوثيق شبكات المؤسسات والفروع، وشرح مفاهيم التوجيه والتبديل.",
+    "url": "/services/network-engineering/",
+    "image": "network-engineering"
+  },
+  "card-6": {
+    "title": "الأمن السيبراني والتحقيق الجنائي الرقمي",
+    "description": "مساندة تعليمية ومختبرية في التحليل الأمني، السجلات، الأدلة الرقمية والاستجابة للحوادث.",
+    "url": "/services/cybersecurity-dfir/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-7": {
+    "title": "الذكاء الاصطناعي وتحليل البيانات",
+    "description": "مساندة في مشاريع تعلم الآلة وتحليل البيانات والتحليل الإحصائي.",
+    "url": "/services/ai-data-analysis/",
+    "image": "ai-data-analysis"
+  },
+  "card-8": {
+    "title": "إنترنت الأشياء والأنظمة المضمنة",
+    "description": "شرح ومراجعة نماذج ESP32 وArduino والحساسات والاتصال الآمن.",
+    "url": "/services/iot-embedded/",
+    "image": "iot-embedded"
+  },
+  "card-9": {
+    "title": "خدمات المعلمين والمدربين",
+    "description": "إعداد موارد تعليمية منظمة تساعد على الشرح والتقييم والمتابعة.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-10": {
+    "title": "الدعم الأكاديمي والخدمات الطلابية",
+    "description": "مساندة دراسية منظمة تساعد الطالب على الفهم والتخطيط والمراجعة.",
+    "url": "/services/academic-support/",
+    "image": "academic-support"
+  },
+  "card-11": {
+    "title": "الدعم البحثي وخطط البحث",
+    "description": "مساندة في تنظيم البحث، مراجعة الخطة، وتطوير وضوح المنهجية.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-12": {
+    "title": "التدقيق اللغوي والتنسيق الأكاديمي",
+    "description": "تحسين سلامة النص وتنظيمه مع الالتزام بدليل التنسيق المطلوب.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-13": {
+    "title": "العروض التقديمية والترجمة والتلخيص",
+    "description": "تنظيم المحتوى وعرضه بصرياً، مع تلخيص وترجمة أكاديمية واضحة.",
+    "url": "/services/presentations-translation/",
+    "image": "presentations-translation"
+  },
+  "card-14": {
+    "title": "البرمجة وهندسة البرمجيات",
+    "description": "شرح ومراجعة مشاريع البرمجة وقواعد البيانات وتطبيقات الويب والجوال.",
+    "url": "/services/programming-software/",
+    "image": "programming-software"
+  },
+  "card-15": {
+    "title": "الشبكات وهندسة الاتصالات",
+    "description": "تصميم وتوثيق شبكات المؤسسات والفروع، وشرح مفاهيم التوجيه والتبديل.",
+    "url": "/services/network-engineering/",
+    "image": "network-engineering"
+  },
+  "card-16": {
+    "title": "الأمن السيبراني والتحقيق الجنائي الرقمي",
+    "description": "مساندة تعليمية ومختبرية في التحليل الأمني، السجلات، الأدلة الرقمية والاستجابة للحوادث.",
+    "url": "/services/cybersecurity-dfir/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-17": {
+    "title": "الذكاء الاصطناعي وتحليل البيانات",
+    "description": "مساندة في مشاريع تعلم الآلة وتحليل البيانات والتحليل الإحصائي.",
+    "url": "/services/ai-data-analysis/",
+    "image": "ai-data-analysis"
+  },
+  "card-18": {
+    "title": "إنترنت الأشياء والأنظمة المضمنة",
+    "description": "شرح ومراجعة نماذج ESP32 وArduino والحساسات والاتصال الآمن.",
+    "url": "/services/iot-embedded/",
+    "image": "iot-embedded"
+  },
+  "card-19": {
+    "title": "خدمات المعلمين والمدربين",
+    "description": "إعداد موارد تعليمية منظمة تساعد على الشرح والتقييم والمتابعة.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-20": {
+    "title": "إعداد خطة البحث والمقترح البحثي",
+    "description": "تنظيم سؤال البحث وأهدافه ومنهجيته في خطة واضحة.",
+    "url": "/services/research-proposal-planning/",
+    "image": "research-support"
+  },
+  "card-21": {
+    "title": "مراجعة الدراسات السابقة وLiterature Review",
+    "description": "تنظيم المصادر ومقارنة الدراسات السابقة وبناء عرض نقدي مترابط.",
+    "url": "/services/literature-review-support/",
+    "image": "research-support"
+  },
+  "card-22": {
+    "title": "شرح الواجبات والتكاليف الجامعية",
+    "description": "فهم التعليمات وتقسيم التكليف ومراجعة محاولة الطالب.",
+    "url": "/services/assignment-guidance/",
+    "image": "academic-support"
+  },
+  "card-23": {
+    "title": "توجيه مشروع التخرج وCapstone Project",
+    "description": "تخطيط المشروع وتوثيق مراحله والاستعداد لعرضه ومناقشته.",
+    "url": "/services/graduation-project-planning/",
+    "image": "academic-support"
+  },
+  "card-24": {
+    "title": "التقارير الأكاديمية ودراسات الحالة",
+    "description": "تنظيم التقرير وتحليل الحالة وربط النتائج بالأدلة.",
+    "url": "/services/academic-reports-case-studies/",
+    "image": "research-support"
+  },
+  "card-25": {
+    "title": "تصميم العروض والبوسترات والإنفوجرافيك الأكاديمي",
+    "description": "عرض الأفكار والنتائج بصرياً من دون إغراق الشرائح بالنص.",
+    "url": "/services/presentation-poster-infographic/",
+    "image": "presentations-translation"
+  },
+  "card-26": {
+    "title": "الترجمة الأكاديمية والتلخيص والخرائط الذهنية",
+    "description": "ترجمة المصطلحات وتلخيص المادة بما يحفظ معناها وسياقها.",
+    "url": "/services/academic-translation-summaries/",
+    "image": "presentations-translation"
+  },
+  "card-27": {
+    "title": "تصميم السيرة الذاتية وCV المتوافق مع ATS",
+    "description": "تنظيم خبراتك ومهاراتك في سيرة واضحة وقابلة للقراءة.",
+    "url": "/services/cv-ats-resume-design/",
+    "image": "presentations-translation"
+  },
+  "card-28": {
+    "title": "مشاريع Python وشرح الأكواد والأتمتة",
+    "description": "شرح Python ومراجعة الأكواد وتحليل الأخطاء ضمن سياق تعليمي.",
+    "url": "/services/python-programming-support/",
+    "image": "programming-software"
+  },
+  "card-29": {
+    "title": "مشاريع الويب والجوال وهندسة البرمجيات",
+    "description": "مساندة في React وJavaScript وPHP وFlutter وواجهات API.",
+    "url": "/services/web-mobile-software-support/",
+    "image": "programming-software"
+  },
+  "card-30": {
+    "title": "قواعد البيانات وتحليل وتصميم النظم",
+    "description": "مراجعة SQL وERD وUML ومتطلبات النظام وربطها بالحل.",
+    "url": "/services/database-system-analysis/",
+    "image": "programming-software"
+  },
+  "card-31": {
+    "title": "مشاريع Linux وDocker وDevOps التعليمية",
+    "description": "فهم بيئة التشغيل والحاويات والتوثيق ومبادئ النشر.",
+    "url": "/services/devops-linux-docker/",
+    "image": "programming-software"
+  },
+  "card-32": {
+    "title": "تصميم الشبكات وPacket Tracer ومشاريع CCNA",
+    "description": "بناء مخطط وعناوين واختبارات واضحة لشبكات الفروع والمختبرات.",
+    "url": "/services/network-design-packet-tracer/",
+    "image": "network-engineering"
+  },
+  "card-33": {
+    "title": "التحقيق الجنائي الرقمي وتحليل PCAP وWireshark",
+    "description": "تحليل حركة الشبكة والسجلات وربط المؤشرات ضمن مختبر مصرح.",
+    "url": "/services/digital-forensics-wireshark-pcap/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-34": {
+    "title": "مشاريع SOC وSIEM وSOAR باستخدام Wazuh",
+    "description": "فهم التنبيهات وربط السجلات وأتمتة خطوات الاستجابة في مختبر.",
+    "url": "/services/soc-siem-soar-wazuh/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-35": {
+    "title": "تحليل أمن تطبيق Android وAPK باستخدام MobSF",
+    "description": "قراءة نتائج Manifest والتحليل الثابت والسلوكي بعين نقدية.",
+    "url": "/services/android-app-security-mobsf/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-36": {
+    "title": "تحليل البرمجيات الخبيثة والهندسة العكسية",
+    "description": "فهم مؤشرات الملفات والتعليمات في مختبر معزول ومصرح.",
+    "url": "/services/malware-reverse-engineering-lab/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-37": {
+    "title": "أمن تطبيقات الويب وOWASP واختبارات المختبر",
+    "description": "فهم ضوابط Web Security والتحقق ضمن تطبيق تملكه أو مختبر تدريبي.",
+    "url": "/services/web-security-owasp-labs/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-38": {
+    "title": "أمن السحابة والحوكمة وNIST وISO 27001",
+    "description": "فهم IAM والمخاطر والضوابط ضمن مشروع دراسي أو مراجعة وثائق.",
+    "url": "/services/cloud-security-governance/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-39": {
+    "title": "مشاريع الذكاء الاصطناعي وتحليل البيانات وSPSS",
+    "description": "مساندة في ML وNLP والرؤية الحاسوبية والاستبيانات والبيانات.",
+    "url": "/services/ai-data-spss-powerbi/",
+    "image": "ai-data-analysis"
+  },
+  "card-40": {
+    "title": "مشاريع IoT وESP32 وArduino والأنظمة المضمنة",
+    "description": "توصيل الحساسات وقراءة البيانات وتوثيق نموذج إنترنت الأشياء.",
+    "url": "/services/iot-esp32-arduino-projects/",
+    "image": "iot-embedded"
+  },
+  "card-41": {
+    "title": "موارد المعلمين والاختبارات وأوراق العمل",
+    "description": "إعداد موارد تقييم ومتابعة منظمة بحسب هدف الدرس والفئة.",
+    "url": "/services/teacher-assessment-resources/",
+    "image": "teacher-resources"
+  },
+  "card-42": {
+    "title": "شرح الواجبات والتكاليف الجامعية",
+    "description": "فهم التعليمات وتقسيم التكليف ومراجعة محاولة الطالب.",
+    "url": "/services/assignment-guidance/",
+    "image": "academic-support"
+  },
+  "card-43": {
+    "title": "توجيه مشروع التخرج وCapstone Project",
+    "description": "تخطيط المشروع وتوثيق مراحله والاستعداد لعرضه ومناقشته.",
+    "url": "/services/graduation-project-planning/",
+    "image": "academic-support"
+  },
+  "card-44": {
+    "title": "مشاريع الذكاء الاصطناعي وتحليل البيانات وSPSS",
+    "description": "مساندة في ML وNLP والرؤية الحاسوبية والاستبيانات والبيانات.",
+    "url": "/services/ai-data-spss-powerbi/",
+    "image": "ai-data-analysis"
+  },
+  "card-45": {
+    "title": "التحقيق الجنائي الرقمي وتحليل PCAP وWireshark",
+    "description": "تحليل حركة الشبكة والسجلات وربط المؤشرات ضمن مختبر مصرح.",
+    "url": "/services/digital-forensics-wireshark-pcap/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-46": {
+    "title": "مشاريع SOC وSIEM وSOAR باستخدام Wazuh",
+    "description": "فهم التنبيهات وربط السجلات وأتمتة خطوات الاستجابة في مختبر.",
+    "url": "/services/soc-siem-soar-wazuh/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-47": {
+    "title": "تحليل أمن تطبيق Android وAPK باستخدام MobSF",
+    "description": "قراءة نتائج Manifest والتحليل الثابت والسلوكي بعين نقدية.",
+    "url": "/services/android-app-security-mobsf/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-48": {
+    "title": "تحليل البرمجيات الخبيثة والهندسة العكسية",
+    "description": "فهم مؤشرات الملفات والتعليمات في مختبر معزول ومصرح.",
+    "url": "/services/malware-reverse-engineering-lab/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-49": {
+    "title": "أمن تطبيقات الويب وOWASP واختبارات المختبر",
+    "description": "فهم ضوابط Web Security والتحقق ضمن تطبيق تملكه أو مختبر تدريبي.",
+    "url": "/services/web-security-owasp-labs/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-50": {
+    "title": "أمن السحابة والحوكمة وNIST وISO 27001",
+    "description": "فهم IAM والمخاطر والضوابط ضمن مشروع دراسي أو مراجعة وثائق.",
+    "url": "/services/cloud-security-governance/",
+    "image": "cybersecurity-dfir"
+  },
+  "card-51": {
+    "title": "مشاريع IoT وESP32 وArduino والأنظمة المضمنة",
+    "description": "توصيل الحساسات وقراءة البيانات وتوثيق نموذج إنترنت الأشياء.",
+    "url": "/services/iot-esp32-arduino-projects/",
+    "image": "iot-embedded"
+  },
+  "card-52": {
+    "title": "تصميم الشبكات وPacket Tracer ومشاريع CCNA",
+    "description": "بناء مخطط وعناوين واختبارات واضحة لشبكات الفروع والمختبرات.",
+    "url": "/services/network-design-packet-tracer/",
+    "image": "network-engineering"
+  },
+  "card-53": {
+    "title": "تصميم العروض والبوسترات والإنفوجرافيك الأكاديمي",
+    "description": "عرض الأفكار والنتائج بصرياً من دون إغراق الشرائح بالنص.",
+    "url": "/services/presentation-poster-infographic/",
+    "image": "presentations-translation"
+  },
+  "card-54": {
+    "title": "الترجمة الأكاديمية والتلخيص والخرائط الذهنية",
+    "description": "ترجمة المصطلحات وتلخيص المادة بما يحفظ معناها وسياقها.",
+    "url": "/services/academic-translation-summaries/",
+    "image": "presentations-translation"
+  },
+  "card-55": {
+    "title": "تصميم السيرة الذاتية وCV المتوافق مع ATS",
+    "description": "تنظيم خبراتك ومهاراتك في سيرة واضحة وقابلة للقراءة.",
+    "url": "/services/cv-ats-resume-design/",
+    "image": "presentations-translation"
+  },
+  "card-56": {
+    "title": "مشاريع Python وشرح الأكواد والأتمتة",
+    "description": "شرح Python ومراجعة الأكواد وتحليل الأخطاء ضمن سياق تعليمي.",
+    "url": "/services/python-programming-support/",
+    "image": "programming-software"
+  },
+  "card-57": {
+    "title": "مشاريع الويب والجوال وهندسة البرمجيات",
+    "description": "مساندة في React وJavaScript وPHP وFlutter وواجهات API.",
+    "url": "/services/web-mobile-software-support/",
+    "image": "programming-software"
+  },
+  "card-58": {
+    "title": "قواعد البيانات وتحليل وتصميم النظم",
+    "description": "مراجعة SQL وERD وUML ومتطلبات النظام وربطها بالحل.",
+    "url": "/services/database-system-analysis/",
+    "image": "programming-software"
+  },
+  "card-59": {
+    "title": "مشاريع Linux وDocker وDevOps التعليمية",
+    "description": "فهم بيئة التشغيل والحاويات والتوثيق ومبادئ النشر.",
+    "url": "/services/devops-linux-docker/",
+    "image": "programming-software"
+  },
+  "card-60": {
+    "title": "إعداد خطة البحث والمقترح البحثي",
+    "description": "تنظيم سؤال البحث وأهدافه ومنهجيته في خطة واضحة.",
+    "url": "/services/research-proposal-planning/",
+    "image": "research-support"
+  },
+  "card-61": {
+    "title": "مراجعة الدراسات السابقة وLiterature Review",
+    "description": "تنظيم المصادر ومقارنة الدراسات السابقة وبناء عرض نقدي مترابط.",
+    "url": "/services/literature-review-support/",
+    "image": "research-support"
+  },
+  "card-62": {
+    "title": "التقارير الأكاديمية ودراسات الحالة",
+    "description": "تنظيم التقرير وتحليل الحالة وربط النتائج بالأدلة.",
+    "url": "/services/academic-reports-case-studies/",
+    "image": "research-support"
+  },
+  "card-63": {
+    "title": "موارد المعلمين والاختبارات وأوراق العمل",
+    "description": "إعداد موارد تقييم ومتابعة منظمة بحسب هدف الدرس والفئة.",
+    "url": "/services/teacher-assessment-resources/",
+    "image": "teacher-resources"
+  },
+  "card-64": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-65": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-66": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-67": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-68": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-69": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-70": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-71": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-72": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-73": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-74": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-75": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-76": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-77": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-78": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-79": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-80": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-81": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-82": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-83": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-84": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-85": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-86": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-87": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-88": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-89": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-90": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-91": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-92": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-93": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-94": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-95": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-96": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-97": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-98": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-99": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-100": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-101": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-102": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-103": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-104": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-105": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-106": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-107": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-108": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-109": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-110": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-111": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-112": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-113": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-114": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-115": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-116": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-117": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-118": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-119": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-120": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-121": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-122": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-123": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-124": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-125": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-126": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-127": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-128": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-129": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-130": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-131": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-132": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-133": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-134": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-135": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-136": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-137": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-138": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-139": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-140": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-141": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-142": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-143": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-144": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-145": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-146": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-147": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-148": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-149": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-150": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-151": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-152": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-153": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-154": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-155": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-156": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-157": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-158": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-159": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-160": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-161": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-162": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-163": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-164": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-165": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-166": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-167": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-168": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-169": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-170": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-171": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-172": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-173": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-174": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-175": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-176": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-177": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-178": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-179": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-180": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-181": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-182": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-183": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-184": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-185": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-186": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-187": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-188": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-189": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-190": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-191": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-192": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  },
+  "card-193": {
+    "title": "الخطة والمقترح",
+    "description": "توجيه في وضوح المشكلة والسؤال والأهداف والمنهج، مع مراجعة ما كتبه الطالب.",
+    "url": "/services/research-support/",
+    "image": "research-support"
+  },
+  "card-194": {
+    "title": "التدقيق والتنسيق",
+    "description": "مراجعة لغوية وشكلية بعد تزويد الفريق بدليل البرنامج المعتمد.",
+    "url": "/services/proofreading-formatting/",
+    "image": "proofreading-formatting"
+  },
+  "card-195": {
+    "title": "المعلمون والمراحل الدراسية",
+    "description": "موارد تعليمية وعروض ومواد مساندة تتناسب مع المرحلة والهدف التعليمي.",
+    "url": "/services/teacher-resources/",
+    "image": "teacher-resources"
+  }
+}

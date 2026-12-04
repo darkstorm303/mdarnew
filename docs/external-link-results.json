@@ -1,0 +1,452 @@
+[
+  {
+    "url": "https://apastyle.apa.org/",
+    "status": 200,
+    "finalUrl": "https://apastyle.apa.org/"
+  },
+  {
+    "url": "https://react.dev/learn",
+    "status": 200,
+    "finalUrl": "https://react.dev/learn"
+  },
+  {
+    "url": "https://documentation.wazuh.com/current/",
+    "status": 200,
+    "finalUrl": "https://documentation.wazuh.com/current/"
+  },
+  {
+    "url": "https://docs.docker.com/",
+    "status": 200,
+    "finalUrl": "https://docs.docker.com/"
+  },
+  {
+    "url": "https://developer.android.com/privacy-and-security",
+    "status": 404,
+    "finalUrl": "https://developer.android.com/privacy-and-security"
+  },
+  {
+    "url": "https://www.nist.gov/cyberframework",
+    "status": 200,
+    "finalUrl": "https://www.nist.gov/cyberframework"
+  },
+  {
+    "url": "https://www.ibm.com/docs/en/spss-statistics",
+    "status": 403,
+    "finalUrl": "https://www.ibm.com/docs/en/spss-statistics"
+  },
+  {
+    "url": "https://docs.arduino.cc/",
+    "status": 200,
+    "finalUrl": "https://docs.arduino.cc/"
+  },
+  {
+    "url": "https://www.wireshark.org/docs/",
+    "status": 200,
+    "finalUrl": "https://www.wireshark.org/docs/"
+  },
+  {
+    "url": "https://docs.python.org/3/",
+    "status": 200,
+    "finalUrl": "https://docs.python.org/3/"
+  },
+  {
+    "url": "https://support.google.com/docs/topic/9055404",
+    "status": 404,
+    "finalUrl": "https://support.google.com/docs/topic/9055404"
+  },
+  {
+    "url": "https://docs.flutter.dev/",
+    "status": 200,
+    "finalUrl": "https://docs.flutter.dev/"
+  },
+  {
+    "url": "https://ghidra-sre.org/",
+    "status": 200,
+    "finalUrl": "https://github.com/NationalSecurityAgency/ghidra"
+  },
+  {
+    "url": "https://owasp.org/www-project-top-ten/",
+    "status": 200,
+    "finalUrl": "https://owasp.org/projects/top-ten"
+  },
+  {
+    "url": "https://www.moe.gov.sa/ar/education/higher-education/universitieslist",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://mobsf.github.io/docs/",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.um.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.um.edu.sa/"
+  },
+  {
+    "url": "https://bu.edu.sa/polices",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.um.edu.sa/en/%D8%B9%D9%85%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A-2/",
+    "status": 404,
+    "finalUrl": "https://www.um.edu.sa/en/%D8%B9%D9%85%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A-2/"
+  },
+  {
+    "url": "https://yu.edu.sa/resources-ar/research-ar/?lang=ar",
+    "status": 200,
+    "finalUrl": "https://yu.edu.sa/resources-ar/research-ar/?lang=ar"
+  },
+  {
+    "url": "https://bu.edu.sa/",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://gradschool.alfaisal.edu/thesis-manual",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.arabou.edu.sa/ar/students/guide/Documents/Student%20Guidee%202024.pdf",
+    "status": 200,
+    "finalUrl": "https://www.arabou.edu.sa/ar/students/guide/Documents/Student%20Guidee%202024.pdf"
+  },
+  {
+    "url": "https://yu.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://yu.edu.sa/"
+  },
+  {
+    "url": "https://www.ub.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.ub.edu.sa/"
+  },
+  {
+    "url": "https://www.alfaisal.edu/",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://dau.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://dau.edu.sa/"
+  },
+  {
+    "url": "https://journals.ub.edu.sa/ubjes/for_authors.html",
+    "status": 200,
+    "finalUrl": "https://journals.ub.edu.sa/ubjes/for_authors.html"
+  },
+  {
+    "url": "https://uom.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://uom.edu.sa/"
+  },
+  {
+    "url": "https://www.arabou.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.arabou.edu.sa/Pages/default.aspx"
+  },
+  {
+    "url": "https://repository.effatuniversity.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://repository.effatuniversity.edu.sa/"
+  },
+  {
+    "url": "https://www.fbsu.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.fbsu.edu.sa/"
+  },
+  {
+    "url": "https://www.dah.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.dah.edu.sa/en/pages/default.aspx"
+  },
+  {
+    "url": "https://www.uoh.edu.sa/Ar/Agencies/University-Agency-P-S-S-R/Documents/Guides/%D8%AF%D9%84%D9%8A%D9%84%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D9%84%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A%D8%A7.pdf",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.uoh.edu.sa/",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.effatuniversity.edu.sa/",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.iau.edu.sa/sites/default/files/resources/research_guide_for_postgraduate_programs_second_edition.pdf",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://imamu.edu.sa/",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://units.imamu.edu.sa/deanships/GRADUATE/circulations/Documents/Law3A.pdf",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.iau.edu.sa/ar",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.uhb.edu.sa/Pages/Home.aspx",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.jazanu.edu.sa/sites/default/files/2022-01/thesis.pdf",
+    "status": 403,
+    "finalUrl": "https://www.jazanu.edu.sa/sites/default/files/2022-01/thesis.pdf"
+  },
+  {
+    "url": "https://www.uj.edu.sa/sites/default/files/2024-02/hig_edu.pdf",
+    "status": 200,
+    "finalUrl": "https://www.uj.edu.sa/sites/default/files/2024-02/hig_edu.pdf"
+  },
+  {
+    "url": "https://iu.edu.sa/%D8%A7%D9%84%D8%A7%D9%86%D8%B8%D9%85%D8%A9-%D9%88%D8%A7%D9%84%D9%84%D9%88%D8%A7%D9%8A%D8%AD-226",
+    "status": 200,
+    "finalUrl": "https://iu.edu.sa/%D8%A7%D9%84%D8%A7%D9%86%D8%B8%D9%85%D8%A9-%D9%88%D8%A7%D9%84%D9%84%D9%88%D8%A7%D9%8A%D8%AD-226"
+  },
+  {
+    "url": "https://www.jazanu.edu.sa/",
+    "status": 403,
+    "finalUrl": "https://www.jazanu.edu.sa/"
+  },
+  {
+    "url": "https://iu.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://iu.edu.sa/"
+  },
+  {
+    "url": "https://ju.edu.sa/ar/effective-strategies-writing-scientific-thesis",
+    "status": 200,
+    "finalUrl": "https://ju.edu.sa/ar/effective-strategies-writing-scientific-thesis"
+  },
+  {
+    "url": "https://www.uj.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.uj.edu.sa/ar"
+  },
+  {
+    "url": "https://library.kaust.edu.sa/theses",
+    "status": 200,
+    "finalUrl": "https://library.kaust.edu.sa/theses"
+  },
+  {
+    "url": "https://graduatestudies.kau.edu.sa/Content-306-AR-35207",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://ics.kfupm.edu.sa/docs/default-source/default-document-library/thesis-guidelines.pdf?sfvrsn=45bf08cf_5",
+    "status": 200,
+    "finalUrl": "https://ics.kfupm.edu.sa/docs/default-source/default-document-library/thesis-guidelines.pdf?sfvrsn=45bf08cf_5"
+  },
+  {
+    "url": "https://www.kaust.edu.sa/ar",
+    "status": 200,
+    "finalUrl": "https://www.kaust.edu.sa/ar"
+  },
+  {
+    "url": "https://ju.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://ju.edu.sa/ar"
+  },
+  {
+    "url": "https://www.kau.edu.sa/Home.aspx",
+    "status": 404,
+    "finalUrl": "https://www.kau.edu.sa/Home.aspx"
+  },
+  {
+    "url": "https://www.kfupm.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.kfupm.edu.sa/"
+  },
+  {
+    "url": "https://www.kku.edu.sa/",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.ksau-hs.edu.sa/Arabic/Pages/default.aspx",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.mu.edu.sa/sites/default/files/2024-11/%D8%AF%D9%84%D9%8A%D9%84%20%D9%83%D8%AA%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D8%A6%D9%84%20%D8%A7%D9%84%D8%A8%D8%AD%D8%AB%D9%8A%D8%A9.pdf",
+    "status": 200,
+    "finalUrl": "https://www.mu.edu.sa/sites/default/files/2024-11/%D8%AF%D9%84%D9%8A%D9%84%20%D9%83%D8%AA%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D8%A6%D9%84%20%D8%A7%D9%84%D8%A8%D8%AD%D8%AB%D9%8A%D8%A9.pdf"
+  },
+  {
+    "url": "https://faculty.ksu.edu.sa/sites/default/files/dlyl_ktb_kht_lbhth_wlrsyl_llmy_1_2.pdf",
+    "status": 200,
+    "finalUrl": "https://faculty.ksu.edu.sa/sites/default/files/dlyl_ktb_kht_lbhth_wlrsyl_llmy_1_2.pdf"
+  },
+  {
+    "url": "https://www.mu.edu.sa/",
+    "status": 403,
+    "finalUrl": "https://www.mu.edu.sa/"
+  },
+  {
+    "url": "https://ksu.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://ksu.edu.sa/"
+  },
+  {
+    "url": "https://www.kfu.edu.sa/ar/Colleges/Education/Departments/Documents/D3.pdf",
+    "status": 200,
+    "finalUrl": "https://www.kfu.edu.sa/ar/Colleges/Education/Departments/Documents/D3.pdf"
+  },
+  {
+    "url": "https://dps.kku.edu.sa/ar/node/955",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.kfu.edu.sa/",
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "url": "https://www.nbu.edu.sa/ar/Pages/default.aspx",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://www.pmu.edu.sa/attachments/academics/pdf/graduate-student-handbook.pdf",
+    "status": 403,
+    "finalUrl": "https://www.pmu.edu.sa/attachments/academics/pdf/graduate-student-handbook.pdf"
+  },
+  {
+    "url": "https://www.pmu.edu.sa/",
+    "status": 403,
+    "finalUrl": "https://www.pmu.edu.sa/"
+  },
+  {
+    "url": "https://upm.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://upm.edu.sa/"
+  },
+  {
+    "url": "https://dps.psau.edu.sa/ar/node/7034",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://seu.edu.sa/media/1113815/gs_unifiedregulations_-aug2023.pdf",
+    "status": 200,
+    "finalUrl": "https://seu.edu.sa/media/1113815/gs_unifiedregulations_-aug2023.pdf"
+  },
+  {
+    "url": "https://education-college.nbu.edu.sa/sites/default/files/2025-11/%D8%AF%D9%84%D9%8A%D9%84%20%D9%83%D8%AA%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AE%D8%B7%D8%B7%20%D9%88%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D8%A6%D9%84%20%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9.pdf",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://portal.nu.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://portal.nu.edu.sa/ar/home"
+  },
+  {
+    "url": "https://seu.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://seu.edu.sa/"
+  },
+  {
+    "url": "https://psu.edu.sa/psu/articles/2023/05/04/e782-thesis-process-and-guidelines_1683197397.pdf",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://psu.edu.sa/",
+    "error": "fetch failed"
+  },
+  {
+    "url": "https://pnu.edu.sa/ar/Deanship/postgraduate/Documents/1445/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%A5%D8%B1%D8%B4%D8%A7%D8%AF%D9%8A%20%D9%84%D8%B7%D8%A7%D9%84%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A%D8%A7.pdf",
+    "status": 404,
+    "finalUrl": "https://pnu.edu.sa/ar/Deanship/postgraduate/Documents/1445/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%A5%D8%B1%D8%B4%D8%A7%D8%AF%D9%8A%20%D9%84%D8%B7%D8%A7%D9%84%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B9%D9%84%D9%8A%D8%A7.pdf"
+  },
+  {
+    "url": "https://www.pnu.edu.sa/ar/Pages/home.aspx",
+    "status": 404,
+    "finalUrl": "https://www.pnu.edu.sa/ar/Pages/home.aspx"
+  },
+  {
+    "url": "https://www.nu.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://portal.nu.edu.sa/ar/home"
+  },
+  {
+    "url": "https://www.qu.edu.sa/wp-content/uploads/2025/08/QU-Manual-for-preparing-scientific-theses.pdf",
+    "status": 200,
+    "finalUrl": "https://www.qu.edu.sa/wp-content/uploads/2025/08/QU-Manual-for-preparing-scientific-theses.pdf"
+  },
+  {
+    "url": "https://www.psau.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.psau.edu.sa/en"
+  },
+  {
+    "url": "https://www.riyadh.edu.sa/faqs?lang=ar",
+    "status": 200,
+    "finalUrl": "https://www.riyadh.edu.sa/faqs?lang=ar"
+  },
+  {
+    "url": "https://www.su.edu.sa/ar",
+    "status": 200,
+    "finalUrl": "https://www.su.edu.sa/ar"
+  },
+  {
+    "url": "https://www.riyadh.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.riyadh.edu.sa/"
+  },
+  {
+    "url": "https://www.qu.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.qu.edu.sa/"
+  },
+  {
+    "url": "https://www.ut.edu.sa/sites/default/files/2025-07/%D8%AF%D9%84%D9%8A%D9%84%20%D9%83%D8%AA%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D9%8A%D9%94%D9%84%20%D9%88%D8%A7%D9%84%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9%20%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9%20%D8%A8%D8%AC%D8%A7%D9%85%D8%B9%D8%A9%20%D8%AA%D8%A8%D9%88%D9%8312-03-%202022.pdf",
+    "status": 200,
+    "finalUrl": "https://www.ut.edu.sa/sites/default/files/2025-07/%D8%AF%D9%84%D9%8A%D9%84%20%D9%83%D8%AA%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D9%8A%D9%94%D9%84%20%D9%88%D8%A7%D9%84%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9%20%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9%20%D8%A8%D8%AC%D8%A7%D9%85%D8%B9%D8%A9%20%D8%AA%D8%A8%D9%88%D9%8312-03-%202022.pdf"
+  },
+  {
+    "url": "https://www.ut.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.ut.edu.sa/"
+  },
+  {
+    "url": "https://sr.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://new.sr.edu.sa/"
+  },
+  {
+    "url": "https://taibahu.edu.sa/Pages/AR/Sector/SectorPage.aspx?ID=45&PageId=117",
+    "status": 200,
+    "finalUrl": "https://www.taibahu.edu.sa/"
+  },
+  {
+    "url": "https://www.taibahu.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.taibahu.edu.sa/"
+  },
+  {
+    "url": "https://drive.uqu.edu.sa/_/gs/files/12th%20meeting/1437.pdf",
+    "status": 200,
+    "finalUrl": "https://drive.uqu.edu.sa/_/gs/files/12th%20meeting/1437.pdf"
+  },
+  {
+    "url": "https://www.ubt.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.ubt.edu.sa/"
+  },
+  {
+    "url": "https://www.tu.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://www.tu.edu.sa/"
+  },
+  {
+    "url": "https://www.tu.edu.sa/Attachments/1408149b-5061-48cc-85c2-12fc507856bf_.pdf",
+    "status": 200,
+    "finalUrl": "https://www.tu.edu.sa/Attachments/1408149b-5061-48cc-85c2-12fc507856bf_.pdf"
+  },
+  {
+    "url": "https://uqu.edu.sa/",
+    "status": 200,
+    "finalUrl": "https://uqu.edu.sa/"
+  },
+  {
+    "url": "https://old.su.edu.sa/ar/departments/postgraduate-management/forms?csrt=1172887451276519904",
+    "error": "fetch failed"
+  }
+]

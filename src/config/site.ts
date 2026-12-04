@@ -1,0 +1,2 @@
+export const site = { url: 'https://mdaralenjaz.vercel.app', name: 'مدار الإنجاز', englishName: 'MDAR ALENJAZ', phone: '+966533409865', whatsapp: 'https://wa.me/966533409865', description: 'مساندة أكاديمية وتقنية مسؤولة للطلاب والمعلمين في السعودية والخليج.' };
+export const navigation = [['/services/','الخدمات'],['/portfolio/','الأعمال'],['/guides/','الأدلة'],['/universities/','الجامعات'],['/about/','من نحن'],['/contact/','تواصل معنا']];

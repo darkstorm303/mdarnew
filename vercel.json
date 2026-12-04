@@ -1,0 +1,105 @@
+{
+  "framework": "astro",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "installCommand": "npm ci",
+  "cleanUrls": true,
+  "trailingSlash": true,
+  "headers": [
+    {
+      "source": "/assets/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/_astro/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; img-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/research_sources/official-guides/imam_graduate_manual.pdf",
+      "destination": "https://units.imamu.edu.sa/deanships/GRADUATE/circulations/Documents/Law3A.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/research_sources/official-guides/kfupm_ics_thesis_guidelines.pdf",
+      "destination": "https://ics.kfupm.edu.sa/docs/default-source/default-document-library/thesis-guidelines.pdf?sfvrsn=45bf08cf_5",
+      "permanent": true
+    },
+    {
+      "source": "/research_sources/official-guides/kfu_education_thesis_2022.pdf",
+      "destination": "https://www.kfu.edu.sa/ar/Colleges/Education/Departments/Documents/D3.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/research_sources/official-guides/kku_thesis_manual_2024.pdf",
+      "destination": "https://dps.kku.edu.sa/ar/node/955",
+      "permanent": true
+    },
+    {
+      "source": "/research_sources/official-guides/ksu_research_plan_and_thesis.pdf",
+      "destination": "https://faculty.ksu.edu.sa/sites/default/files/dlyl_ktb_kht_lbhth_wlrsyl_llmy_1_2.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/research_sources/official-guides/nbu_science_thesis_manual_2025.pdf",
+      "destination": "https://education-college.nbu.edu.sa/sites/default/files/2025-11/%D8%AF%D9%84%D9%8A%D9%84%20%D9%83%D8%AA%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AE%D8%B7%D8%B7%20%D9%88%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D8%A6%D9%84%20%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/research_sources/official-guides/pnu_grad_student_guide_1445.pdf",
+      "destination": "https://pnu.edu.sa/ar/Deanship/postgraduate/pages/guid.aspx",
+      "permanent": true
+    },
+    {
+      "source": "/research_sources/official-guides/qassim_thesis_manual_2025.pdf",
+      "destination": "https://www.qu.edu.sa/wp-content/uploads/2025/08/QU-Manual-for-preparing-scientific-theses.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/research_sources/official-guides/tabuk_thesis_manual_2022.pdf",
+      "destination": "https://www.ut.edu.sa/sites/default/files/2025-07/%D8%AF%D9%84%D9%8A%D9%84%20%D9%83%D8%AA%D8%A7%D8%A8%D8%A9%20%D8%A7%D9%84%D8%B1%D8%B3%D8%A7%D9%8A%D9%94%D9%84%20%D9%88%D8%A7%D9%84%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9%20%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9%20%D8%A8%D8%AC%D8%A7%D9%85%D8%B9%D8%A9%20%D8%AA%D8%A8%D9%88%D9%8312-03-%202022.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/research_sources/official-guides/taif_thesis_manual.pdf",
+      "destination": "https://www.tu.edu.sa/Attachments/1408149b-5061-48cc-85c2-12fc507856bf_.pdf",
+      "permanent": true
+    }
+  ]
+}

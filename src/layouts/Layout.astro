@@ -1,0 +1,24 @@
+---
+import SEOHead from '../components/SEOHead.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import {site,navigation} from '../config/site';
+import type {CollectionEntry} from 'astro:content';
+import '@fontsource-variable/noto-sans-arabic';
+import '../styles/global.css';
+import {getImage} from 'astro:assets';
+import darkLogo from '../../public/brand/mdar-logo-dark.webp';
+import lightLogo from '../../public/brand/mdar-logo-light.webp';
+const darkLogoUrl=(await getImage({src:darkLogo,width:144,format:'webp',quality:90})).src;
+const lightLogoUrl=(await getImage({src:lightLogo,width:144,format:'webp',quality:90})).src;
+interface Props{page:CollectionEntry<'pages'>['data']}
+const {page}=Astro.props;
+---
+<!doctype html><html lang="ar-SA" dir="rtl"><head><SEOHead page={page}/><script is:inline>try{const t=localStorage.getItem('madar-theme');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}</script></head><body>
+<a class="skip" href="#main">تجاوز إلى المحتوى</a><div class="topline"><div class="shell">مساندة تعليمية مسؤولة <span>السعودية · دول الخليج</span></div></div>
+<header class="header"><div class="shell navrow"><a class="brand" href="/" aria-label="مدار الإنجاز MDAR ALENJAZ — الرئيسية"><img class="logo-light" src={lightLogoUrl} width="72" height="72" alt="مدار الإنجاز"/><img class="logo-dark" src={darkLogoUrl} width="72" height="72" alt="مدار الإنجاز"/><span>مدار الإنجاز<small lang="en">MDAR ALENJAZ</small></span></a><nav class="navlinks" aria-label="التنقل الرئيسي">{navigation.map(([url,label])=><a href={url} aria-current={page.url.startsWith(url)?'page':undefined}>{label}</a>)}</nav><div class="nav-actions"><button id="theme-toggle" aria-label="تغيير المظهر" aria-pressed="false">المظهر</button><button id="menu-toggle" aria-controls="mobile-menu" aria-expanded="false">القائمة</button></div></div><nav id="mobile-menu" class="shell" aria-label="قائمة الهاتف" hidden>{navigation.map(([url,label])=><a href={url}>{label}</a>)}</nav></header>
+<main id="main"><slot/></main>
+<footer class="footer"><div class="shell footer-grid"><div><h2>{site.name}</h2><p>{site.description}</p><a class="button" href={site.whatsapp}>لنتحدث عن خطوتك القادمة</a></div><div><h2>اكتشف مدار الإنجاز</h2>{navigation.map(([url,label])=><a href={url}>{label}</a>)}</div><div><h2>تواصل ومعلومات</h2><a href="/portfolio/customer-feedback/">آراء العملاء</a><a href="/privacy/">سياسة الخصوصية</a><a href="/terms/">الشروط والأحكام</a><a href={'tel:'+site.phone} dir="ltr">+966 53 340 9865</a></div></div><div class="shell footer-bottom">مدار الإنجاز · مساندة قائمة على الشرح والتدريب والمراجعة، واحترام سياسات الجهات التعليمية.</div></footer>
+<dialog id="image-dialog"><button autofocus id="close-image">إغلاق المعاينة</button><img alt=""/></dialog>
+<WhatsAppButton/>
+<script src="../scripts/ui.ts"/></body></html>
+

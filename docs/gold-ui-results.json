@@ -1,0 +1,300 @@
+{
+  "results": [
+    {
+      "theme": "light",
+      "width": 360,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 360,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 360,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 430,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 430,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 430,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 1024,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 1024,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 1024,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 1531,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 1531,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "light",
+      "width": 1531,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 360,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 360,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 360,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 430,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 430,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 430,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 1024,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 1024,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 1024,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 1531,
+      "route": "/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 1531,
+      "route": "/guides/",
+      "overflow": false,
+      "borders": true
+    },
+    {
+      "theme": "dark",
+      "width": 1531,
+      "route": "/portfolio/",
+      "overflow": false,
+      "borders": true
+    }
+  ],
+  "failures": [],
+  "violations": []
+}

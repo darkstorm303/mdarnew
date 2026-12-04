@@ -1,0 +1,18 @@
+[
+  {
+    "theme": "light",
+    "status": 200,
+    "applied": "light",
+    "heroRequests": 1,
+    "correctImage": true,
+    "favicon": "/brand/favicon.webp"
+  },
+  {
+    "theme": "dark",
+    "status": 200,
+    "applied": "dark",
+    "heroRequests": 1,
+    "correctImage": true,
+    "favicon": "/brand/favicon.webp"
+  }
+]

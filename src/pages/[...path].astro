@@ -1,0 +1,8 @@
+---
+import {getCollection} from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Content from '../components/Content.astro';
+export async function getStaticPaths(){return (await getCollection('pages')).filter(p=>p.data.url!=='/404.html').map(p=>({params:{path:p.data.url==='/'?undefined:p.data.url.slice(1,-1)},props:{page:p.data}}))}
+const {page}=Astro.props;
+---
+<Layout page={page}><Content html={page.html}/></Layout>
