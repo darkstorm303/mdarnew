@@ -1,0 +1,15 @@
+---
+import type {CollectionEntry} from 'astro:content';
+import {toolCategories} from '../../config/tool-taxonomy';
+interface Props {items:CollectionEntry<'tools'>[]}
+const {items}=Astro.props;const categories=[...new Set(items.map(e=>e.data.category))];
+---
+<div data-tool-filter>
+ <form data-filter-form hidden><label>بحث في الأدوات<input type="search" data-search autocomplete="off" /></label><label>التصنيف<select data-category><option value="">جميع التصنيفات</option>{categories.map(id=><option value={id}>{toolCategories[id]||id}</option>)}</select></label><button type="reset">إعادة ضبط البحث</button></form>
+ <p data-empty hidden role="status">لا توجد نتائج مطابقة.</p>
+ <div class="guide-grid">{items.map(e=><a class="guide-card" data-tool-card data-category={e.data.category} href={`/tools/${e.data.slug}/`}><small>{toolCategories[e.data.category]||e.data.category}</small><h2>{e.data.title}</h2><p>{e.data.description}</p></a>)}</div>
+</div>
+<script>
+for(const root of document.querySelectorAll<HTMLElement>('[data-tool-filter]')){const form=root.querySelector<HTMLFormElement>('[data-filter-form]'),search=root.querySelector<HTMLInputElement>('[data-search]'),category=root.querySelector<HTMLSelectElement>('[data-category]'),empty=root.querySelector<HTMLElement>('[data-empty]'),cards=[...root.querySelectorAll<HTMLElement>('[data-tool-card]')];if(!form||!search||!category||!empty)continue;const normalize=(s:string)=>s.toLocaleLowerCase('ar').normalize('NFKC').replace(/[\u064b-\u065f\u0670]/g,'').replace(/[إأآ]/g,'ا');const update=()=>{const q=normalize(search.value.trim());let count=0;for(const c of cards){c.hidden=!(normalize(c.textContent||'').includes(q)&&(!category.value||category.value===c.dataset.category));if(!c.hidden)count++}empty.hidden=count>0};form.addEventListener('input',update);form.addEventListener('reset',()=>{search.value='';category.value='';update()});form.hidden=false}
+</script>
+<style>form{display:flex;gap:1rem;align-items:end;flex-wrap:wrap;margin-block:1rem}label{display:grid;gap:.4rem}input,select,button{font:inherit;min-height:44px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:.4rem;padding:.5rem}</style>

@@ -1,0 +1,24 @@
+---
+interface Props{kind:'subnet-calculator'|'number-converter'|'json-formatter'}
+const {kind}=Astro.props;
+---
+<section class="tech-tool" data-kind={kind}>
+ <h2>جرّب الأداة محلياً</h2><p>المعالجة في المتصفح دون إرسال أو حفظ البيانات؛ لا تدخل معلومات حساسة.</p><noscript>تحتاج الأداة إلى JavaScript. تبقى التعليمات والأمثلة أدناه متاحة.</noscript>
+ <form data-form hidden>
+ {kind==='subnet-calculator'&&<><label>عنوان IPv4<input name="address" required type="text" maxlength="31" placeholder="192.168.1.129" /></label><label>بادئة CIDR أو قناع متصل<input name="prefix" required type="text" maxlength="31" placeholder="24 أو 255.255.255.0" /></label></>}
+ {kind==='number-converter'&&<><label>عدد صحيح غير سالب<input name="value" required type="text" maxlength="512" /></label><label>نظام الإدخال<select name="base"><option value="10">عشري</option><option value="2">ثنائي</option><option value="8">ثماني</option><option value="16">سداسي عشر</option></select></label></>}
+ {kind==='json-formatter'&&<><label>نص JSON<textarea name="text" required maxlength="60000" rows="8"></textarea></label><label>طريقة الإخراج<select name="mode"><option value="pretty">تنسيق مقروء</option><option value="minify">تصغير</option></select></label></>}
+ <div class="actions"><button type="submit">نفّذ</button><button type="button" data-example>مثال</button><button type="reset">إعادة ضبط</button><button type="button" data-copy disabled>نسخ النتيجة</button></div><p role="alert" data-error hidden></p><pre data-result aria-live="polite" hidden></pre><p data-copy-status role="status"></p>
+ </form>
+</section>
+<script>
+const loaders={'subnet-calculator':()=>import('../../tool-logic/subnet.mjs'),'number-converter':()=>import('../../tool-logic/number.mjs'),'json-formatter':()=>import('../../tool-logic/json.mjs')};
+for(const root of document.querySelectorAll<HTMLElement>('.tech-tool')){const kind=root.dataset.kind as keyof typeof loaders,form=root.querySelector<HTMLFormElement>('[data-form]'),error=root.querySelector<HTMLElement>('[data-error]'),result=root.querySelector<HTMLElement>('[data-result]'),copy=root.querySelector<HTMLButtonElement>('[data-copy]'),status=root.querySelector<HTMLElement>('[data-copy-status]');if(!form||!error||!result||!copy||!status||!loaders[kind])continue;form.hidden=false;
+ const clear=()=>{error.hidden=true;error.textContent='';result.hidden=true;result.textContent='';copy.disabled=true;status.textContent=''};
+ form.addEventListener('input',clear);form.addEventListener('reset',()=>clear());
+ root.querySelector('[data-example]')!.addEventListener('click',()=>{clear();if(kind==='subnet-calculator'){(form.elements.namedItem('address') as HTMLInputElement).value='192.168.1.129';(form.elements.namedItem('prefix') as HTMLInputElement).value='24'}else if(kind==='number-converter'){(form.elements.namedItem('value') as HTMLInputElement).value='FF';(form.elements.namedItem('base') as HTMLSelectElement).value='16'}else{(form.elements.namedItem('text') as HTMLTextAreaElement).value='{"رسالة":"مرحبا","عدد":9007199254740993}'}});
+ form.addEventListener('submit',async e=>{e.preventDefault();clear();try{const fd=new FormData(form);let text='';if(kind==='subnet-calculator'){const m=await import('../../tool-logic/subnet.mjs');const x=m.subnetDetails(fd.get('address'),fd.get('prefix'));text=`الشبكة: ${x.network}/${x.prefix}\nالقناع: ${x.mask}\nWildcard: ${x.wildcard}\nالقناع ثنائياً: ${x.binaryMask}\nآخر عنوان: ${x.last}\nالبث: ${x.broadcast??'لا ينطبق في هذا النموذج'}\nأول مضيف: ${x.firstHost}\nآخر مضيف: ${x.lastHost}\nالعناوين: ${x.addresses}\nالمضيفون: ${x.hosts}\n${x.notice}`}else if(kind==='number-converter'){const m=await import('../../tool-logic/number.mjs');const x=m.convertNumber(fd.get('value'),fd.get('base'));text=`ثنائي: ${x.binary}\nثماني: ${x.octal}\nعشري: ${x.decimal}\nسداسي عشر: ${x.hex}`}else{const m=await import('../../tool-logic/json.mjs');text=m.formatJSON(fd.get('text'),String(fd.get('mode')))}result.textContent=text;result.hidden=false;copy.disabled=false}catch(e){error.textContent=e instanceof Error?e.message:'تعذر إتمام العملية.';error.hidden=false}});
+ copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(result.textContent||'');status.textContent='نُسخت النتيجة.'}catch{status.textContent='تعذر النسخ؛ حدد النص وانسخه يدوياً.'}});
+}
+</script>
+<style>.tech-tool{border:1px solid var(--line);border-radius:1rem;padding:1.25rem;margin-block:1.5rem;background:var(--surface)}.tech-tool form,.tech-tool label{display:grid;gap:.7rem}.tech-tool input,.tech-tool select,.tech-tool textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:.4rem;padding:.65rem;min-height:44px;max-width:100%}.actions{display:flex;gap:.5rem;flex-wrap:wrap}.tech-tool button{font:inherit;min-height:44px}.tech-tool pre{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-height:28rem;overflow:auto}</style>

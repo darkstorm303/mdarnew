@@ -1,0 +1,1 @@
+export function subnetDetails(address:unknown,prefixOrMask:unknown):{network:string;mask:string;last:string;firstHost:string;lastHost:string;addresses:number;hosts:number;notice:string;prefix:number;wildcard:string;broadcast:string|null;binaryMask:string};
