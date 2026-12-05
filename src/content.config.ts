@@ -36,4 +36,6 @@ const education=defineCollection({loader:glob({base:'./src/content/education',pa
  if(v.subjectIds.length&&v.domainIds.length&&v.subjectIds.some(id=>!v.domainIds.some(domain=>(subjectDomains[id as keyof typeof subjectDomains] as readonly string[]).includes(domain))))fail('Subject and domain mismatch');
  if(v.status==='published'&&(!v.categoryIds.length||!v.audienceIds.length||!v.purposeIds.length))fail('Published education needs controlled taxonomy');
 })});
-export const collections={pages,articles,projects,testimonials,authors,countries,universities,colleges,programs,subjects,curricula,resources,education};
+// Editorial metadata only: implementation paths are never taken from content.
+const tools=defineCollection({loader:glob({base:'./src/content/tools',pattern:'**/*.md',generateId:({entry})=>entry}),schema:z.object({...common,strategicId:z.string().regex(/^T-\d{2}$/),audience:z.array(text).min(1),version:text,implementationId:slug,editorialStatus:z.enum(['review','approved']).default('review'),sources:z.array(z.object({title:text,url:z.url().refine(v=>v.startsWith('https://'))})).default([]),relatedResources:z.array(slug).default([])}).refine(v=>v.status!=='published'||v.editorialStatus==='approved',{message:'Published tool requires editorial approval'})});
+export const collections={pages,articles,projects,testimonials,authors,countries,universities,colleges,programs,subjects,curricula,resources,education,tools};

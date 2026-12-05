@@ -32,7 +32,7 @@
     "test:academic": "node tests/academic.mjs",
     "test:education": "node tests/education.mjs",
     "test:education:browser": "node tests/education-browser.mjs",
-    "test:tools": "node tests/tools.mjs"
+    "test:tools": "node tests/tools.mjs && node tests/tools-integration.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
