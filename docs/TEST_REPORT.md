@@ -133,3 +133,6 @@ Windows، Node.js 24.13.0، Astro 7.4.14، TypeScript 6.0.3، Playwright مع Mi
 ## Growth 02
 قبل التعديل: npm ci وcheck وbuild وtest وcontent وremote وschema وseo وseo-intelligence وtrust وacademic وeducation وtools وtemplates وarticle-release وaudit وdiff-check نجحت بالتسلسل. البناء 116، المتصفح فشل لأن Chromium غير موجود. بعد التعديل تحقق البناء 116 واختبار الروابط 4495 دون أخطاء وarticle-release ومحاكاة معزولة 119 مع مسودتين. نتائج الانحدار اللاحقة في تقرير Growth 02؛ لا اختبار بصري أو Windows.
 نتيجة Growth 02 اللاحقة: جميع الاختبارات المطلوبة نجحت باستثناء browser غير القابل للتشغيل. فشل academic أولاً بسبب افتراض تمثيل YAML والعدد، ثم صححت المحاكاة للتحقق من حالات المراجعة الأصلية وعد المسودات فعلياً وأعيد بنجاح مع رفض العلاقات والمصادر غير الصالحة. محاكاة شاملة 129 وصفحات المسودتين وحدهما 119؛ الأصل غير منشور.
+
+## Growth 02.A — 2026-12-04
+عمل جزئي غير مكتمل بانتظار مراجعة جارفس والمالك؛ تفاصيل الجرد والقيود والاختبارات في `GROWTH02A_REPORT.md` و`PROGRAM_NORMALIZATION_REPORT.md`. لا نشر ولا دمج.
