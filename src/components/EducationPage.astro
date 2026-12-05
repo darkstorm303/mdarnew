@@ -1,0 +1,16 @@
+---
+import {render} from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import EducationFilter from './EducationFilter.astro';
+import type {ContentRegistry} from '../utils/content';
+interface Props{registry:ContentRegistry; section:'teachers'|'school'; slug?:string; stage?:'primary'|'middle'|'secondary'}
+const {registry,section,slug,stage}=Astro.props;
+const group=registry.educational.filter(e=>e.data.section===section&&(!stage||e.data.stage===stage));
+const entry=slug?group.find(e=>e.data.slug===slug):undefined;
+const title=entry?.data.title||(stage?({primary:'المرحلة الابتدائية',middle:'المرحلة المتوسطة',secondary:'المرحلة الثانوية'}[stage]):section==='teachers'?'أدلة المعلمين والمعلمات':'دليل التعلم المدرسي');
+const url=`/${section}/${slug?slug+'/':stage?stage+'/':''}`;
+const page={url,title:entry?.data.seo.title||`${title} | مدار الإنجاز`,description:entry?.data.seo.description||entry?.data.description||'أدلة تعليمية عملية ومستقلة للمدارس والمعلمين.',heading:title,html:'',faqs:[],breadcrumbs:[{name:'الرئيسية',url:'/'},...(entry||stage?[{name:section==='teachers'?'أدلة المعلمين':'التعلم المدرسي',url:`/${section}/`}]:[])],seo:entry?.data.seo,schema:{kind:'webpage' as const}};
+const rendered=entry?await render(entry):undefined;
+const related=entry?registry.graph.edges.filter(e=>e.from===entry.data.uid).map(e=>registry.graph.nodes.get(e.to)).filter((n):n is NonNullable<typeof n>=>Boolean(n?.url&&n.kind!=='Source')):[];
+---
+<Layout page={page}><section class="page-hero"><div class="shell"><div class="crumbs"><a href="/">الرئيسية</a><span>←</span>{entry||stage?<><a href={`/${section}/`}>{section==='teachers'?'المعلمون':'المدارس'}</a><span>←</span></>:null}<span>{title}</span></div><h1>{title}</h1><p>{page.description}</p></div></section><section class="section"><div class="shell">{entry&&rendered?<article class="article-content"><p class="notice">مورد تعليمي مستقل؛ تحقق من سياسة مؤسستك ومصدر المنهج الرسمي عند الحاجة، ولا تدخل بيانات شخصية للأطفال في أمثلة التدريب.</p><rendered.Content/><h2>المصادر</h2><ul>{entry.data.sources.map(s=><li><a href={s.url}>{s.title}</a></li>)}</ul>{related.length>0&&<><h2>موارد وخدمات ذات صلة</h2><ul>{related.map(n=><li><a href={n.url}>{n.name}</a></li>)}</ul></>}</article>:<><p>أدلة عملية عامة، لا تمثل مناهج رسمية أو ملفات تنزيل.</p>{section==='school'&&!stage&&<ul>{(['primary','middle','secondary'] as const).filter(s=>group.some(e=>e.data.stage===s)).map(s=><li><a href={`/school/${s}/`}>{({primary:'المرحلة الابتدائية',middle:'المرحلة المتوسطة',secondary:'المرحلة الثانوية'})[s]}</a></li>)}</ul>}<EducationFilter items={group}/></>}</div></section></Layout>

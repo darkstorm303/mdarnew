@@ -1,0 +1,17 @@
+---
+import {render} from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import {content} from '../../utils/content';
+import ToolsFilter from '../../components/tools/ToolsFilter.astro';
+import {toolComponent} from '../../components/tools/implementations';
+export async function getStaticPaths(){const registry=await content();for(const entry of registry.publicTools)if(!toolComponent(entry.data.implementationId))throw new Error(`Missing tool interface: ${entry.data.uid}`);return registry.publicTools.length?[{params:{path:undefined},props:{registry}},...registry.publicTools.map(entry=>({params:{path:entry.data.slug},props:{registry,entry}}))]:[]}
+const {registry,entry}=Astro.props;
+const title=entry?.data.title||'الأدوات التعليمية المجانية';
+const url=entry?`/tools/${entry.data.slug}/`:'/tools/';
+const description=entry?.data.description||'أدوات تعليمية مجانية تعمل في المتصفح.';
+const page={url,title:entry?.data.seo.title||`${title} | مدار الإنجاز`,heading:title,description:entry?.data.seo.description||description,html:'',faqs:[],breadcrumbs:[{name:'الرئيسية',url:'/'},...(entry?[{name:'الأدوات',url:'/tools/'}]:[])],seo:entry?.data.seo,schema:{kind:'webpage' as const}};
+const rendered=entry?await render(entry):undefined;
+const Tool=entry?toolComponent(entry.data.implementationId):undefined;
+const related=entry?registry.graph.edges.filter(e=>e.from===entry.data.uid).map(e=>registry.graph.nodes.get(e.to)).filter((n):n is NonNullable<typeof n>=>Boolean(n?.url&&n.kind!=='Source')):[];
+---
+<Layout page={page}><section class="page-hero"><div class="shell"><div class="crumbs"><a href="/">الرئيسية</a><span>←</span>{entry&&<><a href="/tools/">الأدوات</a><span>←</span></>}<span>{title}</span></div><h1>{title}</h1><p>{description}</p></div></section><section class="section"><div class="shell">{entry&&rendered&&Tool?<article class="article-content"><Tool/><rendered.Content/><h2>المصادر</h2><ul>{entry.data.sources.map(s=><li><a href={s.url}>{s.title}</a></li>)}</ul>{related.length>0&&<><h2>موارد وخدمات ذات صلة</h2><ul>{related.map(n=><li><a href={n.url}>{n.name}</a></li>)}</ul></>}</article>:<ToolsFilter items={registry.publicTools}/>}</div></section></Layout>

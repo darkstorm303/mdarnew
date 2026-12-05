@@ -1,0 +1,10 @@
+---
+import type {CollectionEntry} from 'astro:content';
+import type {ContentRegistry} from '../utils/content';
+interface Props { entry:CollectionEntry<'programs'>|CollectionEntry<'subjects'>; kind:'program'|'subject'; Content:any; registry:ContentRegistry }
+const {entry,kind,Content,registry}=Astro.props;
+const d=entry.data;
+const related=registry.graph.edges.filter(e=>e.from===d.uid).map(e=>registry.graph.nodes.get(e.to)).filter((n):n is NonNullable<typeof n>=>Boolean(n?.url));
+---
+<section class="page-hero"><div class="shell"><div class="crumbs" role="navigation" aria-label="مسار التصفح"><a href="/">الرئيسية</a><span>←</span><a href={kind==='program'?'/programs/':'/subjects/'}>{kind==='program'?'التخصصات':'الموضوعات الأكاديمية'}</a><span>←</span><span>{d.title}</span></div><div class="eyebrow">{d.category}</div><h1>{d.title}</h1><p>{d.description}</p></div></section>
+<section class="section"><div class="shell"><article class="article-content"><div class="notice">هذا محتوى تعليمي عام من مدار الإنجاز، وليس توصيفاً أو خطة دراسية رسمية لجامعة. راجع مؤسستك لمتطلبات مقررك.</div><Content/><h2>المصادر</h2><ul>{d.officialSources.map(s=><li><a href={s.url}>{s.title}</a></li>)}</ul>{related.length>0&&<><h2>محتوى مرتبط</h2><ul>{related.map(n=><li><a href={n.url}>{n.name}</a></li>)}</ul></>}</article></div></section>

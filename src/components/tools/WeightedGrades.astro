@@ -1,0 +1,38 @@
+---
+// Standalone component: publication is intentionally not wired until approval infrastructure is validated.
+---
+<section class="weighted-tool" aria-labelledby="weighted-heading">
+  <h2 id="weighted-heading">احسب أوزان الدرجات</h2>
+  <p>الحساب محلي ومجاني، ولا يتطلب حساباً أو تخزيناً. لا تدخل أسماء الطلاب.</p>
+  <noscript><p>تحتاج الحاسبة إلى JavaScript؛ الشرح والأمثلة في الصفحة متاحة بدونه.</p></noscript>
+  <form data-weighted-form hidden>
+    <div data-rows></div>
+    <p data-weight aria-live="polite"></p>
+    <div class="actions"><button type="button" data-add>إضافة تقييم</button><button type="button" data-example>تحميل مثال</button><button type="submit">احسب النتيجة</button><button type="reset">إعادة ضبط</button></div>
+    <p data-error role="alert" hidden></p><div data-results aria-live="polite" hidden></div>
+  </form>
+  <template data-row-template><fieldset><legend>تقييم</legend><label>اسم التقييم (اختياري)<input data-field="name" type="text" maxlength="80" autocomplete="off" /></label><label>الدرجة المحققة<input data-field="score" type="text" inputmode="decimal" required autocomplete="off" /></label><label>الدرجة القصوى<input data-field="max" type="text" inputmode="decimal" required autocomplete="off" /></label><label>الوزن (%)<input data-field="weight" type="text" inputmode="decimal" required autocomplete="off" /></label><button type="button" data-remove>حذف التقييم</button></fieldset></template>
+</section>
+<script>
+import {weightedDetails,MAX_ROWS} from '../../tool-logic/weighted.mjs';
+import {decimal} from '../../tool-logic/number-input.mjs';
+for(const root of document.querySelectorAll<HTMLElement>('.weighted-tool')){
+ const form=root.querySelector<HTMLFormElement>('[data-weighted-form]'),rows=root.querySelector<HTMLElement>('[data-rows]'),template=root.querySelector<HTMLTemplateElement>('[data-row-template]'),weight=root.querySelector<HTMLElement>('[data-weight]'),error=root.querySelector<HTMLElement>('[data-error]'),results=root.querySelector<HTMLElement>('[data-results]');
+ if(!form||!rows||!template||!weight||!error||!results)continue;
+ const field=(el:Element,name:string)=>el.querySelector<HTMLInputElement>(`[data-field="${name}"]`)!;
+ const hideResults=()=>{results.hidden=true;results.replaceChildren();error.hidden=true;error.textContent=''};
+ function update(){const items=[...rows!.querySelectorAll('fieldset')];items.forEach((row,i)=>{row.querySelector('legend')!.textContent=`تقييم ${i+1}`;row.querySelector<HTMLButtonElement>('[data-remove]')!.disabled=items.length===1});root.querySelector<HTMLButtonElement>('[data-add]')!.disabled=items.length>=MAX_ROWS;try{let sum=0;for(const row of items){const w=decimal(field(row,'weight').value);if(w<0||w>100)throw Error();sum+=w}weight!.textContent=`مجموع الأوزان: ${Number(sum.toFixed(4))}%`}catch{weight!.textContent='مجموع الأوزان: أدخل أوزاناً صالحة.'}}
+ function add(values=['','','','']){if(rows!.children.length>=MAX_ROWS)return;const node=template!.content.cloneNode(true) as DocumentFragment;const row=node.querySelector('fieldset')!;['name','score','max','weight'].forEach((name,i)=>field(row,name).value=values[i]);rows!.append(node);update()}
+ root.querySelector('[data-add]')!.addEventListener('click',()=>{hideResults();add()});
+ root.querySelector('[data-example]')!.addEventListener('click',()=>{hideResults();rows.replaceChildren();add(['نشاط','80','100','40']);add(['اختبار','90','100','60'])});
+ rows.addEventListener('click',event=>{const target=event.target as HTMLElement;if(target.matches('[data-remove]')&&rows.children.length>1){target.closest('fieldset')?.remove();hideResults();update()}});
+ form.addEventListener('input',()=>{hideResults();update()});
+ form.addEventListener('reset',event=>{event.preventDefault();rows.replaceChildren();hideResults();add()});
+ form.addEventListener('submit',event=>{event.preventDefault();hideResults();try{const items=[...rows.querySelectorAll('fieldset')];const result=weightedDetails(items.map(row=>['score','max','weight'].map(name=>field(row,name).value)));const heading=document.createElement('p');heading.textContent=`النتيجة النهائية: ${Number(result.total.toFixed(4))}%`;results.append(heading);const list=document.createElement('ul');result.details.forEach((detail,i)=>{const item=document.createElement('li');const name=field(items[i],'name').value.trim()||`تقييم ${i+1}`;item.textContent=`${name}: النسبة ${Number(detail.percentage.toFixed(4))}%، المساهمة ${Number(detail.contribution.toFixed(4))} نقطة مئوية`;list.append(item)});results.append(list);results.hidden=false}catch(e){error.textContent=e instanceof Error?e.message:'تعذر الحساب.';error.hidden=false}});
+ add();form.hidden=false;
+}
+</script>
+<style>
+.weighted-tool {border:1px solid var(--line);border-radius:1rem;padding:1.25rem;margin-block:1.5rem;background:var(--surface)}
+.weighted-tool form,.weighted-tool fieldset {display:grid;gap:.8rem}.weighted-tool fieldset{border:1px solid var(--line);border-radius:.5rem;margin-block:.8rem;padding:1rem}.weighted-tool label{display:grid;gap:.35rem}.weighted-tool input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:.4rem;padding:.65rem;min-height:44px}.actions{display:flex;gap:.5rem;flex-wrap:wrap}.weighted-tool button{font:inherit;min-height:44px;cursor:pointer}.weighted-tool [role=alert]{font-weight:700}
+</style>
