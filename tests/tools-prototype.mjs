@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {subnet} from '../src/tool-logic/subnet.mjs';
+import {convertNumber} from '../src/tool-logic/number.mjs';
+import {weighted} from '../src/tool-logic/weighted.mjs';
+import {formatJSON} from '../src/tool-logic/json.mjs';
+assert.deepEqual(subnet('192.168.1.129','24'),{network:'192.168.1.0',mask:'255.255.255.0',last:'192.168.1.255',firstHost:'192.168.1.1',lastHost:'192.168.1.254',addresses:256,hosts:254,notice:'النطاق التقليدي يستبعد عنوان الشبكة والبث.'});
+assert.equal(subnet('١٩٢.٠.٢.١','٣١').hosts,2);assert.equal(subnet('192.0.2.1',32).hosts,1);assert.equal(subnet('1.2.3.4',0).addresses,4294967296);assert.throws(()=>subnet('256.1.2.3',24));assert.throws(()=>subnet('1.2.3.4',33));
+assert.equal(convertNumber('FF',16).decimal,'255');assert.equal(convertNumber('١٠',10).binary,'1010');assert.equal(convertNumber('9007199254740993',10).decimal,'9007199254740993');assert.throws(()=>convertNumber('2',2));assert.throws(()=>convertNumber('',10));
+assert.equal(weighted([['٨٠','١٠٠','٤٠'],['90','100','60']]),86);assert.throws(()=>weighted([['101','100','100']]));assert.throws(()=>weighted([['1','0','100']]));assert.throws(()=>weighted([['1','1','99']]));
+const json='{"n":9007199254740993,"x":0.10000000000000001,"s":"a, { b", "a":[]}';const out=formatJSON(json);assert.match(out,/9007199254740993/);assert.match(out,/0\.10000000000000001/);assert.deepEqual(JSON.parse(out),JSON.parse(json));assert.throws(()=>formatJSON('{bad}'));assert.throws(()=>formatJSON(' '));
+console.log('Four isolated tool logic prototypes: representative checks passed. No browser or publication tested.');

@@ -1,0 +1,1 @@
+export function decimal(value){const s=String(value??'').trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/٫/g,'.');if(!s||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))throw new Error('أدخل رقماً صالحاً دون فواصل آلاف.');const n=Number(s);if(!Number.isFinite(n))throw new Error('الرقم خارج النطاق.');return n}
