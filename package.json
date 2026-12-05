@@ -32,16 +32,20 @@
     "test:academic": "node tests/academic.mjs",
     "test:education": "node tests/education.mjs",
     "test:education:browser": "node tests/education-browser.mjs",
-    "test:tools": "node tests/tools.mjs && node tests/tools-integration.mjs"
+    "test:tools": "node tests/tools.mjs && node tests/tools-integration.mjs",
+    "test:templates": "node tests/templates/workbook.mjs && node tests/templates/integration.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/noto-sans-arabic": "^5.3.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
+    "crc-32": "^1.2.2",
+    "saxes": "^6.0.0",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "yauzl": "^3.4.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -5,6 +5,7 @@ const {url,registry:data}=Astro.props;
 const articles=url==='/guides/'?data.articles:[];
 const projects=url==='/portfolio/'?data.projects:[];
 const suggestions=(data.graph.byUrl.get(url)?data.graph.edges.filter(e=>e.from===data.graph.byUrl.get(url)&&e.relation==='relatedArticle').map(e=>data.graph.nodes.get(e.to)).filter((x):x is NonNullable<typeof x>=>Boolean(x?.url)):[]);
+const relatedTemplates=url.startsWith('/services/')?data.publicTemplates.filter(e=>e.data.relatedServices.includes(url.split('/')[2])):[];
 const relatedTools=url.startsWith('/services/')?data.publicTools.filter(e=>e.data.relatedServices.includes(url.split('/')[2])):[];
 const relatedEducation=url.startsWith('/services/')?data.educational.filter(e=>e.data.relatedServices.includes(url.split('/')[2])):[];
 const testimonials=url==='/portfolio/customer-feedback/'?data.testimonials:url==='/'?data.testimonials.filter(t=>t.data.showOnHome):url.startsWith('/services/')?(data.serviceReviews.get(url.split('/')[2])||[]):[];
@@ -42,3 +43,5 @@ const testimonials=url==='/portfolio/customer-feedback/'?data.testimonials:url==
 {relatedEducation.length>0&&<section class="section"><div class="shell"><h2>أدلة تعليمية مستقلة ذات صلة</h2><ul>{relatedEducation.map(e=><li><a href={`/${e.data.section}/${e.data.slug}/`}>{e.data.title}</a></li>)}</ul></div></section>}
 
 {relatedTools.length>0&&<section class="section"><div class="shell"><h2>أدوات مجانية مرتبطة</h2><ul>{relatedTools.map(e=><li><a href={`/tools/${e.data.slug}/`}>{e.data.title}</a></li>)}</ul><a href="/tools/">جميع الأدوات</a></div></section>}
+
+{relatedTemplates.length>0&&<section class="section"><div class="shell"><h2>قوالب مجانية مرتبطة</h2><ul>{relatedTemplates.map(e=><li><a href={`/templates/${e.data.slug}/`}>{e.data.title}</a></li>)}</ul></div></section>}
