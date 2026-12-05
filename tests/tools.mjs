@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {weighted,weightedDetails,MAX_ROWS} from '../src/tool-logic/weighted.mjs';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,`${a} != ${b}`);
+near(weighted([['80','100','40'],['90','100','60']]),86);
+near(weighted([['18','20','40'],['45','50','60']]),90);
+near(weighted([['0','100','100']]),0);near(weighted([['100','100','100']]),100);
+near(weighted([['٨٠','١٠٠','٤٠'],['۹۰','۱۰۰','۶۰']]),86);
+near(weighted([['1','3','33.3'],['2','3','66.7']]),55.56666666666666);
+const d=weightedDetails([['80','100','40'],['90','100','60']]);assert.equal(d.weight,100);assert.equal(d.details[0].percentage,80);assert.equal(d.details[0].contribution,32);assert.equal(d.details[1].contribution,54);
+for(const rows of [[['','100','100']],[['101','100','100']],[['0','0','100']],[['0','100','-1']],[['0','100','99']],[['0','100','101']],[['x','100','100']],[],Array.from({length:MAX_ROWS+1},()=>['0','1','0'])])assert.throws(()=>weighted(rows));
+near(weighted(Array.from({length:MAX_ROWS},()=>['1','1','2'])),100);
+console.log('T-02 isolated calculation tests passed; integration, UI, and approval are not covered.');
