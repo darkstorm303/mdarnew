@@ -37,17 +37,51 @@ def generated(r):
             'source_institution': c[0], 'source_college': c[1],
             'source_file': r.get('originalSource', ''), 'bank_line': str(r['bankLine'])}
 
-def atomic_write(path, text):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = None
+def write_pair(entries):
+    """Stage both files before replacement and roll back on ordinary write errors.
+
+    A process or machine crash between replacements is not a cross-file transaction;
+    rerun the importer and inspect the conflict log before resolving anything.
+    """
+    paths = [p.resolve() for p, _ in entries]
+    if len(set(paths)) != len(paths):
+        raise ValueError('Output and conflict paths must differ')
+    staged, replaced = [], []
+    previous = {p: p.read_bytes() if p.exists() else None for p in paths}
     try:
-        with tempfile.NamedTemporaryFile('w', encoding='utf-8', newline='', dir=path.parent, delete=False) as f:
-            tmp = f.name
-            f.write(text)
-        os.replace(tmp, path)
+        for (path, text), resolved in zip(entries, paths):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile('wb', dir=path.parent, delete=False) as f:
+                staged.append((resolved, Path(f.name)))
+                f.write(text.encode('utf-8'))
+                f.flush()
+                os.fsync(f.fileno())
+        for path, tmp in staged:
+            os.replace(tmp, path)
+            replaced.append(path)
+    except OSError:
+        for path in reversed(replaced):
+            old = previous[path]
+            if old is None:
+                path.unlink(missing_ok=True)
+            else:
+                with tempfile.NamedTemporaryFile('wb', dir=path.parent, delete=False) as f:
+                    restore = Path(f.name)
+                    try:
+                        f.write(old)
+                        f.flush()
+                        os.fsync(f.fileno())
+                    except BaseException:
+                        restore.unlink(missing_ok=True)
+                        raise
+                try:
+                    os.replace(restore, path)
+                finally:
+                    restore.unlink(missing_ok=True)
+        raise
     finally:
-        if tmp and os.path.exists(tmp):
-            os.unlink(tmp)
+        for _, tmp in staged:
+            tmp.unlink(missing_ok=True)
 
 def run(input_path, output_path, conflict_path):
     data = json.loads(input_path.read_text(encoding='utf-8-sig'))
@@ -69,10 +103,11 @@ def run(input_path, output_path, conflict_path):
                     raise ValueError('Invalid or duplicate existing source ID')
                 existing[sid] = row
     # New-record events persist until a reviewer deliberately removes them from the log.
-    prior_new = set()
+    prior_new = {}
     if conflict_path.exists():
         previous = json.loads(conflict_path.read_text(encoding='utf-8-sig'))
-        prior_new = {e['source_id'] for e in previous.get('events', []) if e.get('type') == 'new'}
+        prior_new = {e['source_id']: e for e in previous.get('events', []) if e.get('type') == 'new'}
+    missing_rows = [existing[sid] for sid in sorted(existing.keys() - set(ids))]
     counts = Counter(key(name(r['name'])) for r in records)
     rows, events = [], []
     for r in records:
@@ -91,9 +126,10 @@ def run(input_path, output_path, conflict_path):
                    'same_exact_clean_title_count': str(counts[key(new['clean_title_candidate'])]),
                    'review_status': 'تحتاج مراجعة بشرية ومصدر رسمي',
                    'reason': 'سجل مستخرج؛ تشابه الاسم لا يثبت التطابق أو البرنامج الحالي'}
-            events.append({'type': 'new', 'source_id': sid})
+            candidates = [old['source_id'] for old in missing_rows if all(old.get(field, '') == new[field] for field in ('source_title', 'source_institution', 'source_college', 'source_file'))]
+            events.append({'type': 'new', 'source_id': sid, 'possible_previous_ids': candidates, 'matching': 'exact-title-institution-college-file; review-only; no transfer'})
         if sid in prior_new and not any(e['type'] == 'new' and e['source_id'] == sid for e in events):
-            events.append({'type': 'new', 'source_id': sid})
+            events.append(prior_new[sid])
         rows.append(row)
     for sid in sorted(existing.keys() - set(ids)):
         rows.append(existing[sid])
@@ -104,8 +140,7 @@ def run(input_path, output_path, conflict_path):
     writer.writeheader()
     writer.writerows(rows)
     # Conflict log contains all new/missing/changed cases; reviewed data remains intact.
-    atomic_write(conflict_path, json.dumps({'events': events}, ensure_ascii=False, indent=2) + '\n')
-    atomic_write(output_path, stream.getvalue())
+    write_pair([(conflict_path, json.dumps({'events': events}, ensure_ascii=False, indent=2) + '\n'), (output_path, stream.getvalue())])
     print(json.dumps({'source_records': len(records), 'output_records': len(rows),
                       'events': len(events), 'exact_clean_title_groups': len(counts)}, ensure_ascii=False))
     return 2 if events else 0

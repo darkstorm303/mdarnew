@@ -4,6 +4,15 @@ const files=['civil-engineering','statistics'];const hash=p=>createHash('sha256'
 try {
  const imported=spawnSync(process.execPath,['scripts/academic/import.mjs',path.join(tmp,'inventory.json')],{cwd:root,encoding:'utf8'});assert.equal(imported.status,0,imported.stderr);
  const source=JSON.parse(fs.readFileSync(path.join(tmp,'inventory.json'),'utf8'));const records=source.records.filter(x=>x.section==='8.3');assert.equal(records.length,399);assert.equal(new Set(records.map(x=>x.id)).size,399);
+ // Run the original importer on an isolated bank copy: its ID includes both line and text.
+ const fixture=path.join(tmp,'identity-fixture'), bank='docs/seo/MDAR_ALENJAZ_MASTER_KEYWORD_BANK.md';
+ fs.mkdirSync(path.join(fixture,'docs/seo'),{recursive:true});fs.mkdirSync(path.join(fixture,'scripts/academic'),{recursive:true});
+ fs.copyFileSync(path.join(root,'scripts/academic/import.mjs'),path.join(fixture,'scripts/academic/import.mjs'));
+ const originalBank=fs.readFileSync(bank,'utf8');const lines=originalBank.split(/\r?\n/), target=records[0], line=target.bankLine-1;assert(lines[line].startsWith('|'));
+ function fixtureImport(text){fs.writeFileSync(path.join(fixture,bank),text);const run=spawnSync(process.execPath,['scripts/academic/import.mjs','out.json'],{cwd:fixture,encoding:'utf8'});assert.equal(run.status,0,run.stderr);return JSON.parse(fs.readFileSync(path.join(fixture,'out.json'),'utf8')).records.filter(x=>x.section==='8.3');}
+ const moved=[...lines];moved.splice(line,0,'');const movedRecords=fixtureImport(moved.join('\n'));const movedRecord=movedRecords.find(x=>x.bankLine===target.bankLine+1);assert.equal(movedRecord.name,target.name);assert.notEqual(movedRecord.id,target.id);
+ const changed=[...lines];changed[line]=changed[line].replace(target.name,target.name+' تغير');const changedRecord=fixtureImport(changed.join('\n')).find(x=>x.bankLine===target.bankLine);assert.notEqual(changedRecord.id,target.id);
+
  const inventoryTest=spawnSync(process.env.PYTHON||'python3',['tests/academic_inventory.py',path.join(tmp,'inventory.json')],{cwd:root,encoding:'utf8'});assert.equal(inventoryTest.status,0,inventoryTest.stdout+inventoryTest.stderr);console.log(inventoryTest.stdout.trim());
  const sitemap=fs.readFileSync('dist/sitemap-0.xml','utf8');for(const id of files){assert(!fs.existsSync(`dist/programs/${id}/index.html`));assert(!sitemap.includes(`/programs/${id}/`));}
  const originals=files.map(id=>{let p=`private-content/programs/${id}.md`,raw=fs.readFileSync(p,'utf8'),data=parse(raw.split('---')[1]);assert.equal(data.status,'draft');assert.equal(data.editorialStatus,'review');return {p,raw,hash:hash(p),id}});

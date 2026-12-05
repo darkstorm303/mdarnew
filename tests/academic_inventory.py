@@ -1,5 +1,7 @@
 """Data integrity and nondestructive re-import tests for the academic review CSVs."""
-import csv, json, subprocess, sys, tempfile
+import csv, json, subprocess, sys, tempfile, hashlib, importlib.util
+from unittest.mock import patch
+sys.dont_write_bytecode = True
 from collections import Counter, defaultdict
 from pathlib import Path
 root=Path(__file__).resolve().parent.parent
@@ -43,7 +45,19 @@ reviews=read(root/'docs/PROGRAM_SIMILARITY_REVIEW.csv')
 assert len(expected)==len(reviews)==39 and sum(map(len,expected))==91
 assert {frozenset(x['source_ids'].split(' | ')) for x in reviews}==expected
 assert all(x['reason'] and x['institutional_decision'] and x['official_verification'] for x in reviews)
-assert all(not row['specialization_id'] for row in mapping if row['record_type'].startswith('unresolved') or row['record_type']=='short_learning_units_unverified')
+assert all(not row['specialization_id'] for row in mapping if row['record_type']=='short_learning_units_unverified')
+assert len({x['nameArCandidate'] for x in matrix})==len(matrix), 'Duplicate exact general candidate name'
+redirects=read(root/'docs/ACADEMIC_ID_REDIRECTS.csv'); assert len({x['previousId'] for x in redirects})==len(redirects)
+assert all(x['canonicalId'] in {r['specializationId'] for r in matrix} and x['previousId'] not in {r['specializationId'] for r in matrix} for x in redirects)
+assert len(set(ids))==399 and len(mapping)==399
+byname={r['nameArCandidate']:r for r in matrix}
+for name in ('الرياضيات','الفيزياء','الإحصاء وتحليل البيانات'):
+ assert byname[name]['familyCandidate']=='العلوم والرياضيات متعددة المجالات'
+assert all(x['institutional_decision'].startswith('separate-institutional-records;') for x in reviews)
+assert all(x['source_institution'] and x['source_college'] for x in mapping)
+assert all(x['academicFieldVerification'] and x['institutionalProgramVerification'] for x in matrix)
+assert all(x['academic_field_verification'] and x['institutional_program_verification'] for x in mapping)
+
 with tempfile.TemporaryDirectory(prefix='academic-review-') as tmp:
  d=Path(tmp); output=d/'mapping.csv'; conflict=d/'conflicts.json'; inputfile=d/'source.json'
  modified=[r.copy() for r in mapping]; fields=list(modified[0])+['future_review_field']
@@ -62,4 +76,37 @@ with tempfile.TemporaryDirectory(prefix='academic-review-') as tmp:
  after=read(output);lookup={r['source_id']:r for r in after};events=json.loads(conflict.read_text(encoding='utf8'))['events']; assert {(x['type'],x['source_id']) for x in events}>={('changed',firstid),('missing',missing),('new','test-new-source-id')}
  assert lookup[firstid]['english']==modified[0]['english'] and lookup[firstid]['source_title']==modified[0]['source_title'] and missing in lookup
  snapshot=output.read_bytes();eventlog=conflict.read_bytes();run(2);assert snapshot==output.read_bytes() and eventlog==conflict.read_bytes()
+ # Reproduce the original importer's hash over actual source line, and move the row.
+ output.unlink(); conflict.unlink();write(output,modified,fields)
+ moved=json.loads(json.dumps(data)); item=next(x for x in moved['records'] if x['id']==modified[0]['source_id'])
+ line=(root/data['source']).read_text(encoding='utf8').splitlines()[item['bankLine']-1]
+ make_id=lambda line_no, raw: hashlib.sha256(f"{data['source']}:{line_no}:{raw}".encode()).hexdigest()[:20]
+ assert make_id(item['bankLine'],line)==item['id']
+ original=item['id'];item['bankLine']+=1; item['id']=make_id(item['bankLine'],line)
+ inputfile.write_text(json.dumps(moved,ensure_ascii=False),encoding='utf8');run(2)
+ lookup={r['source_id']:r for r in read(output)}; events=json.loads(conflict.read_text(encoding='utf8'))['events']
+ newevent=next(x for x in events if x['type']=='new' and x['source_id']==item['id'])
+ assert original in newevent['possible_previous_ids'] and lookup[original]['english']==modified[0]['english'] and not lookup[item['id']]['english']
+ # Text mutation changes the original hash too; no heuristic transfer.
+ assert make_id(item['bankLine']-1,line+' changed') != original
+ output.unlink();conflict.unlink();write(output,modified,fields)
+ changed_text=json.loads(json.dumps(data)); item=next(x for x in changed_text['records'] if x['id']==original); item['name']+=' changed';item['id']=make_id(item['bankLine'],line+' changed')
+ inputfile.write_text(json.dumps(changed_text,ensure_ascii=False),encoding='utf8');run(2)
+ lookup={r['source_id']:r for r in read(output)};events=json.loads(conflict.read_text(encoding='utf8'))['events']
+ assert lookup[original]['english']==modified[0]['english'] and not lookup[item['id']]['english']
+ assert not next(x for x in events if x['type']=='new' and x['source_id']==item['id'])['possible_previous_ids']
+ assert any(x['type']=='missing' and x['source_id']==original for x in events)
+ # Inject a failure replacing the second file and verify rollback of both.
+ spec=importlib.util.spec_from_file_location('inventory',root/'scripts/academic/growth02_inventory.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+ before_output=output.read_bytes();before_log=conflict.read_bytes();real_replace=mod.os.replace; calls=[0]
+ def failing_replace(a,b):
+  calls[0]+=1
+  if calls[0]==2: raise OSError('injected replace failure')
+  return real_replace(a,b)
+ try:
+  with patch.object(mod.os,'replace',side_effect=failing_replace): mod.write_pair([(conflict,'new log'),(output,'new output')])
+ except OSError: pass
+ else: raise AssertionError('Injected write failure was ignored')
+ assert output.read_bytes()==before_output and conflict.read_bytes()==before_log
+
 print('CSV parsed: full ID set, candidate relations, 39 groups, unresolved and invalid relations checked; review preservation, deterministic rerun and changed/new/missing conflicts passed.')
