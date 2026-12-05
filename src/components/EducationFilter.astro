@@ -1,0 +1,42 @@
+---
+import type {CollectionEntry} from 'astro:content';
+import {educationTaxonomy as t} from '../config/education-taxonomy';
+interface Props {items:CollectionEntry<'education'>[]}
+const {items}=Astro.props;
+const label=(table:object,id:string)=>((table as Record<string,string>)[id]||id);
+const opts=(table:object,ids:string[])=>Object.entries(table).filter(([id])=>ids.includes(id));
+const categories=opts(t.categories,items.flatMap(x=>x.data.categoryIds));
+const audiences=opts(t.audiences,items.flatMap(x=>x.data.audienceIds));
+const types=opts(t.types,items.map(x=>x.data.resourceTypeId));
+const stages=opts(t.stages,items.flatMap(x=>x.data.stage?[x.data.stage]:[]));
+const subjects=opts(t.subjects,items.flatMap(x=>x.data.subjectIds));
+---
+<div data-education-filter>
+ <form class="education-filters" data-filter-form hidden role="search" aria-label="بحث في الموارد التعليمية">
+  <label>بحث في العنوان والوصف والتصنيف<input name="query" type="search" autocomplete="off"/></label>
+  {categories.length>0&&<label>التصنيف<select name="category"><option value="">كل التصنيفات</option>{categories.map(([id,name])=><option value={id}>{name}</option>)}</select></label>}
+  {audiences.length>0&&<label>الجمهور<select name="audience"><option value="">كل الفئات</option>{audiences.map(([id,name])=><option value={id}>{name}</option>)}</select></label>}
+  {types.length>0&&<label>نوع المورد<select name="type"><option value="">كل الأنواع</option>{types.map(([id,name])=><option value={id}>{name}</option>)}</select></label>}
+  {stages.length>0&&<label>المرحلة الإرشادية<select name="stage"><option value="">كل المراحل</option>{stages.map(([id,name])=><option value={id}>{name}</option>)}</select></label>}
+  {subjects.length>0&&<label>المادة أو المجال<select name="subject"><option value="">كل المواد</option>{subjects.map(([id,name])=><option value={id}>{name}</option>)}</select></label>}
+  <button type="reset">إعادة ضبط التصفية</button>
+ </form>
+ <p data-result-count aria-live="polite" aria-atomic="true" hidden></p>
+ <div class="guide-grid">{items.map(e=>{
+ const d=e.data;const labels=[...d.categoryIds.map(x=>label(t.categories,x)),...d.audienceIds.map(x=>label(t.audiences,x)),...d.subjectIds.map(x=>label(t.subjects,x)),...d.domainIds.map(x=>label(t.domains,x)),...d.purposeIds.map(x=>label(t.purposes,x)),label(t.types,d.resourceTypeId),d.stage?label(t.stages,d.stage):''];
+ return <a class="guide-card" href={`/${d.section}/${d.slug}/`} data-education-card data-text={[d.title,d.description,...labels].join(' ')} data-category={d.categoryIds.join(' ')} data-audience={d.audienceIds.join(' ')} data-type={d.resourceTypeId} data-stage={d.stage||''} data-subject={d.subjectIds.join(' ')}><small>{d.categoryIds.map(x=>label(t.categories,x)).join(' · ')||d.category}</small><h2>{d.title}</h2><p>{d.description}</p>{d.stage&&<small>ملاءمة إرشادية: {label(t.stages,d.stage)}</small>}</a>;
+ })}</div>
+ <p data-no-results hidden>لا توجد موارد مطابقة. غيّر البحث أو أعد ضبط التصفية.</p>
+</div>
+<script>
+import {educationMatches} from '../utils/education-search.mjs';
+for(const root of document.querySelectorAll<HTMLElement>('[data-education-filter]')){
+ const form=root.querySelector<HTMLFormElement>('[data-filter-form]');const count=root.querySelector<HTMLElement>('[data-result-count]');const empty=root.querySelector<HTMLElement>('[data-no-results]');const cards=[...root.querySelectorAll<HTMLElement>('[data-education-card]')];
+ if(!form||!count||!empty)continue;
+ const update=()=>{const values=new FormData(form);const query=String(values.get('query')||'');const filters=Object.fromEntries(['category','audience','type','stage','subject'].map(k=>[k,String(values.get(k)||'')]));let visible=0;for(const card of cards){const data=card.dataset;const item={text:data.text||'',category:(data.category||'').split(' '),audience:(data.audience||'').split(' '),type:(data.type||'').split(' '),stage:(data.stage||'').split(' '),subject:(data.subject||'').split(' ')};card.hidden=!educationMatches(item,query,filters);if(!card.hidden)visible++}count.textContent=`النتائج: ${visible} من ${cards.length}`;empty.hidden=visible!==0};
+ form.hidden=false;count.hidden=false;form.addEventListener('input',update);form.addEventListener('change',update);form.addEventListener('submit',e=>e.preventDefault());form.addEventListener('reset',()=>queueMicrotask(update));update();
+}
+</script>
+<style>
+.education-filters{display:flex;flex-wrap:wrap;gap:1rem;align-items:end;margin-block:1.5rem}.education-filters label{display:flex;flex:1 1 13rem;flex-direction:column;gap:.25rem}.education-filters input,.education-filters select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:.55rem;background:var(--surface);color:var(--text);font:inherit}.education-filters button{min-height:44px}
+</style>

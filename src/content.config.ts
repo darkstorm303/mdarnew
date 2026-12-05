@@ -1,6 +1,7 @@
 import {defineCollection} from 'astro:content';
 import {z} from 'astro/zod';
 import {file,glob} from 'astro/loaders';
+import {educationTaxonomy,gradeStages,sectionCategories,subjectDomains} from './config/education-taxonomy';
 
 const text=z.string().trim().min(1);
 const slug=z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -19,5 +20,20 @@ const academicSchema=z.object({...common,nameAr:text,nameEn:text.optional(),alia
 const academic=(dir:string)=>defineCollection({loader:glob({base:`./src/content/${dir}`,pattern:'**/*.md',generateId:({entry})=>entry}),schema:academicSchema});
 const countries=academic('countries'),universities=academic('universities'),colleges=academic('colleges'),programs=academic('programs'),subjects=academic('subjects'),curricula=academic('curricula'),resources=academic('resources');
 // Replaceable editorial resources, independent of display templates.
-const education=defineCollection({loader:glob({base:'./src/content/education',pattern:'**/*.md',generateId:({entry})=>entry}),schema:z.object({...common,section:z.enum(['teachers','school']),audience:z.array(text).min(1),stage:z.enum(['primary','middle','secondary']).optional(),grade:text.optional(),countryId:slug.optional(),schoolSubject:text.optional(),term:text.optional(),learningObjectives:z.array(text).min(1),resourceType:text,sources:z.array(z.object({title:text,url:z.url().refine(v=>v.startsWith('https://'))})).default([]),curriculumEvidence:z.url().refine(v=>v.startsWith('https://')).optional(),editorialStatus:z.enum(['review','approved']).default('review'),relatedResources:z.array(slug).default([]),relatedTools:z.array(slug).default([]),relatedTemplates:z.array(slug).default([])}).refine(v=>v.status!=='published'||v.editorialStatus==='approved',{message:'Published education requires approval'}).refine(v=>!(v.grade||v.term||v.countryId)||Boolean(v.curriculumEvidence&&v.sources.some(s=>s.url===v.curriculumEvidence)),{message:'School attribution needs a source'})});
+const taxonomyEnum=(values:object)=>z.enum(Object.keys(values) as [string,...string[]]);
+const taxonomyList=(values:object)=>z.array(taxonomyEnum(values)).default([]).refine(v=>new Set(v).size===v.length,{message:'Duplicate taxonomy values'});
+const education=defineCollection({loader:glob({base:'./src/content/education',pattern:'**/*.md',generateId:({entry})=>entry}),schema:z.object({...common,section:z.enum(['teachers','school']),audience:z.array(text).min(1),stage:z.enum(['primary','middle','secondary']).optional(),grade:taxonomyEnum(educationTaxonomy.grades).optional(),gradingSystem:z.enum(['saudi-general']).optional(),countryId:slug.optional(),schoolSubject:text.optional(),term:taxonomyEnum(educationTaxonomy.terms).optional(),categoryIds:taxonomyList(educationTaxonomy.categories),audienceIds:taxonomyList(educationTaxonomy.audiences),subjectIds:taxonomyList(educationTaxonomy.subjects),domainIds:taxonomyList(educationTaxonomy.domains),purposeIds:taxonomyList(educationTaxonomy.purposes),resourceTypeId:taxonomyEnum(educationTaxonomy.types).default('guide'),learningObjectives:z.array(text).min(1),resourceType:text,sources:z.array(z.object({title:text,url:z.url().refine(v=>v.startsWith('https://'))})).default([]),curriculumEvidence:z.url().refine(v=>v.startsWith('https://')).optional(),officialAlignment:z.object({url:z.url().refine(v=>v.startsWith('https://')),claim:text}).optional(),editorialStatus:z.enum(['review','approved']).default('review'),relatedResources:z.array(slug).default([]),relatedTools:z.array(slug).default([]),relatedTemplates:z.array(slug).default([])}).superRefine((v,ctx)=>{
+ const fail=(message:string)=>ctx.addIssue({code:'custom',message});
+ if(v.status==='published'&&v.editorialStatus!=='approved')fail('Published education requires approval');
+ if((v.grade||v.term||v.countryId)&&(!v.officialAlignment||!v.sources.some(s=>s.url===v.officialAlignment?.url)))fail('School attribution needs specific evidence and claim');
+ if(v.grade&&!v.gradingSystem)fail('Grade requires explicitly declared grading system');
+ if(v.grade&&v.gradingSystem==='saudi-general'&&(!v.stage||gradeStages[v.grade as keyof typeof gradeStages]!==v.stage))fail('Grade and stage mismatch');
+ if((v.grade||v.term||v.countryId)&&!v.subjectIds.length)fail('Official attribution needs subject');
+ if(v.section==='teachers'&&(v.grade||v.stage||v.term||v.countryId))fail('School attribution is not allowed on teacher resources');
+ for(const a of [v.relatedResources,v.relatedTools,v.relatedTemplates,v.relatedServices,v.relatedArticles,v.relatedProjects])if(new Set(a).size!==a.length)fail('Duplicate education relation');
+ if(new Set(v.sources.map(s=>s.url)).size!==v.sources.length)fail('Duplicate education source');
+ if(v.categoryIds.some(id=>!(sectionCategories[v.section] as readonly string[]).includes(id)))fail('Category is incompatible with section');
+ if(v.subjectIds.length&&v.domainIds.length&&v.subjectIds.some(id=>!v.domainIds.some(domain=>(subjectDomains[id as keyof typeof subjectDomains] as readonly string[]).includes(domain))))fail('Subject and domain mismatch');
+ if(v.status==='published'&&(!v.categoryIds.length||!v.audienceIds.length||!v.purposeIds.length))fail('Published education needs controlled taxonomy');
+})});
 export const collections={pages,articles,projects,testimonials,authors,countries,universities,colleges,programs,subjects,curricula,resources,education};

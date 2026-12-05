@@ -30,14 +30,15 @@
     "test:trust": "node tests/trust.mjs",
     "academic:import": "node scripts/academic/import.mjs",
     "test:academic": "node tests/academic.mjs",
-    "test:education": "node tests/education.mjs"
+    "test:education": "node tests/education.mjs",
+    "test:education:browser": "node tests/education-browser.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/noto-sans-arabic": "^5.3.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "yaml": "^2.9.1"
   },

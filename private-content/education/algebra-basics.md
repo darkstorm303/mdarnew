@@ -6,11 +6,17 @@
 "category": "التعلم المدرسي"
 "section": "school"
 "audience": ["الطلاب وأولياء الأمور"]
-"learningObjectives": ["فهم الفكرة وتطبيق المثال ومراجعة النتيجة"]
+"learningObjectives": ["حل معادلة بخطوة واحدة على الطرفين", "التحقق من الحل بالتعويض"]
+"categoryIds": ["subjects"]
+"audienceIds": ["students", "parents"]
+"subjectIds": ["math"]
+"domainIds": ["numeracy"]
+"purposeIds": ["practice"]
+"resourceTypeId": "guide"
 "resourceType": "دليل تعليمي"
 "status": "draft"
 "editorialStatus": "review"
-"sources": [{"title": "مرجع للتوسع من الجهة الناشرة", "url": "https://www.khanacademy.org/math/arithmetic/fraction-arithmetic"}]
+"sources": [{"title": "أكاديمية خان: معادلات الجمع والطرح", "url": "https://www.khanacademy.org/math/cc-sixth-grade-math/cc-6th-equations-and-inequalities/cc-6th-one-step-add-sub-equations/v/adding-and-subtracting-the-same-thing-from-both-sides"}]
 "seo": {"title": "أساسيات الجبر والمعادلات | مدار الإنجاز", "description": "المتغير رمز لقيمة قد تكون مجهولة."}
 "relatedServices": ["academic-support"]
 "stage": "middle"
@@ -22,7 +28,7 @@
 
 ## خطوات عملية
 
-ابدأ بتحديد الهدف والأدوات المناسبة، ثم قسم العمل إلى خطوات صغيرة يمكن مراجعتها. اقرأ المثال قبل التطبيق وحدد ما تعرفه وما تحتاج إلى الاستفسار عنه. لا يمثل هذا الدليل خطة دراسية رسمية ولا بديلاً عن تعليمات المدرسة.
+في س + 3 = 8 اطرح 3 من الطرفين لتحصل على س = 5، ثم عوّض: 5 + 3 = 8. جرب ص − 2 = 6 بإضافة 2 للطرفين وتحقق أن ص = 8.
 
 ## مثال تطبيقي
 
@@ -31,6 +37,10 @@
 ## تمرين للمراجعة
 
 حل س + 4 = 11 ثم تحقق. الإجابة س = 7. اشرح كيف يتغير الحل إذا أصبح الطرف الآخر 12.
+
+## أخطاء شائعة
+
+تغيير طرف واحد فقط يخل بالتساوي. تحقق بالتعويض في المعادلة الأصلية لا في خطوة وسطية فقط.
 
 ## كيف تتحقق من النتيجة؟
 

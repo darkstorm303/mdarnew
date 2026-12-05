@@ -114,3 +114,6 @@ Windows، Node.js 24.13.0، Astro 7.4.14، TypeScript 6.0.3، Playwright مع Mi
 
 ## Phase 08 — الاختبارات المنفذة
 نجحت check، build، test، test:content، test:remote، test:schema، test:seo-intelligence، test:seo، test:trust، test:academic، وtest:education. الأخير بنسخة مؤقتة معزولة يحاكي 20 صفحة وفهرسين وثلاث مراحل (131 صفحة مقابل 106 حقيقية)، ويحفظ المسارات ويختبر metadata وcanonical وJSON-LD وsitemap وروابط وحالات رفض. الفحص الدلالي للمصادر وبصرياً وفي المتصفح وWindows غير منفذ. راجع docs/PHASE08_REPORT.md.
+
+## Phase 08.1 — 2026-12-04
+`npm ci` بعد ترقية sharp إلى 0.35.6 نجح وأبلغ صفر ثغرات؛ ثم نجحت check, build, test, test:content, test:remote, test:schema, test:seo, test:seo-intelligence, test:trust, test:academic, test:education. أُعيد test:education بعد تعديلات المسودات والمصادر، ونجح. الأساسي 106؛ محاكاة تعليم 131 ومشتركة 142. اختبارات البحث تشمل 500 حالة اصطناعية للدالة، وفحص HTML بلا JS، وليست اختبار تفاعل متصفح. محاولة `test:education:browser` فشلت قبل تشغيل المتصفح لعدم وجود Playwright chromium_headless_shell-1255. لا axe/تفاعل/عرض بصري/Windows/Vercel. تفاصيل أسباب الرفض وقيود الفحص في تقرير المرحلة.

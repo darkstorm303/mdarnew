@@ -5,6 +5,7 @@ const {url,registry:data}=Astro.props;
 const articles=url==='/guides/'?data.articles:[];
 const projects=url==='/portfolio/'?data.projects:[];
 const suggestions=(data.graph.byUrl.get(url)?data.graph.edges.filter(e=>e.from===data.graph.byUrl.get(url)&&e.relation==='relatedArticle').map(e=>data.graph.nodes.get(e.to)).filter((x):x is NonNullable<typeof x>=>Boolean(x?.url)):[]);
+const relatedEducation=url.startsWith('/services/')?data.educational.filter(e=>e.data.relatedServices.includes(url.split('/')[2])):[];
 const testimonials=url==='/portfolio/customer-feedback/'?data.testimonials:url==='/'?data.testimonials.filter(t=>t.data.showOnHome):url.startsWith('/services/')?(data.serviceReviews.get(url.split('/')[2])||[]):[];
 ---
 {articles.length>0&&<section class="section"><div class="shell"><h2 class="section-title">أدلة إضافية</h2><div class="guide-grid">{articles.map(({data:a})=><a class="guide-card" href={articleUrl(a.slug)}><small>{a.category}</small><h3>{a.title}</h3><p>{a.description}</p></a>)}</div></div></section>}
@@ -36,3 +37,5 @@ const testimonials=url==='/portfolio/customer-feedback/'?data.testimonials:url==
 {url==='/services/presentation-poster-infographic/'&&<section class="section"><div class="shell"><h2>تصميم عرض تعليمي واضح</h2><p>لطلب تصميم بوربوينت أو عرض تعليمي، وضح الجمهور والهدف وعدد الشرائح والمادة المتاحة والهوية المطلوبة، واتفق على الصيغة القابلة للتعديل والموعد. تتأثر التكلفة بحجم المحتوى والرسوم والتعقيد، والتعديلات والدفع بحسب الاتفاق؛ راجع حقوق المواد قبل إرسالها.</p></div></section>}
 {url==='/services/presentations-translation/'&&<section class="section"><div class="shell"><h2>قبل طلب عرض تقديمي</h2><p>أرسل وصف المحتوى والجمهور وصيغة العرض والموعد لتحديد ما يشمله تنظيم الشرائح أو المراجعة أو الترجمة، وما يسلم بالاتفاق. يعتمد السعر على حجم المواد ومستوى المعالجة والوقت، ولا يفترض شمول كل الخدمات في طلب واحد.</p></div></section>}
 {url==='/services/proofreading-formatting/'&&<section class="section"><div class="shell"><h2>تنسيق ملفات Word التعليمية</h2><p>عند طلب تنسيق ملف Word، حدد عدد الصفحات ودليل التنسيق وأجزاء الملف التي تحتاج مراجعة أو فهرسة. نتفق على نطاق التحرير والصيغة والموعد والتكلفة وفق حجم الملف وتعليمات الجهة؛ تبقى مسؤولية المحتوى واعتماده لدى صاحبه والجهة التعليمية.</p></div></section>}
+
+{relatedEducation.length>0&&<section class="section"><div class="shell"><h2>أدلة تعليمية مستقلة ذات صلة</h2><ul>{relatedEducation.map(e=><li><a href={`/${e.data.section}/${e.data.slug}/`}>{e.data.title}</a></li>)}</ul></div></section>}
