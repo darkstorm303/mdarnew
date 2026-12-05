@@ -23,6 +23,15 @@ for r in keywords:
 for g in groups:
  assert all(k in lookup and lookup[k]['groupId']==g['groupId'] for k in g['keywordIds'].split(' | '))
  assert all(g['groupId'] in specs[s]['growth02bIntentGroupIds'].split(' | ') for s in g['specializationIds'].split(' | ') if s)
+for g in groups:
+ if g['routeStatus']=='private-draft' and g['groupId'] in ('g02b-03','g02b-04','g02b-06','g02b-07','g02b-08','g02b-09','g02b-12'):
+  slug=g['primaryTarget'].strip('/').split('/')[-1]
+  p=root/'private-content/programs'/f'{slug}.md'
+  assert p.exists(), (g['groupId'],p)
+  for sid in filter(None,g['specializationIds'].split(' | ')):
+   assert specs[sid]['existingContentId']=='program-'+slug
+   assert specs[sid]['existingContentPath']==str(p.relative_to(root))
+   assert specs[sid]['existingContentStatus']=='private-draft'
 for s in matrix:
  assert s['growth02bCoverageStatus'] in ('selected-proposal-pending-review','unselected-pending-review')
  for gid in filter(None,s['growth02bIntentGroupIds'].split(' | ')):
@@ -57,7 +66,7 @@ with tempfile.TemporaryDirectory(prefix='growth02b-scan-') as tmp:
  assert lookup['7f74ea570f6c10f04b89']['originalKeyword']==source_map['7f74ea570f6c10f04b89']['originalKeyword']
 # Outputs are planning files, never build inputs. Guard both file names and bulk-record signatures.
 dist=root/'dist'; assert dist.is_dir()
-private_routes=['/programs/'+x+'/' for x in ('civil-engineering','statistics','computer-science','cybersecurity','information-technology')]+['/subjects/'+x+'/' for x in ('python-programming','databases','operating-systems','intro-cybersecurity','network-security','computer-networks')]
+private_routes=['/programs/'+p.stem+'/' for p in (root/'private-content/programs').glob('*.md')]+['/subjects/'+p.stem+'/' for p in (root/'private-content/subjects').glob('*.md')]
 for route in private_routes:
  assert not (dist/route.strip('/')/'index.html').exists()
 

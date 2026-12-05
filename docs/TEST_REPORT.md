@@ -152,3 +152,6 @@ Node 22.23.5 عبر `/tmp/nodebin/node_modules/node/bin`. `npm run build` نجح
 ## Growth 02.C Finalization — اختبارات منفذة
 
 Node 22.23.5؛ `npm run build` نجح بـ116 صفحة. بالتتابع نجحت `check`, `test` (4494 رابطاً، 557 صورة، بلا أخطاء)، `test:content`, `test:seo` (116 صفحة، صفر أخطاء وتحذيرات)، `test:schema`, `test:academic`, `test:academic-inventory`, `test:seo-intelligence`, `test:trust`, `test:education`, `test:tools`, `test:templates`, `test:remote`، و`node tests/article-release.mjs` (10 مقالات معتمدة) و`node tests/growth02c.mjs` صراحة وضمن مسار الأكاديمية. شملت اختبارات الانحدار المسارات والروابط والمسودات وبنك الكلمات والتسرب ومعرفات العلاقات والمحاكاة 119 صفحة. فُحصت يدوياً برمجياً مطابقة 101 معرف ونص ومصدر ومسار؛ لا يدل ذلك على نية بحث مثبتة. فشل `test:browser` و`test:education:browser` لغياب Chromium وheadless shell؛ لم يُعد تنزيلهما. لم يُشغل اختبار الأداء في هذه الدفعة ولا اختبار Windows أو Excel. نتائج القوالب لا تعني إعادة حساب مستقل في Excel.
+
+## Growth 02.D — جزئي
+النتائج التفصيلية وتوقيت إعادة الاختبارات بعد تعديل الفهرس الأخير في `docs/GROWTH02D_REPORT.md`: الأساسي 116 صفحة، محاكاة 126 بتسعة تخصصات. اختبارات المخزون والعزل والمصادر العددية نجحت؛ لم يُختبر المتصفح بعد فشل تثبيت Chromium بـ ECONNRESET، ولا Windows أو الأداء الجديد. لا استنتاج بصري من اختبارات HTML.
