@@ -14,6 +14,7 @@ try {
  const changed=[...lines];changed[line]=changed[line].replace(target.name,target.name+' تغير');const changedRecord=fixtureImport(changed.join('\n')).find(x=>x.bankLine===target.bankLine);assert.notEqual(changedRecord.id,target.id);
 
  const inventoryTest=spawnSync(process.env.PYTHON||'python3',['tests/academic_inventory.py',path.join(tmp,'inventory.json')],{cwd:root,encoding:'utf8'});assert.equal(inventoryTest.status,0,inventoryTest.stdout+inventoryTest.stderr);console.log(inventoryTest.stdout.trim());
+ const semanticTest=spawnSync(process.env.PYTHON||'python3',['tests/growth02b.py',path.join(tmp,'inventory.json')],{cwd:root,encoding:'utf8'});assert.equal(semanticTest.status,0,semanticTest.stdout+semanticTest.stderr);console.log(semanticTest.stdout.trim());
  const sitemap=fs.readFileSync('dist/sitemap-0.xml','utf8');for(const id of files){assert(!fs.existsSync(`dist/programs/${id}/index.html`));assert(!sitemap.includes(`/programs/${id}/`));}
  const originals=files.map(id=>{let p=`private-content/programs/${id}.md`,raw=fs.readFileSync(p,'utf8'),data=parse(raw.split('---')[1]);assert.equal(data.status,'draft');assert.equal(data.editorialStatus,'review');return {p,raw,hash:hash(p),id}});
  fs.cpSync(root,tmp,{recursive:true,filter:s=>!['.git','node_modules','dist','.astro','.local-backup','docs','private-content'].some(n=>s===path.join(root,n)||s.startsWith(path.join(root,n)+path.sep))});fs.symlinkSync(path.join(root,'node_modules'),path.join(tmp,'node_modules'),'dir');
