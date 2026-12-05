@@ -55,17 +55,17 @@
     },
     {
       "url": "/portfolio/digital-forensics-lab/",
-      "inbound": 9,
+      "inbound": 7,
       "depth": 1
     },
     {
       "url": "/portfolio/multi-site-network/",
-      "inbound": 10,
+      "inbound": 6,
       "depth": 1
     },
     {
       "url": "/portfolio/reverse-engineering-lab/",
-      "inbound": 4,
+      "inbound": 3,
       "depth": 2
     },
     {

@@ -34,7 +34,7 @@
     "test:education:browser": "node tests/education-browser.mjs",
     "test:tools": "node tests/tools.mjs && node tests/technical-tools.mjs && node tests/tools-integration.mjs && node tests/technical-integration.mjs",
     "test:templates": "node tests/templates/workbook.mjs && node tests/templates/integration.mjs",
-    "test:academic-inventory": "node tests/growth02.mjs"
+    "test:academic-inventory": "node tests/growth02.mjs && node tests/growth02c.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
