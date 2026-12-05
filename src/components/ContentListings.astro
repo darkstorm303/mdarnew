@@ -4,7 +4,7 @@ interface Props{url:string;registry:ContentRegistry}
 const {url,registry:data}=Astro.props;
 const articles=url==='/guides/'?data.articles:[];
 const projects=url==='/portfolio/'?data.projects:[];
-const suggestions=(data.graph.byUrl.get(url)?data.graph.edges.filter(e=>e.from===data.graph.byUrl.get(url)&&e.relation==='relatedArticle').map(e=>data.graph.nodes.get(e.to)).filter((x):x is NonNullable<typeof x>=>Boolean(x?.url)):[]);
+const suggestions=(data.graph.byUrl.get(url)?data.graph.edges.filter(e=>e.from===data.graph.byUrl.get(url)&&(e.relation==='relatedArticle'||(url.startsWith('/services/')&&e.relation==='article'))).map(e=>data.graph.nodes.get(e.to)).filter((x):x is NonNullable<typeof x>=>Boolean(x?.url)):[]);
 const relatedTemplates=url.startsWith('/services/')?data.publicTemplates.filter(e=>e.data.relatedServices.includes(url.split('/')[2])):[];
 const relatedTools=url.startsWith('/services/')?data.publicTools.filter(e=>e.data.relatedServices.includes(url.split('/')[2])):[];
 const relatedEducation=url.startsWith('/services/')?data.educational.filter(e=>e.data.relatedServices.includes(url.split('/')[2])):[];
