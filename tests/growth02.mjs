@@ -1,0 +1,17 @@
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';import {spawnSync} from 'node:child_process';import {parse} from 'yaml';import {load} from 'cheerio';import {createHash} from 'node:crypto';
+const root=process.cwd(),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'growth02-'));
+const files=['civil-engineering','statistics'];const hash=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+try {
+ const imported=spawnSync(process.execPath,['scripts/academic/import.mjs',path.join(tmp,'inventory.json')],{cwd:root,encoding:'utf8'});assert.equal(imported.status,0,imported.stderr);
+ const source=JSON.parse(fs.readFileSync(path.join(tmp,'inventory.json'),'utf8'));const records=source.records.filter(x=>x.section==='8.3');assert.equal(records.length,399);assert.equal(new Set(records.map(x=>x.id)).size,399);
+ const csv=fs.readFileSync('docs/PROGRAM_SOURCE_MAPPING.csv','utf8');for(const r of records)assert.equal(csv.split(r.id).length-1,2,`mapping missing or repeated ${r.id}`);
+ const sitemap=fs.readFileSync('dist/sitemap-0.xml','utf8');for(const id of files){assert(!fs.existsSync(`dist/programs/${id}/index.html`));assert(!sitemap.includes(`/programs/${id}/`));}
+ const originals=files.map(id=>{let p=`private-content/programs/${id}.md`,raw=fs.readFileSync(p,'utf8'),data=parse(raw.split('---')[1]);assert.equal(data.status,'draft');assert.equal(data.editorialStatus,'review');return {p,raw,hash:hash(p),id}});
+ fs.cpSync(root,tmp,{recursive:true,filter:s=>!['.git','node_modules','dist','.astro','.local-backup','docs','private-content'].some(n=>s===path.join(root,n)||s.startsWith(path.join(root,n)+path.sep))});fs.symlinkSync(path.join(root,'node_modules'),path.join(tmp,'node_modules'),'dir');
+ for(const x of originals){fs.writeFileSync(path.join(tmp,'src/content/programs',x.id+'.md'),x.raw.replace('status: draft','status: published').replace('editorialStatus: review','editorialStatus: approved'));}
+ const r=spawnSync(process.execPath,['node_modules/astro/bin/astro.mjs','build'],{cwd:tmp,encoding:'utf8',maxBuffer:40000000});assert.equal(r.status,0,(r.stdout+r.stderr).slice(-3000));
+ const sm=fs.readFileSync(path.join(tmp,'dist/sitemap-0.xml'),'utf8');const index=fs.readFileSync(path.join(tmp,'dist/programs/index.html'),'utf8');assert(index.includes('academic-filter'));
+ for(const x of originals){let route=`/programs/${x.id}/`, $=load(fs.readFileSync(path.join(tmp,'dist',route,'index.html'),'utf8'));assert.equal($('link[rel="canonical"]').attr('href'),`https://mdaralenjaz.vercel.app${route}`);assert($('h1').text().trim());assert($('script[type="application/ld+json"]').length);assert(index.includes(route)&&sm.includes(route));assert.equal(hash(x.p),x.hash);}
+ const count=(r.stdout.match(/\[build\] (\d+) page\(s\) built/)||[])[1];assert.equal(count,'119');
+ console.log(`399 source IDs mapped; baseline draft exclusion and isolated build of ${count} pages with 2 program guides passed; original files unchanged.`);
+}finally {fs.rmSync(tmp,{recursive:true,force:true});}

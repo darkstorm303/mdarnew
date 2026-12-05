@@ -4,11 +4,14 @@ import {load} from 'cheerio';
 import {parse} from 'yaml';
 const dir='src/content/articles';
 const files=fs.readdirSync(dir).filter(f=>f.endsWith('.md'));
-assert.equal(files.length,10);
+const required=['check-technical-project','choose-cybersecurity-project','choose-student-support','payment-after-delivery','reliable-research-sources','safe-cybersecurity-lab','safe-student-services','soc-siem-soar-differences','software-output-quality','student-service-cost'];
+for(const slug of required){assert.ok(files.includes(`${slug}.md`), `Missing approved article: ${slug}`);const data=parse(fs.readFileSync(`${dir}/${slug}.md`,'utf8').split('---')[1]);assert.equal(data.status,'published',`${slug} is no longer approved`);}
 const guides=load(fs.readFileSync('dist/guides/index.html','utf8'));
 const sitemap=fs.readFileSync('dist/sitemap-0.xml','utf8');
+let published=0;
 for(const file of files){
  const data=parse(fs.readFileSync(`${dir}/${file}`,'utf8').split('---')[1]);
+ if(data.status!=='published')continue;published++;
  const path=`/guides/${data.slug}/`, url=`https://mdaralenjaz.vercel.app${path}`;
  const $=load(fs.readFileSync(`dist/guides/${data.slug}/index.html`,'utf8'));
  assert.equal(data.status,'published');assert.equal($('h1').text().trim(),data.title);
@@ -23,4 +26,4 @@ for(const file of files){
   assert.ok(servicePage(`a[href="${path}"]`).length,`${path} missing from ${service}`);
  }
 }
-console.log('10 approved articles: HTML, guides index, sitemap, canonical, citations, Article publisher and reciprocal service links passed.');
+console.log(`${published} approved articles: HTML, guides index, sitemap, canonical, citations, Article publisher and reciprocal service links passed.`);
