@@ -129,3 +129,26 @@ Windows، Node.js 24.13.0، Astro 7.4.14، TypeScript 6.0.3، Playwright مع Mi
 
 ## Phase 09.3
 نجحت الاختبارات التسلسلية الموضحة في تقرير 09.3، بما فيها محاكاة ست أدوات والقالب والحالات العددية وقيود JSON. لم يشغّل Playwright أو axe؛ لا تدعي اختبار شبكة أو عرض فعلي من متصفح.
+
+## Growth 02
+قبل التعديل: npm ci وcheck وbuild وtest وcontent وremote وschema وseo وseo-intelligence وtrust وacademic وeducation وtools وtemplates وarticle-release وaudit وdiff-check نجحت بالتسلسل. البناء 116، المتصفح فشل لأن Chromium غير موجود. بعد التعديل تحقق البناء 116 واختبار الروابط 4495 دون أخطاء وarticle-release ومحاكاة معزولة 119 مع مسودتين. نتائج الانحدار اللاحقة في تقرير Growth 02؛ لا اختبار بصري أو Windows.
+نتيجة Growth 02 اللاحقة: جميع الاختبارات المطلوبة نجحت باستثناء browser غير القابل للتشغيل. فشل academic أولاً بسبب افتراض تمثيل YAML والعدد، ثم صححت المحاكاة للتحقق من حالات المراجعة الأصلية وعد المسودات فعلياً وأعيد بنجاح مع رفض العلاقات والمصادر غير الصالحة. محاكاة شاملة 129 وصفحات المسودتين وحدهما 119؛ الأصل غير منشور.
+
+## Growth 02.A — 2026-12-04
+عمل جزئي غير مكتمل بانتظار مراجعة جارفس والمالك؛ تفاصيل الجرد والقيود والاختبارات في `GROWTH02A_REPORT.md` و`PROGRAM_NORMALIZATION_REPORT.md`. لا نشر ولا دمج.
+
+## تحديث Growth 02.A Finalization — 2026-12-04
+تقدم جزئي غير معتمد؛ انظر `GROWTH02A_REPORT.md` و`PROGRAM_NORMALIZATION_REPORT.md` للاختبارات والقيود والمتبقي. لا نشر أو دمج.
+
+## Growth 02.B — 2026-12-04
+دفعة أولية: فحص 49,865 كلمة مفهرسة، 39 مجموعة نيات، 20 علاقة مقرر مقترحة، تحسين مسودتين وخدمتين. الاختبارات والقيود وأعمال المتابعة في `GROWTH02B_REPORT.md`. العلاقات غير معتمدة للنشر، ولا نشر أو دمج.
+
+## Growth 02.C — اختبارات محلية
+
+Node 22.23.5 عبر `/tmp/nodebin/node_modules/node/bin`. `npm run build` نجح (116 صفحة). بالتتابع نجحت: `check` (101 ملف، صفر أخطاء وتحذيرات)، `test` (4508 روابط، 571 صورة، sitemap بلا أخطاء)، `test:content`, `test:seo` (116 صفحة وصفر تحذيرات)، `test:schema`, `test:academic`, `test:academic-inventory` (يشمل اختبار 02.B والفحص غير المدمر، و119 صفحة بمحاكاة منعزلة)، `test:seo-intelligence`, `test:trust`, `test:education`, `test:tools`, `test:templates`, `test:remote`, و`test:performance`. اختبارات التعليم المحاكية ظهرت 141 و152 صفحة. `node tests/article-release.mjs` نجح لعشرة مقالات، و`node tests/growth02c.mjs` نجح لعدد 32 خدمة وتطابق السؤال والإجابة المرئيين مع FAQ schema والصفحات الثماني. اختبارات الأكاديمية تتحقق من المصدر والعلاقات والمسودات والتسرب. اختبار القوالب لا يثبت إعادة الحساب في Excel.
+
+`test:browser` و`test:education:browser` فشلا لغياب Chromium/Headless Shell؛ لم يُكرر تنزيله ولم تُختبر التجربة البصرية. Windows وExcel لم يُختبرا. محاولة مستقلة مباشرة `python3 tests/growth02b.py` بلا وسيط فشلت لاشتراط ملف الجرد؛ أعيد تشغيلها بنجاح بواسطة `test:academic-inventory` الذي يمرر المدخل الصحيح. نتائج الأداء قياسات بيئة محلية لا ضمانات إنتاجية.
+
+## Growth 02.C Finalization — اختبارات منفذة
+
+Node 22.23.5؛ `npm run build` نجح بـ116 صفحة. بالتتابع نجحت `check`, `test` (4494 رابطاً، 557 صورة، بلا أخطاء)، `test:content`, `test:seo` (116 صفحة، صفر أخطاء وتحذيرات)، `test:schema`, `test:academic`, `test:academic-inventory`, `test:seo-intelligence`, `test:trust`, `test:education`, `test:tools`, `test:templates`, `test:remote`، و`node tests/article-release.mjs` (10 مقالات معتمدة) و`node tests/growth02c.mjs` صراحة وضمن مسار الأكاديمية. شملت اختبارات الانحدار المسارات والروابط والمسودات وبنك الكلمات والتسرب ومعرفات العلاقات والمحاكاة 119 صفحة. فُحصت يدوياً برمجياً مطابقة 101 معرف ونص ومصدر ومسار؛ لا يدل ذلك على نية بحث مثبتة. فشل `test:browser` و`test:education:browser` لغياب Chromium وheadless shell؛ لم يُعد تنزيلهما. لم يُشغل اختبار الأداء في هذه الدفعة ولا اختبار Windows أو Excel. نتائج القوالب لا تعني إعادة حساب مستقل في Excel.
