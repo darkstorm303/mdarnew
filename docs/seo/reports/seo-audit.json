@@ -1,5 +1,5 @@
 {
-  "pages": 106,
+  "pages": 116,
   "errors": [],
   "warnings": [],
   "priority": [
@@ -35,7 +35,7 @@
     },
     {
       "url": "/services/soc-siem-soar-wazuh/",
-      "inbound": 3,
+      "inbound": 4,
       "depth": 2
     },
     {
@@ -55,12 +55,12 @@
     },
     {
       "url": "/portfolio/digital-forensics-lab/",
-      "inbound": 7,
+      "inbound": 9,
       "depth": 1
     },
     {
       "url": "/portfolio/multi-site-network/",
-      "inbound": 9,
+      "inbound": 10,
       "depth": 1
     },
     {
