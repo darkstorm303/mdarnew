@@ -142,3 +142,9 @@ Windows، Node.js 24.13.0، Astro 7.4.14، TypeScript 6.0.3، Playwright مع Mi
 
 ## Growth 02.B — 2026-12-04
 دفعة أولية: فحص 49,865 كلمة مفهرسة، 39 مجموعة نيات، 20 علاقة مقرر مقترحة، تحسين مسودتين وخدمتين. الاختبارات والقيود وأعمال المتابعة في `GROWTH02B_REPORT.md`. العلاقات غير معتمدة للنشر، ولا نشر أو دمج.
+
+## Growth 02.C — اختبارات محلية
+
+Node 22.23.5 عبر `/tmp/nodebin/node_modules/node/bin`. `npm run build` نجح (116 صفحة). بالتتابع نجحت: `check` (101 ملف، صفر أخطاء وتحذيرات)، `test` (4508 روابط، 571 صورة، sitemap بلا أخطاء)، `test:content`, `test:seo` (116 صفحة وصفر تحذيرات)، `test:schema`, `test:academic`, `test:academic-inventory` (يشمل اختبار 02.B والفحص غير المدمر، و119 صفحة بمحاكاة منعزلة)، `test:seo-intelligence`, `test:trust`, `test:education`, `test:tools`, `test:templates`, `test:remote`, و`test:performance`. اختبارات التعليم المحاكية ظهرت 141 و152 صفحة. `node tests/article-release.mjs` نجح لعشرة مقالات، و`node tests/growth02c.mjs` نجح لعدد 32 خدمة وتطابق السؤال والإجابة المرئيين مع FAQ schema والصفحات الثماني. اختبارات الأكاديمية تتحقق من المصدر والعلاقات والمسودات والتسرب. اختبار القوالب لا يثبت إعادة الحساب في Excel.
+
+`test:browser` و`test:education:browser` فشلا لغياب Chromium/Headless Shell؛ لم يُكرر تنزيله ولم تُختبر التجربة البصرية. Windows وExcel لم يُختبرا. محاولة مستقلة مباشرة `python3 tests/growth02b.py` بلا وسيط فشلت لاشتراط ملف الجرد؛ أعيد تشغيلها بنجاح بواسطة `test:academic-inventory` الذي يمرر المدخل الصحيح. نتائج الأداء قياسات بيئة محلية لا ضمانات إنتاجية.

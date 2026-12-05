@@ -1,5 +1,5 @@
 """Integrity checks for the planning-only Growth 02.B semantic maps."""
-import csv, json, sys, re
+import csv, json, sys, re, tempfile, subprocess
 from pathlib import Path
 root=Path(__file__).resolve().parent.parent
 with open(sys.argv[1],encoding='utf8') as f: inventory=json.load(f)
@@ -44,6 +44,17 @@ for x in courses:
 for row in matrix:
  for cid in filter(None,row['growth02bCourseSourceIds'].split(' | ')):
   assert any(x['sourceRecordId']==cid and x['specializationId']==row['specializationId'] for x in courses)
+# Lexical scan regenerates machine suggestions separately and never overwrites review data.
+with tempfile.TemporaryDirectory(prefix='growth02b-scan-') as tmp:
+ sidecar=Path(tmp)/'scan.csv';cmd=[sys.executable,str(root/'scripts/academic/growth02b_lexical_scan.py'),'--output',str(sidecar)]
+ first=subprocess.run(cmd,capture_output=True,text=True,encoding='utf8');assert first.returncode==0,first.stderr
+ with sidecar.open(encoding='utf8',newline='') as f: generated=list(csv.DictReader(f))
+ assert len(generated)==len(keywords) and sum(bool(x['lexicalCandidateIds']) for x in generated)==6826
+ for row in generated:
+  previous=lookup[row['keywordId']]
+  if not previous['groupId']:assert row['lexicalCandidateIds']==previous['specializationIds']
+ before=sidecar.read_bytes();second=subprocess.run(cmd,capture_output=True,text=True,encoding='utf8');assert second.returncode!=0 and sidecar.read_bytes()==before
+ assert lookup['7f74ea570f6c10f04b89']['originalKeyword']==source_map['7f74ea570f6c10f04b89']['originalKeyword']
 # Outputs are planning files, never build inputs. Guard both file names and bulk-record signatures.
 dist=root/'dist'; assert dist.is_dir()
 private_routes=['/programs/'+x+'/' for x in ('civil-engineering','statistics','computer-science','cybersecurity','information-technology')]+['/subjects/'+x+'/' for x in ('python-programming','databases','operating-systems','intro-cybersecurity','network-security','computer-networks')]
